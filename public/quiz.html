@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scent Quiz — Find Your Signature — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
+*{margin:0;padding:0;box-sizing:border-box; max-width:100%}
+html{overflow-x:hidden; max-width:100vw; width:100%}
+body{max-width:100vw; width:100%; overflow-x:hidden; position:relative; background:var(--black);color:var(--cream);font-family:'Inter',sans-serif}
+img{max-width:100%}
+h1,h2{font-family:'Playfair Display',serif}
+nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(20px); background:rgba(10,10,10,0.8); border-bottom:1px solid rgba(197,168,128,0.1); max-width:100vw}
+.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700; cursor:pointer}
+.logo span{color:var(--gold)}
+.nav-links{display:flex; gap:30px; list-style:none; font-size:11px; letter-spacing:0.15em; text-transform:uppercase}
+.nav-links a{color:var(--cream); text-decoration:none; opacity:0.7}
+.nav-links a.active, .nav-links a:hover{opacity:1; color:var(--gold)}
+.section{padding:120px 5vw 60px; min-height:100vh; display:grid; place-items:center; max-width:100vw; overflow-x:hidden}
+.quiz-card{max-width:700px; width:100%; background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.1); padding:50px; text-align:center; box-sizing:border-box}
+.quiz-options{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:30px; max-width:100%}
+.quiz-opt{padding:20px; border:1px solid rgba(197,168,128,0.2); background:transparent; color:var(--cream); cursor:pointer; transition:0.3s; font-size:13px; word-wrap:break-word}
+.quiz-opt:hover, .quiz-opt.selected{background:var(--gold); color:var(--black); border-color:var(--gold)}
+.products-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:30px; max-width:100%}
+.product-card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); padding:20px; text-align:center; overflow:hidden}
+.product-card img{width:100%; height:160px; object-fit:contain; background:transparent}
+@media(max-width:700px){.quiz-options, .products-grid{grid-template-columns:1fr} .nav-links{display:none} .quiz-card{padding:30px 20px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/collection">Collections</a></li>
+    <li><a href="/story">Craft</a></li>
+    <li><a href="/quiz" class="active">Scent Quiz</a></li>
+    <li><a href="/journal">Journal</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="section">
+  <div class="quiz-card">
+    <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:12px">Scent Finder • 20 Seconds — UNIQUE TO QUIZ PAGE ONLY</div>
+    <h1 style="font-size:clamp(32px,5vw,48px); line-height:0.9; word-break:break-word">Find Your<br><span style="color:var(--gold)">Signature Scent</span></h1>
+    <p style="color:var(--gray); margin-top:16px; font-size:14px; word-wrap:break-word">Not sure where to start? Answer 3 quick questions, we'll match you with perfect perfume. This page ONLY shows Quiz — no shop grid, no collections.</p>
+    
+    <div id="step1">
+      <h4 style="margin-top:40px; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold)">01 — What vibe are you?</h4>
+      <div class="quiz-options">
+        <button class="quiz-opt" data-vibe="fresh">🌿 Fresh & Citrusy<br><span style="font-size:11px; opacity:0.7">Bergamot, Lemon, Green</span></button>
+        <button class="quiz-opt" data-vibe="woody">🪵 Woody & Smoky<br><span style="font-size:11px; opacity:0.7">Oud, Leather, Cedar</span></button>
+        <button class="quiz-opt" data-vibe="sweet">🍯 Sweet & Vanilla<br><span style="font-size:11px; opacity:0.7">Vanilla, Caramel, Musk</span></button>
+      </div>
+      <div style="margin-top:20px; font-size:11px; color:var(--gray)">80% customers find their signature via quiz</div>
+    </div>
+
+    <div id="quizResult" style="display:none">
+      <h3 style="color:var(--gold); margin-bottom:20px">✦ Your Matches Are Ready</h3>
+      <div class="products-grid" id="quizGrid"></div>
+      <div style="margin-top:30px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+        <button onclick="location.reload()" style="padding:12px 20px; background:transparent; border:1px solid rgba(197,168,128,0.2); color:var(--cream); cursor:pointer; max-width:100%">Retake Quiz</button>
+        <button onclick="location.href='/shop'" style="padding:12px 20px; background:var(--gold); border:none; color:var(--black); font-weight:700; cursor:pointer; max-width:100%">Shop All →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.quiz-opt').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    document.querySelectorAll('.quiz-opt').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const vibe=btn.dataset.vibe;
+    const res=await fetch('/api/quiz',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({vibe})});
+    const data=await res.json();
+    document.getElementById('step1').style.display='none';
+    document.getElementById('quizResult').style.display='block';
+    document.getElementById('quizGrid').innerHTML=data.recommended.map(p=>`
+      <div class="product-card">
+        <img src="${p.image}" alt="${p.name}" onerror="this.src='/assets/bottle-black.png'">
+        <div style="font-size:13px; margin-top:12px; font-weight:600; word-break:break-word">${p.name}</div>
+        <div style="font-size:11px; color:var(--gold); margin-top:4px">Rs. ${p.price.toLocaleString()}</div>
+        <div style="font-size:10px; color:var(--gray); margin-top:4px; word-wrap:break-word">${p.topNotes.slice(0,2).join(', ')}</div>
+        <button onclick="location.href='/product?id=${p.id}'" style="margin-top:12px; padding:8px 16px; background:var(--cream); border:none; color:var(--black); font-size:11px; cursor:pointer; width:100%; max-width:100%">View — ${p.variants?.length||1} sizes</button>
+      </div>
+    `).join('');
+  });
+});
+fetch('/api/settings').then(r=>r.json()).then(d=>{
+  const s=d.settings;
+  if(s?.theme){ document.documentElement.style.setProperty('--gold', s.theme.gold); }
+  if(s?.branding?.logoUrl && s.branding.logoType!=='text'){
+    document.querySelectorAll('.logo').forEach(el=>{
+      if(s.branding.logoType==='image') el.innerHTML=`<img src="${s.branding.logoUrl}" style="max-width:${s.branding.logoWidth||140}px; max-height:40px; object-fit:contain">`;
+      else if(s.branding.logoType==='both') el.innerHTML=`<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--gold)">${s.branding.brandAccent}</span></span></span>`;
+    });
+  }
+});
+</script>
+</body>
+</html>

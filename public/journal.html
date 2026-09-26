@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journal — Perfume Guides — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
+*{margin:0;padding:0;box-sizing:border-box; max-width:100%}
+html{overflow-x:hidden; max-width:100vw; width:100%}
+body{max-width:100vw; width:100%; overflow-x:hidden; position:relative; background:var(--black);color:var(--cream);font-family:'Inter',sans-serif}
+img{max-width:100%}
+h1,h2{font-family:'Playfair Display',serif}
+nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(20px); background:rgba(10,10,10,0.8); border-bottom:1px solid rgba(197,168,128,0.1); max-width:100vw}
+.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700; cursor:pointer}
+.logo span{color:var(--gold)}
+.nav-links{display:flex; gap:30px; list-style:none; font-size:11px; letter-spacing:0.15em; text-transform:uppercase}
+.nav-links a{color:var(--cream); text-decoration:none; opacity:0.7}
+.nav-links a.active, .nav-links a:hover{opacity:1; color:var(--gold)}
+.section{padding:120px 5vw 60px; max-width:100vw; overflow-x:hidden}
+.blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:100%}
+.blog-card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); overflow:hidden; transition:0.3s; max-width:100%}
+.blog-card:hover{transform:translateY(-6px); border-color:rgba(197,168,128,0.2)}
+.blog-img{height:200px; background:linear-gradient(135deg, rgba(197,168,128,0.1), transparent); display:grid; place-items:center; overflow:hidden}
+.blog-img img{height:80%; max-width:90%; object-fit:contain; background:transparent}
+.blog-content{padding:20px; min-width:0}
+.blog-meta{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:8px}
+@media(max-width:900px){.blog-grid{grid-template-columns:1fr 1fr} .nav-links{display:none}}
+@media(max-width:600px){.blog-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/collection">Collections</a></li>
+    <li><a href="/story">Craft</a></li>
+    <li><a href="/quiz">Scent Quiz</a></li>
+    <li><a href="/journal" class="active">Journal</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="section">
+  <h1 style="font-size:clamp(32px,5vw,56px); word-break:break-word">Journal —<br><span style="color:var(--gold)">Perfume Guides</span></h1>
+  <p style="color:var(--gray); margin-top:12px; max-width:600px; word-wrap:break-word">Learn about notes, longevity, how to apply, layering. This page ONLY shows Journal — no shop, no collections, no craft.</p>
+  
+  <div class="blog-grid" style="margin-top:50px">
+    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Guide • 5 min read</div><h3 style="word-break:break-word">What is Oud? Why is it so expensive?</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Cambodian Oud costs $5000/kg. Learn why it's called liquid gold and how we source sustainable Oud...</p></div></div>
+    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Tips • 3 min read</div><h3 style="word-break:break-word">How to Make Perfume Last 18 Hours</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Pulse points, moisturize, don't rub. 5 tricks from our perfumer in Grasse...</p></div></div>
+    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Layering • 4 min read</div><h3 style="word-break:break-word">Perfume Layering: Oud + Vanilla</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Combine Noir Eclipse + Velvet Vanilla for unique signature. Layering guide...</p></div></div>
+    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Science • 6 min read</div><h3 style="word-break:break-word">EDP vs Parfum vs EDT: Difference?</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Concentration matters. Parfum 20-30%, EDP 15-20%, EDT 5-15%. Which lasts longer...</p></div></div>
+    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Pakistan • 4 min read</div><h3 style="word-break:break-word">Best Perfumes for Pakistani Weather</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Summer: fresh citrus. Winter: Oud, Amber. Monsoon: woody. Seasonal guide...</p></div></div>
+    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Gift Guide • 3 min read</div><h3 style="word-break:break-word">How to Gift Perfume: Discovery Set</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Not sure about scent? Gift discovery set 5×3ml with Rs. 500 voucher...</p></div></div>
+  </div>
+
+  <div style="margin-top:60px; background:var(--cream); color:var(--black); padding:40px; text-align:center; max-width:100%; box-sizing:border-box">
+    <h2 style="color:var(--black); word-break:break-word">Want us to write about something?</h2>
+    <p style="color:#666; margin-top:8px; word-wrap:break-word">Comment on Instagram @luxenoir.pk — we write guides based on your questions</p>
+    <button onclick="location.href='/contact'" style="margin-top:16px; padding:12px 24px; background:var(--black); color:var(--cream); border:none; cursor:pointer; max-width:100%">Contact Us →</button>
+  </div>
+</div>
+
+<script>
+fetch('/api/settings').then(r=>r.json()).then(d=>{
+  const s=d.settings;
+  if(s?.theme){ document.documentElement.style.setProperty('--gold', s.theme.gold); }
+  if(s?.branding?.logoUrl && s.branding.logoType!=='text'){
+    document.querySelectorAll('.logo').forEach(el=>{
+      if(s.branding.logoType==='image') el.innerHTML=`<img src="${s.branding.logoUrl}" style="max-width:${s.branding.logoWidth||140}px; max-height:40px; object-fit:contain">`;
+      else if(s.branding.logoType==='both') el.innerHTML=`<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--gold)">${s.branding.brandAccent}</span></span></span>`;
+    });
+  }
+});
+</script>
+</body>
+</html>

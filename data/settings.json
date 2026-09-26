@@ -1,0 +1,171 @@
+{
+  "branding": {
+    "brandName": "LUXE",
+    "brandAccent": "NOIR",
+    "fullName": "LUXE NOIR",
+    "tagline": "Scent of Eternity",
+    "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, 45-day maceration, cruelty-free.",
+    "logoStyle": "text",
+    "logoUrl": "",
+    "logoWidth": 140,
+    "logoType": "text",
+    "footerText": "Luxury perfumes handcrafted in Pakistan. COD available nationwide via Leopards & TCS."
+  },
+  "socialMedia": {
+    "instagram": "https://instagram.com/luxenoir.pk",
+    "facebook": "https://facebook.com/luxenoir.pk",
+    "tiktok": "https://tiktok.com/@luxenoir.pk",
+    "youtube": "",
+    "whatsappChannel": "",
+    "posts": [
+      {
+        "id": 1,
+        "image": "/assets/bottle-black.png",
+        "caption": "Noir Eclipse — Customer Review",
+        "link": "https://instagram.com/luxenoir.pk",
+        "type": "review",
+        "featured": true
+      },
+      {
+        "id": 2,
+        "image": "/assets/bottle-gold.png",
+        "caption": "Unboxing Golden Aura",
+        "link": "https://instagram.com/luxenoir.pk",
+        "type": "unboxing",
+        "featured": true
+      },
+      {
+        "id": 3,
+        "image": "/assets/bottle-rose.png",
+        "caption": "Rose Elixir Flatlay",
+        "link": "https://instagram.com/luxenoir.pk",
+        "type": "flatlay",
+        "featured": true
+      },
+      {
+        "id": 4,
+        "image": "/assets/bottle-black.png",
+        "caption": "Midnight Oud — 5★ Review",
+        "link": "https://instagram.com/luxenoir.pk",
+        "type": "review",
+        "featured": true
+      },
+      {
+        "id": 5,
+        "image": "/assets/bottle-gold.png",
+        "caption": "Shelfie @ Customer",
+        "link": "https://instagram.com/luxenoir.pk",
+        "type": "ugc",
+        "featured": true
+      },
+      {
+        "id": 6,
+        "image": "",
+        "caption": "FOLLOW @LUXENOIR.PK",
+        "link": "https://instagram.com/luxenoir.pk",
+        "type": "follow",
+        "featured": true
+      }
+    ]
+  },
+  "contact": {
+    "address": "DHA Phase 6, Lahore, Pakistan",
+    "phone": "+92 300 1234567",
+    "email": "hello@luxenoir.pk",
+    "instagram": "https://instagram.com/luxenoir.pk",
+    "whatsapp": "+92 300 1234567"
+  },
+  "theme": {
+    "black": "#0A0A0A",
+    "gold": "#C5A880",
+    "goldLight": "#E8D5B7",
+    "cream": "#F9F6F0",
+    "charcoal": "#1A1A1A",
+    "gray": "#8A8A8A",
+    "mode": "luxury-dark",
+    "fontHeading": "Playfair Display",
+    "fontBody": "Inter",
+    "borderRadius": "0px",
+    "animations": true
+  },
+  "payments": {
+    "cod": {
+      "enabled": true,
+      "label": "Cash on Delivery",
+      "description": "Pay when you receive - 70% customers choose this",
+      "fee": 0,
+      "badge": "POPULAR",
+      "cities": "All Pakistan"
+    },
+    "jazzcash": {
+      "enabled": true,
+      "label": "JazzCash",
+      "number": "0300-1234567",
+      "title": "Your Name",
+      "merchantId": "",
+      "password": "",
+      "salt": "",
+      "mode": "sandbox",
+      "description": "Pay via JazzCash App - OTP verification",
+      "feePercent": 1.8
+    },
+    "easypaisa": {
+      "enabled": true,
+      "label": "Easypaisa",
+      "number": "0333-1234567",
+      "title": "Your Name",
+      "merchantId": "",
+      "hash": "",
+      "mode": "sandbox",
+      "description": "Pay via Easypaisa Account",
+      "feePercent": 1.8
+    },
+    "payfast": {
+      "enabled": true,
+      "label": "PayFast - Credit/Debit Card",
+      "merchantId": "",
+      "secureHash": "",
+      "mode": "sandbox",
+      "description": "Visa, Mastercard, UnionPay, Bank Transfer (All-in-One)",
+      "feePercent": 2.5,
+      "badge": "SECURE"
+    },
+    "bank": {
+      "enabled": true,
+      "label": "Bank Transfer",
+      "bankName": "Meezan Bank",
+      "accountTitle": "Your Name",
+      "accountNo": "0123-4567890-1",
+      "iban": "PK00MEZN0000123456789012",
+      "branch": "DHA Lahore",
+      "description": "Transfer to our bank and upload screenshot on WhatsApp"
+    }
+  },
+  "shipping": {
+    "freeAbove": 5000,
+    "defaultFee": 199,
+    "courier": "Leopards",
+    "leopardsApiKey": "",
+    "tcsApiKey": ""
+  },
+  "database": {
+    "type": "file",
+    "mongoUri": "",
+    "connected": false,
+    "lastBackup": "2026-09-26T15:55:20.849Z"
+  },
+  "seo": {
+    "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",
+    "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, COD available nationwide.",
+    "keywords": "perfume pakistan, oud, luxury perfume, attar, LUXE NOIR"
+  },
+  "features": {
+    "sprayEffect": true,
+    "customCursor": true,
+    "loaderAnimation": true,
+    "threeSixtyView": true,
+    "scentQuiz": true,
+    "reviews": true,
+    "wishlist": true
+  }
+}

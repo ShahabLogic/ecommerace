@@ -1,0 +1,420 @@
+[
+  {
+    "id": 1,
+    "name": "NOIR ECLIPSE",
+    "brand": "LUXE NOIR",
+    "price": 7499,
+    "originalPrice": 9500,
+    "size": "100ml",
+    "concentration": "Eau de Parfum",
+    "gender": "Unisex",
+    "longevity": 90,
+    "sillage": 85,
+    "topNotes": [
+      "Bergamot",
+      "Black Pepper",
+      "Saffron"
+    ],
+    "heartNotes": [
+      "Oud",
+      "Rose",
+      "Jasmine"
+    ],
+    "baseNotes": [
+      "Amber",
+      "Musk",
+      "Vanilla"
+    ],
+    "image": "/assets/bottle-black.png",
+    "images": [
+      "/assets/bottle-black.png",
+      "/assets/bottle-gold.png",
+      "/assets/bottle-rose.png"
+    ],
+    "color": "#0A0A0A",
+    "accent": "#C5A880",
+    "bestseller": true,
+    "stock": 43,
+    "description": "A mysterious veil of Cambodian Oud wrapped in saffron and black pepper. Noir Eclipse is for the night owls.",
+    "rating": 4.9,
+    "reviews": 342,
+    "createdAt": "2026-09-26T13:12:45.457Z",
+    "variants": [
+      {
+        "size": "30ml",
+        "price": 4124,
+        "originalPrice": 5225,
+        "stock": 11,
+        "sku": "NOIRECLIPSE-30ML",
+        "volume": "30ml",
+        "weight": "150g"
+      },
+      {
+        "size": "50ml",
+        "price": 5624,
+        "originalPrice": 7125,
+        "stock": 15,
+        "sku": "NOIRECLIPSE-50ML",
+        "volume": "50ml",
+        "weight": "250g"
+      },
+      {
+        "size": "100ml",
+        "price": 7499,
+        "originalPrice": 9500,
+        "stock": 17,
+        "sku": "NOIRECLIPSE-100ML",
+        "volume": "100ml",
+        "weight": "400g",
+        "bestseller": true
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "GOLDEN AURA",
+    "brand": "LUXE NOIR",
+    "price": 8299,
+    "originalPrice": 10500,
+    "size": "100ml",
+    "concentration": "Parfum",
+    "gender": "For Him",
+    "longevity": 95,
+    "sillage": 90,
+    "topNotes": [
+      "Citrus",
+      "Cardamom",
+      "Lavender"
+    ],
+    "heartNotes": [
+      "Cedarwood",
+      "Tobacco",
+      "Cinnamon"
+    ],
+    "baseNotes": [
+      "Oud",
+      "Leather",
+      "Ambergris"
+    ],
+    "image": "/assets/bottle-gold.png",
+    "images": [
+      "/assets/bottle-gold.png",
+      "/assets/bottle-black.png"
+    ],
+    "color": "#C5A880",
+    "accent": "#0A0A0A",
+    "bestseller": true,
+    "stock": 28,
+    "description": "Golden Aura is liquid confidence. Tobacco and cedarwood smoked over ambergris.",
+    "rating": 4.8,
+    "reviews": 287,
+    "createdAt": "2026-09-26T13:12:45.457Z",
+    "variants": [
+      {
+        "size": "30ml",
+        "price": 4564,
+        "originalPrice": 5775,
+        "stock": 7,
+        "sku": "GOLDENAURA-30ML",
+        "volume": "30ml",
+        "weight": "150g"
+      },
+      {
+        "size": "50ml",
+        "price": 6224,
+        "originalPrice": 7875,
+        "stock": 10,
+        "sku": "GOLDENAURA-50ML",
+        "volume": "50ml",
+        "weight": "250g"
+      },
+      {
+        "size": "100ml",
+        "price": 8299,
+        "originalPrice": 10500,
+        "stock": 11,
+        "sku": "GOLDENAURA-100ML",
+        "volume": "100ml",
+        "weight": "400g",
+        "bestseller": true
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "ROSE ELIXIR",
+    "brand": "LUXE NOIR",
+    "price": 6999,
+    "originalPrice": 8500,
+    "size": "50ml",
+    "concentration": "Eau de Parfum",
+    "gender": "For Her",
+    "longevity": 80,
+    "sillage": 75,
+    "topNotes": [
+      "Lychee",
+      "Peony",
+      "Raspberry"
+    ],
+    "heartNotes": [
+      "Turkish Rose",
+      "Peony",
+      "Magnolia"
+    ],
+    "baseNotes": [
+      "White Musk",
+      "Sandalwood",
+      "Vanilla"
+    ],
+    "image": "/assets/bottle-rose.png",
+    "images": [
+      "/assets/bottle-rose.png",
+      "/assets/bottle-black.png"
+    ],
+    "color": "#E8D5D0",
+    "accent": "#4A2545",
+    "bestseller": false,
+    "stock": 56,
+    "description": "Not your typical rose. Lychee-kissed Turkish rose dried on white musk.",
+    "rating": 4.9,
+    "reviews": 412,
+    "createdAt": "2026-09-26T13:12:45.457Z",
+    "variants": [
+      {
+        "size": "30ml",
+        "price": 3849,
+        "originalPrice": 4675,
+        "stock": 14,
+        "sku": "ROSEELIXIR-30ML",
+        "volume": "30ml",
+        "weight": "150g"
+      },
+      {
+        "size": "50ml",
+        "price": 5249,
+        "originalPrice": 6375,
+        "stock": 20,
+        "sku": "ROSEELIXIR-50ML",
+        "volume": "50ml",
+        "weight": "250g"
+      },
+      {
+        "size": "100ml",
+        "price": 6999,
+        "originalPrice": 8500,
+        "stock": 22,
+        "sku": "ROSEELIXIR-100ML",
+        "volume": "100ml",
+        "weight": "400g",
+        "bestseller": true
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "MIDNIGHT OUD",
+    "brand": "LUXE NOIR",
+    "price": 8999,
+    "originalPrice": 12000,
+    "size": "100ml",
+    "concentration": "Parfum",
+    "gender": "Unisex",
+    "longevity": 98,
+    "sillage": 92,
+    "topNotes": [
+      "Saffron",
+      "Incense",
+      "Bergamot"
+    ],
+    "heartNotes": [
+      "Cambodian Oud",
+      "Rose",
+      "Patchouli"
+    ],
+    "baseNotes": [
+      "Amber",
+      "Musk",
+      "Sandalwood"
+    ],
+    "image": "/assets/bottle-black.png",
+    "images": [
+      "/assets/bottle-black.png"
+    ],
+    "color": "#1A1A1A",
+    "accent": "#D4AF37",
+    "bestseller": true,
+    "stock": 15,
+    "description": "Pure Cambodian Oud aged 5 years. One spray lasts 18 hours.",
+    "rating": 5,
+    "reviews": 198,
+    "createdAt": "2026-09-26T13:12:45.457Z",
+    "variants": [
+      {
+        "size": "30ml",
+        "price": 4949,
+        "originalPrice": 6600,
+        "stock": 4,
+        "sku": "MIDNIGHTOUD-30ML",
+        "volume": "30ml",
+        "weight": "150g"
+      },
+      {
+        "size": "50ml",
+        "price": 6749,
+        "originalPrice": 9000,
+        "stock": 5,
+        "sku": "MIDNIGHTOUD-50ML",
+        "volume": "50ml",
+        "weight": "250g"
+      },
+      {
+        "size": "100ml",
+        "price": 8999,
+        "originalPrice": 12000,
+        "stock": 6,
+        "sku": "MIDNIGHTOUD-100ML",
+        "volume": "100ml",
+        "weight": "400g",
+        "bestseller": true
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "VELVET VANILLA",
+    "brand": "LUXE NOIR",
+    "price": 6499,
+    "originalPrice": 8000,
+    "size": "100ml",
+    "concentration": "Eau de Parfum",
+    "gender": "For Her",
+    "longevity": 85,
+    "sillage": 80,
+    "topNotes": [
+      "Vanilla Orchid",
+      "Mandarin",
+      "Pink Pepper"
+    ],
+    "heartNotes": [
+      "Vanilla",
+      "Tuberose",
+      "Caramel"
+    ],
+    "baseNotes": [
+      "Tonka Bean",
+      "Musk",
+      "Sandalwood"
+    ],
+    "image": "/assets/bottle-rose.png",
+    "images": [
+      "/assets/bottle-rose.png"
+    ],
+    "color": "#F5F3EF",
+    "accent": "#8B4513",
+    "bestseller": false,
+    "stock": 33,
+    "description": "Addictive vanilla, not childish sweet. Smoked vanilla orchid with pink pepper.",
+    "rating": 4.7,
+    "reviews": 265,
+    "createdAt": "2026-09-26T13:12:45.457Z",
+    "variants": [
+      {
+        "size": "30ml",
+        "price": 3574,
+        "originalPrice": 4400,
+        "stock": 8,
+        "sku": "VELVETVANILLA-30ML",
+        "volume": "30ml",
+        "weight": "150g"
+      },
+      {
+        "size": "50ml",
+        "price": 4874,
+        "originalPrice": 6000,
+        "stock": 12,
+        "sku": "VELVETVANILLA-50ML",
+        "volume": "50ml",
+        "weight": "250g"
+      },
+      {
+        "size": "100ml",
+        "price": 6499,
+        "originalPrice": 8000,
+        "stock": 13,
+        "sku": "VELVETVANILLA-100ML",
+        "volume": "100ml",
+        "weight": "400g",
+        "bestseller": true
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "IMPERIAL LEATHER",
+    "brand": "LUXE NOIR",
+    "price": 7999,
+    "originalPrice": 10000,
+    "size": "100ml",
+    "concentration": "Parfum",
+    "gender": "For Him",
+    "longevity": 88,
+    "sillage": 86,
+    "topNotes": [
+      "Leather",
+      "Saffron",
+      "Bergamot"
+    ],
+    "heartNotes": [
+      "Oud",
+      "Jasmine",
+      "Cedar"
+    ],
+    "baseNotes": [
+      "Amber",
+      "Musk",
+      "Vetiver"
+    ],
+    "image": "/assets/bottle-gold.png",
+    "images": [
+      "/assets/bottle-gold.png"
+    ],
+    "color": "#2B2B2B",
+    "accent": "#C5A880",
+    "bestseller": false,
+    "stock": 23,
+    "description": "The scent of a vintage leather jacket found in an old library.",
+    "rating": 4.8,
+    "reviews": 176,
+    "createdAt": "2026-09-26T13:12:45.457Z",
+    "variants": [
+      {
+        "size": "30ml",
+        "price": 4399,
+        "originalPrice": 5500,
+        "stock": 6,
+        "sku": "IMPERIALLEATHER-30ML",
+        "volume": "30ml",
+        "weight": "150g"
+      },
+      {
+        "size": "50ml",
+        "price": 5999,
+        "originalPrice": 7500,
+        "stock": 8,
+        "sku": "IMPERIALLEATHER-50ML",
+        "volume": "50ml",
+        "weight": "250g"
+      },
+      {
+        "size": "100ml",
+        "price": 7999,
+        "originalPrice": 10000,
+        "stock": 9,
+        "sku": "IMPERIALLEATHER-100ML",
+        "volume": "100ml",
+        "weight": "400g",
+        "bestseller": true
+      }
+    ]
+  }
+]

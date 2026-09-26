@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--gray:#8A8A8A}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at 50% 0%, rgba(197,168,128,0.15), transparent 60%), var(--black); color:var(--cream); font-family:'Inter',sans-serif; min-height:100vh; display:grid; place-items:center; padding:20px}
+.card{width:500px; max-width:95vw; background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.12); border-radius:16px; padding:32px}
+h1{font-family:'Playfair Display',serif; font-size:28px; text-align:center}
+h1 span{color:var(--gold)}
+.sub{font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); text-align:center; margin:8px 0 20px}
+input,select{width:100%; padding:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.2); color:var(--cream); border-radius:8px; outline:none; margin-bottom:12px}
+input:focus,select:focus{border-color:var(--gold)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.btn-gold{width:100%; padding:14px; background:var(--gold); color:var(--black); border:none; border-radius:8px; font-weight:700; cursor:pointer; margin-top:8px}
+.btn-sm{background:rgba(255,255,255,0.05); border:1px solid rgba(197,168,128,0.15); color:var(--cream); padding:8px 12px; border-radius:6px; cursor:pointer; font-size:12px}
+.role-info{background:rgba(197,168,128,0.08); border:1px solid rgba(197,168,128,0.15); padding:12px; border-radius:8px; font-size:11px; margin-bottom:16px; line-height:1.6}
+#toaster{position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px}
+.toast{padding:14px 20px; border-radius:12px; font-size:13px; color:var(--cream); animation:slideIn 0.3s}
+.toast-success{background:linear-gradient(135deg,#1a3a1a,#0f2f0f); border:1px solid rgba(34,197,94,0.3)}
+.toast-error{background:linear-gradient(135deg,#3a1a1a,#2f0f0f); border:1px solid rgba(239,68,68,0.3)}
+@keyframes slideIn{from{transform:translateX(100%); opacity:0} to{transform:translateX(0); opacity:1}}
+a{color:var(--gold); text-decoration:none}
+</style>
+</head>
+<body>
+<div id="toaster"></div>
+<div class="card">
+  <h1>LUXE<span>NOIR</span></h1>
+  <div class="sub">Create Account — Buyer Registration</div>
+
+  <div class="role-info">
+    <strong style="color:var(--gold)">Account Types:</strong><br>
+    👤 <strong>Buyer/User</strong> — Register here, shop perfumes, wallet, orders, returns<br>
+    🛠️ <strong>Admin</strong> — Only Super Admin can create Admin via Admin Panel → Role Management<br>
+    🔐 <strong>Super Admin</strong> — Only Super Admin can create Super Admin (seed: super@luxenoir.pk)<br>
+    <span style="color:#FF8A80">Buyers cannot access /admin — role-based redirect enforced</span>
+  </div>
+
+  <div class="grid2">
+    <div><label style="font-size:10px; color:var(--gray); letter-spacing:0.1em">FULL NAME *</label><input id="name" placeholder="Ahmed Khan"></div>
+    <div><label style="font-size:10px; color:var(--gray); letter-spacing:0.1em">PHONE *</label><input id="phone" placeholder="0300-1234567"></div>
+  </div>
+  <label style="font-size:10px; color:var(--gray); letter-spacing:0.1em">EMAIL *</label><input id="email" type="email" placeholder="you@example.com">
+  <div class="grid2">
+    <div><label style="font-size:10px; color:var(--gray); letter-spacing:0.1em">PASSWORD *</label><input id="password" type="password" placeholder="••••••••"></div>
+    <div><label style="font-size:10px; color:var(--gray); letter-spacing:0.1em">CONFIRM PASSWORD *</label><input id="confirmPassword" type="password" placeholder="••••••••"></div>
+  </div>
+  <label style="font-size:10px; color:var(--gray); letter-spacing:0.1em">CITY</label><input id="city" placeholder="Lahore">
+
+  <button class="btn-gold" onclick="register()">CREATE BUYER ACCOUNT →</button>
+
+  <div style="display:flex; justify-content:space-between; margin-top:16px; font-size:11px">
+    <a href="/login">Already have account? Login</a>
+    <a href="/">← Home</a>
+  </div>
+  <div id="result" style="margin-top:12px; font-size:11px"></div>
+</div>
+
+<script>
+function showToast(msg,type='success'){
+  const c=document.getElementById('toaster');
+  const t=document.createElement('div');
+  t.className='toast toast-'+type;
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); },4000);
+}
+async function register(){
+  const name=document.getElementById('name').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  const password=document.getElementById('password').value;
+  const confirm=document.getElementById('confirmPassword').value;
+  const resultEl=document.getElementById('result');
+  if(!name||!email||!phone||!password){ showToast('All fields required','warning'); return; }
+  if(password!==confirm){ showToast('Passwords do not match','error'); return; }
+  if(password.length<4){ showToast('Password too short (min 4)','warning'); return; }
+  resultEl.textContent='⏳ Creating account...';
+  try{
+    const res=await fetch('/api/auth/register',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, email, phone, password, role:'user' })});
+    const data=await res.json();
+    if(data.success){
+      localStorage.setItem('luxe_token', data.token);
+      localStorage.setItem('luxe_role', data.user.role);
+      localStorage.setItem('luxe_user', JSON.stringify(data.user));
+      resultEl.innerHTML=`<span style="color:#4ADE80">✅ Account created! Role: ${data.user.role.toUpperCase()} — Redirecting to your buyer dashboard /profile...</span>`;
+      showToast(`Welcome ${data.user.name}! Account created as ${data.user.role}`, 'success');
+      setTimeout(()=>location.href='/profile', 1500);
+    } else {
+      resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${data.message}</span>`;
+      showToast(data.message,'error');
+    }
+  }catch(e){
+    resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${e.message}</span>`;
+    showToast(e.message,'error');
+  }
+}
+</script>
+</body>
+</html>

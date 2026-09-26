@@ -1,0 +1,27 @@
+[
+  {
+    "id": "PAY-001",
+    "method": "COD",
+    "amount": 7499,
+    "status": "Pending",
+    "createdAt": "2026-09-26T13:12:45.458Z"
+  },
+  {
+    "id": "WTP-1790437970346",
+    "user_id": 3,
+    "amount": 1000,
+    "method": "JazzCash Wallet Topup",
+    "status": "Pending",
+    "phone": "03001234567",
+    "created_at": "2026-09-26T15:52:50.347Z"
+  },
+  {
+    "id": "WTP-1790438228664",
+    "user_id": 3,
+    "amount": 787,
+    "method": "Easypaisa Wallet Topup",
+    "status": "Pending",
+    "phone": "6576567",
+    "created_at": "2026-09-26T15:57:08.665Z"
+  }
+]

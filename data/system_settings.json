@@ -1,0 +1,59 @@
+{
+  "tax": {
+    "rate": 17,
+    "inclusive": false,
+    "region": "Pakistan"
+  },
+  "shipping": {
+    "free_above": 5000,
+    "default_fee": 199,
+    "courier": "Leopards",
+    "cod_fee": 0,
+    "international": false
+  },
+  "refund_policy": {
+    "days": 7,
+    "restocking_fee": 0,
+    "wallet_refund": true,
+    "original_payment_refund": true
+  },
+  "commission": {
+    "platform_fee": 2.5,
+    "vendor_commission": 0
+  },
+  "currency": {
+    "code": "PKR",
+    "symbol": "Rs.",
+    "multi_currency": false,
+    "supported": [
+      "PKR"
+    ]
+  },
+  "language": {
+    "default": "en",
+    "supported": [
+      "en",
+      "ur"
+    ],
+    "multi_language": false
+  },
+  "security": {
+    "twofa_enforced": false,
+    "ip_whitelist": [],
+    "session_timeout": 24,
+    "login_alerts": true
+  },
+  "features": {
+    "maintenance_mode": false,
+    "reviews": true,
+    "wishlist": true,
+    "wallet": true,
+    "claims": true
+  },
+  "legal": {
+    "terms_version": "1.0",
+    "privacy_version": "1.0",
+    "gdpr_enabled": false,
+    "pci_dss": true
+  }
+}

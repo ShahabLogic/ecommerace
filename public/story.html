@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Craft — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
+*{margin:0;padding:0;box-sizing:border-box; max-width:100%}
+html{overflow-x:hidden; max-width:100vw; width:100%}
+body{max-width:100vw; width:100%; overflow-x:hidden; position:relative; background:var(--black);color:var(--cream);font-family:'Inter',sans-serif}
+img{max-width:100%}
+h1,h2{font-family:'Playfair Display',serif}
+nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(20px); background:rgba(10,10,10,0.8); border-bottom:1px solid rgba(197,168,128,0.1); max-width:100vw}
+.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700; cursor:pointer}
+.logo span{color:var(--gold)}
+.nav-links{display:flex; gap:30px; list-style:none; font-size:11px; letter-spacing:0.15em; text-transform:uppercase}
+.nav-links a{color:var(--cream); text-decoration:none; opacity:0.7}
+.nav-links a.active, .nav-links a:hover{opacity:1; color:var(--gold)}
+.section{padding:120px 5vw 60px; max-width:100vw; overflow-x:hidden}
+.story-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; margin-bottom:80px; max-width:100%}
+.story-img{height:500px; max-width:100%; background:linear-gradient(135deg, rgba(197,168,128,0.08), transparent); border:1px solid rgba(197,168,128,0.1); display:grid; place-items:center; overflow:hidden}
+.story-img img{height:80%; max-width:90%; object-fit:contain; background:transparent; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.8))}
+.step{display:flex; gap:20px; margin-bottom:30px; max-width:100%}
+.step-num{width:40px; height:40px; border-radius:50%; background:var(--gold); color:var(--black); display:grid; place-items:center; font-weight:700; flex-shrink:0}
+@media(max-width:900px){.story-grid{grid-template-columns:1fr} .nav-links{display:none}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/collection">Collections</a></li>
+    <li><a href="/story" class="active">Craft</a></li>
+    <li><a href="/quiz">Scent Quiz</a></li>
+    <li><a href="/journal">Journal</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="section">
+  <div style="max-width:800px; min-width:0">
+    <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:16px">Craft • Since 2023 • Lahore — UNIQUE TO THIS PAGE ONLY</div>
+    <h1 style="font-size:clamp(36px,6vw,72px); line-height:0.9; word-break:break-word">The Art of<br><span style="color:var(--gold); font-style:italic; font-family:'Cormorant Garamond'; font-weight:300">Slow Perfumery</span></h1>
+    <p style="color:var(--gray); margin-top:20px; line-height:1.8; font-size:16px; word-wrap:break-word">In a world of fast fashion, we choose slow. 45 days maceration, French oak barrels, real Cambodian Oud. No shortcuts, only soul. This page ONLY shows Craft — no shop, no collections.</p>
+  </div>
+
+  <div class="story-grid" style="margin-top:80px">
+    <div class="story-img"><img src="/assets/bottle-black.png" alt="Craft"></div>
+    <div style="min-width:0">
+      <h2 style="font-size:32px; margin-bottom:20px; word-break:break-word">Step 1: Sourcing</h2>
+      <p style="color:var(--gray); line-height:1.8; word-wrap:break-word">We source Oud from sustainable farms in Cambodia, Rose from Bulgaria, Saffron from Kashmir. No synthetic Oud. Real, aged 5 years. We pay 3× market price to farmers for ethical sourcing.</p>
+      <div style="margin-top:20px; display:flex; gap:20px; font-size:11px; color:var(--gold); flex-wrap:wrap"><span>✓ Sustainable</span><span>✓ Ethical</span><span>✓ Traceable</span></div>
+    </div>
+  </div>
+
+  <div class="story-grid">
+    <div style="min-width:0">
+      <h2 style="font-size:32px; margin-bottom:20px; word-break:break-word">Step 2: Maceration — 45 Days</h2>
+      <p style="color:var(--gray); line-height:1.8; word-wrap:break-word">Blended oils rest in French oak barrels for 45 days at 18°C. Like whiskey, perfume needs time. Most brands do 7 days. We do 45. That's why longevity is 12-18 hours, not 2-3.</p>
+      <div style="margin-top:20px; background:rgba(197,168,128,0.08); padding:16px; border-left:3px solid var(--gold); font-size:13px; word-wrap:break-word">Oak barrels from Burgundy, France. Same used for wine. Gives depth, warmth, memory.</div>
+    </div>
+    <div class="story-img"><img src="/assets/bottle-gold.png" alt="Maceration"></div>
+  </div>
+
+  <div class="story-grid">
+    <div class="story-img"><img src="/assets/bottle-rose.png" alt="Bottling"></div>
+    <div style="min-width:0">
+      <h2 style="font-size:32px; margin-bottom:20px; word-break:break-word">Step 3: Hand Bottling</h2>
+      <p style="color:var(--gray); line-height:1.8; word-wrap:break-word">Bottled by hand in Lahore, not machine. Each bottle inspected for bubbles, cap alignment, spray quality. Refillable design — return empty, get 20% off next. Vegan, cruelty-free.</p>
+      <button onclick="location.href='/shop'" style="margin-top:20px; padding:14px 28px; background:var(--gold); border:none; color:var(--black); font-weight:700; cursor:pointer; max-width:100%">Shop Collection →</button>
+    </div>
+  </div>
+
+  <div style="background:var(--cream); color:var(--black); padding:40px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:60px; max-width:100%">
+    <div style="text-align:center; min-width:0"><div style="font-size:36px; font-family:'Playfair Display'; color:var(--gold)">45</div><div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; word-break:break-word">Days Maceration</div></div>
+    <div style="text-align:center; min-width:0"><div style="font-size:36px; font-family:'Playfair Display'; color:var(--gold)">100%</div><div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; word-break:break-word">Natural Oud</div></div>
+    <div style="text-align:center; min-width:0"><div style="font-size:36px; font-family:'Playfair Display'; color:var(--gold)">18h</div><div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; word-break:break-word">Longevity</div></div>
+    <div style="text-align:center; min-width:0"><div style="font-size:36px; font-family:'Playfair Display'; color:var(--gold)">0%</div><div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; word-break:break-word">Compromise</div></div>
+  </div>
+</div>
+
+<script>
+fetch('/api/settings').then(r=>r.json()).then(d=>{
+  const s=d.settings;
+  if(s?.theme){ document.documentElement.style.setProperty('--gold', s.theme.gold); }
+  if(s?.branding?.logoUrl && s.branding.logoType!=='text'){
+    document.querySelectorAll('.logo').forEach(el=>{
+      if(s.branding.logoType==='image') el.innerHTML=`<img src="${s.branding.logoUrl}" style="max-width:${s.branding.logoWidth||140}px; max-height:40px; object-fit:contain">`;
+      else if(s.branding.logoType==='both') el.innerHTML=`<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--gold)">${s.branding.brandAccent}</span></span></span>`;
+    });
+  }
+});
+</script>
+</body>
+</html>

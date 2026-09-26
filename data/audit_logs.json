@@ -1,0 +1,265 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "role": "super_admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "Mozilla",
+    "meta": {
+      "email": "super@luxenoir.pk"
+    },
+    "created_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 2,
+    "user_id": 1,
+    "role": "super_admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "super@luxenoir.pk",
+      "role": "super_admin"
+    },
+    "created_at": "2026-09-26T15:00:21.942Z"
+  },
+  {
+    "id": 3,
+    "user_id": 1,
+    "role": "super_admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "super@luxenoir.pk",
+      "role": "super_admin"
+    },
+    "created_at": "2026-09-26T15:00:21.952Z"
+  },
+  {
+    "id": 4,
+    "user_id": 2,
+    "role": "admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "admin@luxenoir.pk",
+      "role": "admin"
+    },
+    "created_at": "2026-09-26T15:00:21.989Z"
+  },
+  {
+    "id": 5,
+    "user_id": 2,
+    "role": "admin",
+    "action": "UNAUTHORIZED_ACCESS_ATTEMPT",
+    "module": "/api/superadmin/integrations",
+    "ip_address": "127.0.0.1",
+    "user_agent": "curl/8.14.1",
+    "meta": {
+      "attempted_roles": [
+        "super_admin"
+      ],
+      "path": "/api/superadmin/integrations",
+      "method": "GET"
+    },
+    "created_at": "2026-09-26T15:00:22.036Z"
+  },
+  {
+    "id": 6,
+    "user_id": 3,
+    "role": "user",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "ahmed@gmail.com",
+      "role": "user"
+    },
+    "created_at": "2026-09-26T15:01:37.647Z"
+  },
+  {
+    "id": 7,
+    "user_id": 1,
+    "role": "super_admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "super@luxenoir.pk",
+      "role": "super_admin"
+    },
+    "created_at": "2026-09-26T15:01:37.730Z"
+  },
+  {
+    "id": 8,
+    "user_id": 3,
+    "role": "user",
+    "action": "UNAUTHORIZED_ACCESS_ATTEMPT",
+    "module": "admin_panel",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "attempted_role": "user",
+      "path": "/api/admin/login",
+      "message": "Buyer tried to access admin dashboard"
+    },
+    "created_at": "2026-09-26T15:28:16.911Z"
+  },
+  {
+    "id": 9,
+    "user_id": 2,
+    "role": "admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "via": "admin_login",
+      "role": "admin"
+    },
+    "created_at": "2026-09-26T15:28:16.942Z"
+  },
+  {
+    "id": 10,
+    "user_id": 3,
+    "role": "user",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "ahmed@gmail.com",
+      "role": "user"
+    },
+    "created_at": "2026-09-26T15:28:17.002Z"
+  },
+  {
+    "id": 11,
+    "user_id": 2,
+    "role": "admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "via": "admin_login",
+      "role": "admin"
+    },
+    "created_at": "2026-09-26T15:28:17.065Z"
+  },
+  {
+    "id": 12,
+    "user_id": 3,
+    "role": "user",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "ahmed@gmail.com",
+      "role": "user"
+    },
+    "created_at": "2026-09-26T15:52:50.299Z"
+  },
+  {
+    "id": 13,
+    "user_id": 2,
+    "role": "admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "via": "admin_login",
+      "role": "admin"
+    },
+    "created_at": "2026-09-26T15:52:50.454Z"
+  },
+  {
+    "id": 14,
+    "user_id": 3,
+    "role": "user",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "ahmed@gmail.com",
+      "role": "user"
+    },
+    "created_at": "2026-09-26T15:53:11.961Z"
+  },
+  {
+    "id": 15,
+    "user_id": 3,
+    "role": "user",
+    "action": "CREATE_CLAIM",
+    "module": "claims",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "id": "CLM-1790437991979",
+      "user_id": 3,
+      "order_id": "ORD-1727180000000",
+      "order_total": 7499,
+      "reason": "Damaged product",
+      "refund_method": "wallet",
+      "refund_type": "return",
+      "status": "pending",
+      "comments": [],
+      "created_at": "2026-09-26T15:53:11.979Z",
+      "updated_at": "2026-09-26T15:53:11.979Z"
+    },
+    "created_at": "2026-09-26T15:53:11.979Z"
+  },
+  {
+    "id": 16,
+    "user_id": 1,
+    "role": "super_admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "via": "admin_login",
+      "role": "super_admin"
+    },
+    "created_at": "2026-09-26T15:55:39.841Z"
+  },
+  {
+    "id": 17,
+    "user_id": 1,
+    "role": "super_admin",
+    "action": "UPDATE_ORDER",
+    "module": "orders",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "order_id": "ORD-1727180000000"
+    },
+    "created_at": "2026-09-26T15:55:51.244Z"
+  },
+  {
+    "id": 18,
+    "user_id": 3,
+    "role": "user",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "email": "ahmed@gmail.com",
+      "role": "user"
+    },
+    "created_at": "2026-09-26T15:56:46.225Z"
+  }
+]

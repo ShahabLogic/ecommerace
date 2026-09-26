@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--black); color:var(--cream); font-family:'Inter',sans-serif}
+h2,h3{font-family:'Playfair Display',serif}
+nav{padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(197,168,128,0.1)}
+.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700}
+.logo span{color:var(--gold)}
+.container{display:grid; grid-template-columns:1.2fr 0.8fr; min-height:calc(100vh - 70px)}
+.left{padding:40px 5vw; border-right:1px solid rgba(197,168,128,0.08)}
+.right{padding:40px 3vw; background:rgba(255,255,255,0.01)}
+.step{margin-bottom:40px}
+.step h3{font-size:18px; margin-bottom:20px; display:flex; align-items:center; gap:12px}
+.step-num{width:28px; height:28px; border-radius:50%; background:var(--gold); color:var(--black); display:grid; place-items:center; font-size:12px; font-weight:700; font-family:'Inter'}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+.form-grid .full{grid-column:1/-1}
+input, select, textarea{
+  width:100%; padding:14px 16px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.15);
+  color:var(--cream); outline:none; font-size:13px; transition:0.3s;
+}
+input:focus, select:focus{border-color:var(--gold); background:rgba(197,168,128,0.05)}
+label{font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gray); margin-bottom:8px; display:block}
+
+/* Payment Methods */
+.payment-methods{display:grid; gap:12px; margin-top:16px}
+.pay-method{
+  border:1px solid rgba(197,168,128,0.15); padding:18px; display:flex; justify-content:space-between; align-items:center;
+  cursor:pointer; transition:0.3s; background:rgba(255,255,255,0.01);
+}
+.pay-method.active{border-color:var(--gold); background:rgba(197,168,128,0.08)}
+.pay-method:hover{border-color:rgba(197,168,128,0.4)}
+.pay-left{display:flex; align-items:center; gap:14px}
+.pay-icon{width:44px; height:44px; border-radius:8px; background:rgba(255,255,255,0.05); display:grid; place-items:center; font-size:20px}
+.pay-info h4{font-size:13px; letter-spacing:0.05em; margin-bottom:4px}
+.pay-info p{font-size:11px; color:var(--gray)}
+.pay-badge{font-size:10px; padding:4px 8px; background:var(--gold); color:var(--black); font-weight:700; letter-spacing:0.1em}
+
+.pay-details{
+  margin-top:16px; padding:20px; background:rgba(197,168,128,0.05); border:1px solid rgba(197,168,128,0.1);
+  display:none;
+}
+.pay-details.active{display:block}
+.card-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.otp-box{display:flex; gap:10px; margin-top:16px}
+.otp-box input{text-align:center; font-size:18px; letter-spacing:0.3em}
+
+.order-summary{position:sticky; top:40px}
+.summary-item{display:flex; gap:14px; padding:16px 0; border-bottom:1px solid rgba(197,168,128,0.06)}
+.summary-item img{width:60px; height:60px; object-fit:contain; background:rgba(255,255,255,0.03); border-radius:8px}
+.summary-total{display:flex; justify-content:space-between; padding:12px 0; font-size:13px}
+.summary-total.grand{font-family:'Playfair Display'; font-size:20px; border-top:1px solid rgba(197,168,128,0.15); margin-top:12px; padding-top:16px}
+.btn-pay{
+  width:100%; padding:18px; background:var(--gold); color:var(--black); border:none; font-size:12px; letter-spacing:0.2em;
+  text-transform:uppercase; font-weight:700; cursor:pointer; margin-top:20px; transition:0.3s; position:relative; overflow:hidden;
+}
+.btn-pay:disabled{opacity:0.5; cursor:not-allowed}
+.btn-pay:hover:not(:disabled){background:var(--cream)}
+.secure{font-size:10px; color:var(--gray); text-align:center; margin-top:12px; letter-spacing:0.1em; display:flex; align-items:center; justify-content:center; gap:6px}
+
+/* Loading */
+#paymentLoader{
+  position:fixed; inset:0; background:rgba(10,10,10,0.9); backdrop-filter:blur(20px); z-index:200;
+  display:none; place-items:center; text-align:center;
+}
+.loader-bottle{width:80px; height:120px; border:2px solid rgba(197,168,128,0.3); border-radius:0 0 20px 20px; position:relative; overflow:hidden; margin:0 auto 20px}
+.loader-liquid{position:absolute; bottom:0; left:0; right:0; background:linear-gradient(to top, var(--gold), #E8D5B7); height:0%; animation:fill 2s ease-in-out infinite alternate}
+@keyframes fill{0%{height:10%}100%{height:90%}}
+@media(max-width:900px){.container{grid-template-columns:1fr} .left{border:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" style="text-decoration:none; color:inherit"><div class="logo" id="checkoutLogo">LUXE<span>NOIR</span></div></a>
+  <div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray)">Secure Checkout • Pakistan • <span id="checkoutBrand">LUXE NOIR</span></div>
+</nav>
+<script>
+// Load White Label Settings for Checkout
+let SETTINGS = null;
+async function loadCheckoutBranding(){
+  try{
+    const res = await fetch('/api/settings');
+    const data = await res.json();
+    SETTINGS = data.settings;
+    if(!SETTINGS) return;
+    // Brand
+    document.getElementById('checkoutLogo').innerHTML = `${SETTINGS.branding.brandName}<span style="color:var(--gold)">${SETTINGS.branding.brandAccent}</span>`;
+    document.getElementById('checkoutBrand').textContent = SETTINGS.branding.fullName;
+    document.documentElement.style.setProperty('--gold', SETTINGS.theme.gold);
+    // Update payment labels from admin
+    if(SETTINGS.payments){
+      // Bank
+      const bank = SETTINGS.payments.bank;
+      if(bank){
+        const bankDetail = document.getElementById('detail-Bank');
+        if(bankDetail){
+          bankDetail.innerHTML = `<h4 style="margin-bottom:12px; color:var(--gold)">${bank.bankName} — ${bank.accountTitle}</h4>
+            <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:8px; font-size:13px; line-height:1.8">
+              <strong>Bank:</strong> ${bank.bankName}<br>
+              <strong>Title:</strong> ${bank.accountTitle}<br>
+              <strong>Account No:</strong> ${bank.accountNo}<br>
+              <strong>IBAN:</strong> ${bank.iban}<br>
+              <strong>Branch:</strong> ${bank.branch}<br>
+              <span style="color:var(--gold); font-size:11px">${bank.description}</span>
+            </div>
+            <p style="font-size:11px; color:var(--gray); margin-top:12px">After transfer, send screenshot to WhatsApp: ${SETTINGS.contact.whatsapp}</p>`;
+        }
+      }
+      // JazzCash number
+      const jcPhoneInput = document.getElementById('jcPhone');
+      if(jcPhoneInput && SETTINGS.payments.jazzcash) jcPhoneInput.placeholder = SETTINGS.payments.jazzcash.number + ' ('+SETTINGS.payments.jazzcash.title+')';
+      const epPhoneInput = document.getElementById('epPhone');
+      if(epPhoneInput && SETTINGS.payments.easypaisa) epPhoneInput.placeholder = SETTINGS.payments.easypaisa.number;
+    }
+  }catch(e){ console.log('Settings load failed', e); }
+}
+loadCheckoutBranding();
+</script>
+
+<div class="container">
+  <div class="left">
+    <div class="step">
+      <h3><span class="step-num">1</span> Delivery Information</h3>
+      <div id="savedAddressesSection" style="margin-bottom:16px; background:rgba(197,168,128,0.05); border:1px solid rgba(197,168,128,0.1); padding:12px; border-radius:8px">
+        <p style="font-size:11px; color:var(--gray)">Loading saved addresses...</p>
+      </div>
+      <div class="form-grid">
+        <div><label>Full Name *</label><input id="cName" placeholder="Ahmed Khan"></div>
+        <div><label>Phone (JazzCash / Easypaisa) *</label><input id="cPhone" placeholder="0300 1234567"></div>
+        <div class="full"><label>Address *</label><input id="cAddress" placeholder="House 123, Street 4, DHA Phase 6, Lahore"></div>
+        <div><label>City *</label><select id="cCity"><option>Lahore</option><option>Karachi</option><option>Islamabad</option><option>Faisalabad</option><option>Multan</option><option>Other</option></select></div>
+        <div><label>Email (for receipt)</label><input id="cEmail" placeholder="ahmed@email.com"></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3><span class="step-num">2</span> Payment Method — PayFast / JazzCash / Easypaisa / COD</h3>
+      <div class="payment-methods">
+        <div class="pay-method active" data-method="COD" onclick="selectPay('COD')">
+          <div class="pay-left">
+            <div class="pay-icon">💵</div>
+            <div class="pay-info"><h4>Cash on Delivery (COD)</h4><p>Pay when you receive — 70% customers choose this</p></div>
+          </div>
+          <span class="pay-badge">POPULAR</span>
+        </div>
+
+        <div class="pay-method" data-method="JazzCash" onclick="selectPay('JazzCash')">
+          <div class="pay-left">
+            <div class="pay-icon" style="background:#FF0000; color:white">J</div>
+            <div class="pay-info"><h4>JazzCash</h4><p>Pay via JazzCash App — OTP verification</p></div>
+          </div>
+          <span style="font-size:11px; color:var(--gray)">1.8% fee</span>
+        </div>
+
+        <div class="pay-method" data-method="Easypaisa" onclick="selectPay('Easypaisa')">
+          <div class="pay-left">
+            <div class="pay-icon" style="background:#00A651; color:white">E</div>
+            <div class="pay-info"><h4>Easypaisa</h4><p>Pay via Easypaisa Account</p></div>
+          </div>
+          <span style="font-size:11px; color:var(--gray)">1.8% fee</span>
+        </div>
+
+        <div class="pay-method" data-method="PayFast" onclick="selectPay('PayFast')">
+          <div class="pay-left">
+            <div class="pay-icon">💳</div>
+            <div class="pay-info"><h4>PayFast — Credit/Debit Card</h4><p>Visa, Mastercard, UnionPay, Bank Transfer (All-in-One)</p></div>
+          </div>
+          <span class="pay-badge" style="background:var(--cream); color:var(--black)">SECURE</span>
+        </div>
+
+        <div class="pay-method" data-method="Bank" onclick="selectPay('Bank')">
+          <div class="pay-left">
+            <div class="pay-icon">🏦</div>
+            <div class="pay-info"><h4>Bank Transfer</h4><p>Direct bank transfer — Upload screenshot on WhatsApp</p></div>
+          </div>
+          <span style="font-size:11px; color:var(--gray)">Manual Verify</span>
+        </div>
+
+        <div class="pay-method" data-method="Wallet" onclick="selectPay('Wallet')">
+          <div class="pay-left">
+            <div class="pay-icon" style="background:var(--gold); color:var(--black)">W</div>
+            <div class="pay-info"><h4>Wallet Balance — Instant</h4><p id="walletPayInfo">Loading wallet... • Use wallet balance for fastest checkout</p></div>
+          </div>
+          <span class="pay-badge" style="background:#4ADE80; color:#000">INSTANT</span>
+        </div>
+      </div>
+
+      <!-- JazzCash Details -->
+      <div class="pay-details" id="detail-JazzCash">
+        <h4 style="margin-bottom:12px; color:var(--gold)">JazzCash Payment</h4>
+        <p style="font-size:12px; color:var(--gray); margin-bottom:16px">Enter your JazzCash number. You will receive OTP. Demo OTP is <strong style="color:var(--gold)">123456</strong></p>
+        <input id="jcPhone" placeholder="03XX XXXXXXX" value="">
+        <div id="jcOtpSection" style="display:none; margin-top:16px">
+          <label>Enter OTP (Demo: 123456)</label>
+          <div class="otp-box"><input id="jcOtp" placeholder="123456" maxlength="6"></div>
+          <button class="btn-pay" style="margin-top:12px; padding:12px" onclick="confirmJazzCash()">Confirm OTP & Pay</button>
+        </div>
+      </div>
+
+      <!-- Easypaisa Details -->
+      <div class="pay-details" id="detail-Easypaisa">
+        <h4 style="margin-bottom:12px; color:var(--gold)">Easypaisa Payment</h4>
+        <input id="epPhone" placeholder="03XX XXXXXXX">
+        <p style="font-size:11px; color:var(--gray); margin-top:8px">You will receive payment request in Easypaisa app. Demo auto-approves.</p>
+      </div>
+
+      <!-- PayFast Details -->
+      <div class="pay-details" id="detail-PayFast">
+        <h4 style="margin-bottom:16px; color:var(--gold)">PayFast — Card Details (Sandbox)</h4>
+        <div class="card-grid">
+          <div class="full"><label>Card Number</label><input placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242"></div>
+          <div><label>Expiry</label><input placeholder="12/28" value="12/28"></div>
+          <div><label>CVV</label><input placeholder="123" value="123"></div>
+          <div class="full"><label>Name on Card</label><input placeholder="Ahmed Khan"></div>
+        </div>
+        <p style="font-size:10px; color:var(--gray); margin-top:12px">🔒 Secured by PayFast Pakistan — PCI DSS compliant. In production, you will be redirected to PayFast secure checkout.</p>
+      </div>
+
+      <!-- Bank Details - Dynamic from Admin -->
+      <div class="pay-details" id="detail-Bank">
+        <h4 style="margin-bottom:12px; color:var(--gold)">Bank Transfer Details</h4>
+        <p style="font-size:12px; color:var(--gray)">Loading your bank details from admin panel...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="order-summary">
+      <h3 style="margin-bottom:20px">Order Summary</h3>
+      <div id="summaryItems"></div>
+      
+      <div style="margin:20px 0; padding:16px; background:rgba(197,168,128,0.05); border:1px solid rgba(197,168,128,0.1); border-radius:8px">
+        <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:8px">🎁 Voucher / Promo Code</div>
+        <div style="display:flex; gap:8px">
+          <input id="voucherCode" placeholder="WELCOME500, EID25..." style="flex:1; padding:10px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.15); color:var(--cream); outline:none; font-size:12px">
+          <button onclick="applyVoucher()" style="padding:10px 16px; background:var(--gold); border:none; color:var(--black); font-weight:700; font-size:11px; cursor:pointer">Apply</button>
+        </div>
+        <div id="voucherMessage" style="font-size:11px; margin-top:8px"></div>
+        <div style="font-size:10px; color:var(--gray); margin-top:8px">Try: WELCOME500 (Rs.500 off), EID25 (25% off) • <a href="/offers" style="color:var(--gold)">View all offers →</a></div>
+      </div>
+
+      <div class="summary-total"><span>Subtotal</span><span id="subtotal">Rs. 0</span></div>
+      <div class="summary-total" id="discountRow" style="display:none"><span>Discount (<span id="discountCodeLabel"></span>)</span><span id="discountAmount" style="color:#4CAF50">-Rs. 0</span></div>
+      <div class="summary-total"><span>Shipping (Leopards)</span><span style="color:#4CAF50">FREE</span></div>
+      <div class="summary-total"><span>Payment Fee</span><span id="fee">Rs. 0</span></div>
+      <div class="summary-total grand"><span>Total</span><span id="grandTotal">Rs. 0</span></div>
+
+      <button class="btn-pay" id="payBtn" onclick="processPayment()">Place Order — <span id="payBtnMethod">COD</span></button>
+      <button onclick="orderViaWhatsApp()" style="width:100%; padding:14px; background:#25D366; color:white; border:none; border-radius:8px; font-weight:700; font-size:12px; letter-spacing:0.1em; cursor:pointer; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:8px">💬 Order via WhatsApp — Instant Support</button>
+      <div class="secure">🔒 SSL Secured • 256-bit Encryption • PayFast Protected • WhatsApp Support Available</div>
+
+      <div style="margin-top:30px; padding:20px; background:rgba(197,168,128,0.05); border:1px solid rgba(197,168,128,0.1)">
+        <h4 style="font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:12px">Why LUXE NOIR?</h4>
+        <div style="font-size:11px; color:var(--gray); line-height:1.6">
+          ✓ 45-Day maceration in French oak<br>
+          ✓ 12-18h longevity, parfum concentration<br>
+          ✓ COD available in 500+ cities via Leopards/TCS<br>
+          ✓ Free returns within 7 days<br>
+          ✓ Pay via JazzCash, Easypaisa, Card, COD
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="paymentLoader">
+  <div>
+    <div class="loader-bottle"><div class="loader-liquid"></div></div>
+    <h3 style="color:var(--gold); letter-spacing:0.2em; text-transform:uppercase; font-size:14px" id="loaderText">Processing Payment...</h3>
+    <p style="color:var(--gray); font-size:12px; margin-top:8px" id="loaderSub">Please wait, distilling your transaction</p>
+  </div>
+</div>
+
+<script>
+let selectedMethod='COD';
+let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+let currentPaymentId=null;
+let appliedVoucher=null;
+let discountAmount=0;
+let userWallet=0;
+let userToken=localStorage.getItem('luxe_token');
+
+async function loadWalletForCheckout(){
+  if(!userToken) { 
+    document.getElementById('walletPayInfo').textContent='Login to use wallet — ahmed@gmail.com / user123 (Rs. 2500 balance)'; 
+    document.getElementById('savedAddressesSection').innerHTML='<p style="font-size:11px; color:var(--gray)">Login to use saved addresses — <a href="/login" style="color:var(--gold)">Login</a></p>';
+    return; 
+  }
+  try{
+    const res=await fetch('/api/user/wallet', { headers:{ 'Authorization':'Bearer '+userToken } });
+    const text=await res.text();
+    if(text.startsWith('<!DOCTYPE')) return;
+    const data=JSON.parse(text);
+    if(data.success){
+      userWallet=data.wallet_balance;
+      document.getElementById('walletPayInfo').textContent=`Balance Rs. ${userWallet.toLocaleString()} • Instant checkout, no fees`;
+    }
+    // Load user profile and addresses
+    const profileRes=await fetch('/api/user/profile', { headers:{ 'Authorization':'Bearer '+userToken } });
+    const profileText=await profileRes.text();
+    if(!profileText.startsWith('<!DOCTYPE')){
+      const profileData=JSON.parse(profileText);
+      if(profileData.success){
+        const user=profileData.user;
+        // Auto-fill delivery info
+        if(user.name) document.getElementById('cName').value=user.name;
+        if(user.phone) document.getElementById('cPhone').value=user.phone;
+        if(user.email) document.getElementById('cEmail').value=user.email;
+        
+        // Show saved addresses for selection
+        const addrs=user.addresses||[];
+        if(addrs.length>0){
+          document.getElementById('savedAddressesSection').innerHTML=`
+            <div style="margin-bottom:12px; font-size:11px; color:var(--gold); letter-spacing:0.1em">📍 SAVED ADDRESSES — Select to auto-fill</div>
+            <div style="display:grid; gap:8px">
+              ${addrs.map(a=>`
+                <div onclick="selectAddress(${a.id})" style="padding:12px; border:1px solid ${a.is_default?'var(--gold)':'rgba(197,168,128,0.15)'}; background:${a.is_default?'rgba(197,168,128,0.08)':'rgba(255,255,255,0.02)'}; border-radius:8px; cursor:pointer; transition:0.2s" id="addr-${a.id}">
+                  <div style="display:flex; justify-content:space-between"><strong style="font-size:12px">${a.label} ${a.is_default?'<span style="background:var(--gold); color:var(--black); font-size:9px; padding:2px 6px; border-radius:10px">DEFAULT</span>':''}</strong><span style="font-size:10px; color:var(--gray)">${a.city}</span></div>
+                  <div style="font-size:11px; color:var(--gray); margin-top:4px">${a.full_address||a.address}</div>
+                  <div style="font-size:10px; color:var(--gray); margin-top:4px">${a.phone||''}</div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="location.href='/profile'" style="margin-top:8px; font-size:10px; color:var(--gold); background:none; border:none; cursor:pointer; text-decoration:underline">Manage addresses in profile →</button>
+          `;
+          // Auto-select default
+          const def=addrs.find(a=>a.is_default) || addrs[0];
+          if(def) selectAddress(def.id, def);
+        } else {
+          document.getElementById('savedAddressesSection').innerHTML='<p style="font-size:11px; color:var(--gray)">No saved addresses — <a href="/profile" style="color:var(--gold)">Add in profile</a></p>';
+        }
+      }
+    }
+  }catch(e){ console.log('Checkout profile load failed', e); }
+}
+function selectAddress(id, addrData=null){
+  // If addrData provided, use it directly, else find from DOM or fetch
+  if(addrData){
+    document.getElementById('cAddress').value=addrData.full_address||addrData.address||'';
+    document.getElementById('cCity').value=addrData.city||'Lahore';
+    if(addrData.phone) document.getElementById('cPhone').value=addrData.phone;
+    // Highlight
+    document.querySelectorAll('[id^="addr-"]').forEach(el=>{ el.style.borderColor='rgba(197,168,128,0.15)'; el.style.background='rgba(255,255,255,0.02)'; });
+    const sel=document.getElementById('addr-'+id);
+    if(sel){ sel.style.borderColor='var(--gold)'; sel.style.background='rgba(197,168,128,0.08)'; }
+    return;
+  }
+  // Fetch from profile cache
+  fetch('/api/user/profile', { headers:{ 'Authorization':'Bearer '+userToken } })
+    .then(r=>r.text()).then(t=>{
+      if(t.startsWith('<!DOCTYPE')) return;
+      const data=JSON.parse(t);
+      const addr=(data.user.addresses||[]).find(a=>a.id==id);
+      if(addr){
+        document.getElementById('cAddress').value=addr.full_address||addr.address||'';
+        document.getElementById('cCity').value=addr.city||'Lahore';
+        if(addr.phone) document.getElementById('cPhone').value=addr.phone;
+        document.querySelectorAll('[id^="addr-"]').forEach(el=>{ el.style.borderColor='rgba(197,168,128,0.15)'; el.style.background='rgba(255,255,255,0.02)'; });
+        const sel=document.getElementById('addr-'+id);
+        if(sel){ sel.style.borderColor='var(--gold)'; sel.style.background='rgba(197,168,128,0.08)'; }
+      }
+    });
+}
+loadWalletForCheckout();
+
+function selectPay(method){
+  selectedMethod=method;
+  document.querySelectorAll('.pay-method').forEach(m=>m.classList.remove('active'));
+  document.querySelector(`[data-method="${method}"]`).classList.add('active');
+  document.querySelectorAll('.pay-details').forEach(d=>d.classList.remove('active'));
+  const detail=document.getElementById('detail-'+method);
+  if(detail) detail.classList.add('active');
+  document.getElementById('payBtnMethod').textContent=method;
+  updateTotals();
+  if(method==='Wallet'){
+    if(!userToken){ alert('Please login to use wallet — Go to /profile and login with ahmed@gmail.com / user123'); selectPay('COD'); return; }
+    if(userWallet < cart.reduce((a,b)=>a+b.price*b.qty,0)){ 
+      const needed = cart.reduce((a,b)=>a+b.price*b.qty,0) - userWallet;
+      if(!confirm(`Wallet balance Rs. ${userWallet} insufficient. Need Rs. ${needed} more. Top up in profile? Continue with COD?`)){ selectPay('COD'); }
+    }
+  }
+}
+
+async function applyVoucher(){
+  const code=document.getElementById('voucherCode').value.trim();
+  if(!code) return alert('Enter voucher code');
+  const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const res=await fetch('/api/offers/validate',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code, orderTotal:subtotal})});
+  const data=await res.json();
+  const msgEl=document.getElementById('voucherMessage');
+  if(data.success){
+    appliedVoucher=data.offer;
+    discountAmount=data.discount;
+    msgEl.innerHTML=`<span style="color:#4CAF50">✅ ${data.message} — You save Rs. ${data.discount.toLocaleString()}</span>`;
+    document.getElementById('discountRow').style.display='flex';
+    document.getElementById('discountCodeLabel').textContent=data.offer.code;
+    document.getElementById('discountAmount').textContent='-Rs. '+data.discount.toLocaleString();
+    updateTotals();
+  } else {
+    appliedVoucher=null;
+    discountAmount=0;
+    msgEl.innerHTML=`<span style="color:#ff5252">❌ ${data.message}</span>`;
+    document.getElementById('discountRow').style.display='none';
+    updateTotals();
+  }
+}
+
+function updateTotals(){
+  const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  let fee=0;
+  if(selectedMethod==='JazzCash' || selectedMethod==='Easypaisa') fee=Math.round(subtotal*0.018);
+  if(selectedMethod==='PayFast') fee=Math.round(subtotal*0.025);
+  const grand=subtotal - discountAmount + fee;
+  document.getElementById('subtotal').textContent='Rs. '+subtotal.toLocaleString();
+  document.getElementById('fee').textContent=fee?'Rs. '+fee.toLocaleString():'Rs. 0';
+  document.getElementById('grandTotal').textContent='Rs. '+Math.max(0,grand).toLocaleString();
+  document.getElementById('summaryItems').innerHTML=cart.map(item=>`
+    <div class="summary-item">
+      <img src="${item.image}">
+      <div style="flex:1">
+        <div style="font-size:13px">${item.name}</div>
+        <div style="font-size:11px; color:var(--gray)">Qty: ${item.qty} • ${item.size}</div>
+      </div>
+      <div style="font-family:'Playfair Display'">Rs. ${(item.price*item.qty).toLocaleString()}</div>
+    </div>
+  `).join('') || '<p style="color:var(--gray); text-align:center; padding:40px">Cart empty — <a href="/shop" style="color:var(--gold)">Shop now</a></p>';
+}
+
+updateTotals();
+
+async function processPayment(){
+  const name=document.getElementById('cName').value;
+  const phone=document.getElementById('cPhone').value;
+  const address=document.getElementById('cAddress').value;
+  const city=document.getElementById('cCity').value;
+  if(!name || !phone || !address){
+    alert('Please fill name, phone, address');
+    return;
+  }
+  if(cart.length===0){
+    alert('Cart empty');
+    return;
+  }
+
+  const loader=document.getElementById('paymentLoader');
+  loader.style.display='grid';
+  const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const total=Math.max(0, subtotal - discountAmount);
+
+  try{
+    if(selectedMethod==='COD'){
+      document.getElementById('loaderText').textContent='Placing COD Order...';
+      await new Promise(r=>setTimeout(r,1500));
+      const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,phone,address:address+', '+city}, items:cart, total, paymentMethod:'COD'})});
+      const data=await res.json();
+      loader.style.display='none';
+      alert(`✅ Order Placed!\n\nOrder ID: ${data.order.id}\nTracking: ${data.order.trackingId}\n\nWe will call you at ${phone} for confirmation.\nPay Rs. ${total.toLocaleString()} on delivery via Leopards.`); 
+      localStorage.removeItem('luxe_cart');
+      location.href='/';
+    }
+    else if(selectedMethod==='JazzCash'){
+      document.getElementById('loaderText').textContent='Initiating JazzCash...';
+      const jcPhone=document.getElementById('jcPhone').value || phone;
+      const res=await fetch('/api/payment/jazzcash/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:total, phone:jcPhone})});
+      const data=await res.json();
+      currentPaymentId=data.payment.paymentId;
+      loader.style.display='none';
+      document.getElementById('jcOtpSection').style.display='block';
+      document.getElementById('detail-JazzCash').classList.add('active');
+      alert(data.payment.message+'\nPayment ID: '+currentPaymentId);
+    }
+    else if(selectedMethod==='Easypaisa'){
+      document.getElementById('loaderText').textContent='Processing Easypaisa...';
+      const epPhone=document.getElementById('epPhone').value || phone;
+      const res=await fetch('/api/payment/easypaisa/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:total, phone:epPhone})});
+      const data=await res.json();
+      // Create order after payment
+      await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,phone,address}, items:cart, total, paymentMethod:'Easypaisa', paymentId:data.payment.paymentId})});
+      loader.style.display='none';
+      alert(`✅ Easypaisa Payment Successful!\nPayment ID: ${data.payment.paymentId}\n\nOrder confirmed. Tracking will be sent via SMS.`);
+      localStorage.removeItem('luxe_cart');
+      location.href='/';
+    }
+    else if(selectedMethod==='PayFast'){
+      document.getElementById('loaderText').textContent='Redirecting to PayFast Secure Checkout...';
+      document.getElementById('loaderSub').textContent='In production, you will be redirected to https://ipg1.apps.net.pk';
+      const res=await fetch('/api/payment/payfast/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:total, customer:{name,phone}} )});
+      const data=await res.json();
+      await new Promise(r=>setTimeout(r,2000));
+      // Create order
+      await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,phone,address}, items:cart, total, paymentMethod:'PayFast', paymentId:data.payment.paymentId})});
+      loader.style.display='none';
+      alert(`✅ PayFast Payment Successful! (Sandbox)\n\nPayment ID: ${data.payment.paymentId}\nAmount: Rs. ${total.toLocaleString()}\n\nIn LIVE mode, card would be charged via PayFast IPG.\nOrder confirmed!`);
+      localStorage.removeItem('luxe_cart');
+      location.href='/';
+    }
+    else if(selectedMethod==='Bank'){
+      document.getElementById('loaderText').textContent='Processing Bank Transfer...';
+      const res=await fetch('/api/payment/bank/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:total})});
+      const data=await res.json();
+      await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,phone,address}, items:cart, total, paymentMethod:'Bank Transfer', paymentId:data.payment.paymentId})});
+      loader.style.display='none';
+      alert(`✅ Bank Transfer Order Created!\n\n${data.payment.message}\n\nPayment ID: ${data.payment.paymentId}\n\nYour order will be confirmed after payment verification. Send screenshot to WhatsApp: ${SETTINGS?.contact?.whatsapp || '+92 300 1234567'}`);
+      localStorage.removeItem('luxe_cart');
+      location.href='/';
+    }
+    else if(selectedMethod==='Wallet'){
+      document.getElementById('loaderText').textContent='Processing Wallet Payment...';
+      if(!userToken){ loader.style.display='none'; alert('Login required for wallet — Go to /profile'); return; }
+      await new Promise(r=>setTimeout(r,800));
+      const walletRes=await fetch('/api/user/wallet',{headers:{'Authorization':'Bearer '+userToken}});
+      const walletText=await walletRes.text();
+      if(walletText.startsWith('<!DOCTYPE')){ loader.style.display='none'; alert('Wallet API error — restart server'); return; }
+      const walletData=JSON.parse(walletText);
+      if(walletData.wallet_balance < total){
+        loader.style.display='none';
+        alert(`Insufficient wallet balance Rs. ${walletData.wallet_balance} — Need Rs. ${total}. Top up in profile /profile`);
+        return;
+      }
+      // Deduct wallet
+      const deductRes=await fetch('/api/user/wallet/topup',{method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+userToken}, body:JSON.stringify({amount: -total})});
+      // Actually we need deduct endpoint — use admin wallet deduct logic via direct order creation with wallet
+      // For now, create order and deduct via custom endpoint simulation: we will call a new endpoint /api/payment/wallet
+      const payRes=await fetch('/api/payment/wallet',{method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+userToken}, body:JSON.stringify({amount: total})});
+      const payData=await payRes.json();
+      if(!payData.success){ loader.style.display='none'; alert(payData.message||'Wallet payment failed'); return; }
+      const orderRes=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+userToken},body:JSON.stringify({customer:{name,phone,address}, items:cart, total, paymentMethod:'Wallet', paymentId:payData.payment?.paymentId, user_id: payData.user_id})});
+      const orderData=await orderRes.json();
+      loader.style.display='none';
+      alert(`✅ Wallet Payment Successful!\n\nPaid Rs. ${total} from wallet.\nNew Balance: Rs. ${payData.wallet_balance}\nOrder ID: ${orderData.order?.id||'—'}\n\nThank you for shopping LUXE NOIR!`);
+      localStorage.removeItem('luxe_cart');
+      location.href='/profile';
+    }
+  } catch(e){
+    loader.style.display='none';
+    alert('Error: '+e.message);
+  }
+}
+
+async function confirmJazzCash(){
+  const otp=document.getElementById('jcOtp').value;
+  if(!otp){alert('Enter OTP'); return;}
+  document.getElementById('paymentLoader').style.display='grid';
+  document.getElementById('loaderText').textContent='Verifying JazzCash OTP...';
+  const res=await fetch('/api/payment/jazzcash/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paymentId:currentPaymentId, otp})});
+  const data=await res.json();
+  if(data.success){
+    const total=cart.reduce((a,b)=>a+b.price*b.qty,0);
+    const name=document.getElementById('cName').value;
+    const phone=document.getElementById('cPhone').value;
+    const address=document.getElementById('cAddress').value;
+    await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,phone,address}, items:cart, total, paymentMethod:'JazzCash', paymentId:currentPaymentId})});
+    document.getElementById('paymentLoader').style.display='none';
+    alert('✅ JazzCash Payment Successful!\n'+data.message+'\nOrder confirmed!');
+    localStorage.removeItem('luxe_cart');
+    location.href='/';
+  } else {
+    document.getElementById('paymentLoader').style.display='none';
+    alert(data.message);
+  }
+}
+
+function orderViaWhatsApp(){
+  const name=document.getElementById('cName').value||'Customer';
+  const phone=document.getElementById('cPhone').value||'';
+  const address=document.getElementById('cAddress').value||'';
+  const city=document.getElementById('cCity').value||'Lahore';
+  const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
+  const total=Math.max(0, subtotal - discountAmount);
+  const itemsText=cart.map(i=>`${i.name} (${i.size||i.selectedSize||''}) x${i.qty} = Rs. ${i.price*i.qty}`).join('%0A');
+  const voucherText=appliedVoucher?`Voucher: ${appliedVoucher.code} (-Rs. ${discountAmount})%0A`:'';
+  const message=`Hello LUXE NOIR! I want to order via WhatsApp:%0A%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}, ${city}%0A%0AItems:%0A${itemsText}%0A%0ASubtotal: Rs. ${subtotal}%0A${voucherText}Total: Rs. ${total}%0APayment: ${selectedMethod}%0A%0APlease confirm my order.`;
+  const waNumber='923001234567';
+  window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+}
+
+// Pre-fill from cart
+if(cart.length===0){
+  document.getElementById('summaryItems').innerHTML='<p style="color:var(--gray); text-align:center; padding:40px">Your cart is empty<br><a href="/#shop" style="color:var(--gold)">Continue Shopping</a></p>';
+  document.getElementById('payBtn').disabled=true;
+}
+</script>
+</body>
+</html>

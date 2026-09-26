@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--black); color:var(--cream); font-family:'Inter',sans-serif}
+h1,h2,h3{font-family:'Playfair Display',serif}
+.header{position:sticky; top:0; z-index:10; background:rgba(10,10,10,0.9); backdrop-filter:blur(12px); border-bottom:1px solid rgba(197,168,128,0.1); padding:16px 24px; display:flex; justify-content:space-between; align-items:center}
+.header a{color:var(--cream); text-decoration:none; font-size:13px}
+.container{max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns:280px 1fr; gap:24px}
+@media(max-width:768px){.container{grid-template-columns:1fr}}
+.card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); border-radius:12px; padding:20px; margin-bottom:20px}
+.nav-item{padding:12px; border-radius:8px; cursor:pointer; font-size:13px; margin-bottom:6px; display:flex; align-items:center; gap:10px}
+.nav-item.active{background:rgba(197,168,128,0.15); color:var(--gold); border:1px solid rgba(197,168,128,0.2)}
+.nav-item:hover{background:rgba(255,255,255,0.04)}
+.section{display:none}
+.section.active{display:block}
+input,select,textarea{width:100%; padding:12px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.15); color:var(--cream); border-radius:8px; outline:none; margin-bottom:12px}
+button{cursor:pointer}
+.btn-gold{background:var(--gold); color:var(--black); border:none; padding:12px 20px; border-radius:8px; font-weight:600; width:100%}
+.btn-sm{background:rgba(255,255,255,0.05); border:1px solid rgba(197,168,128,0.15); color:var(--cream); padding:8px 14px; border-radius:6px; font-size:12px}
+.badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:10px; letter-spacing:0.05em}
+.badge-paid{background:rgba(34,197,94,0.15); color:#4ADE80}
+.badge-pending{background:rgba(251,191,36,0.15); color:#FBBF24}
+#toasterContainer{position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; pointer-events:none}
+.toast{pointer-events:auto; padding:14px 20px; border-radius:12px; font-size:13px; color:var(--cream); box-shadow:0 10px 40px rgba(0,0,0,0.5); animation:slideIn 0.3s}
+.toast-success{background:linear-gradient(135deg,#1a3a1a,#0f2f0f); border:1px solid rgba(34,197,94,0.3)}
+.toast-error{background:linear-gradient(135deg,#3a1a1a,#2f0f0f); border:1px solid rgba(239,68,68,0.3)}
+@keyframes slideIn{from{transform:translateX(100%); opacity:0} to{transform:translateX(0); opacity:1}}
+.bottom-nav{position:fixed; bottom:0; left:0; right:0; background:rgba(10,10,10,0.95); backdrop-filter:blur(12px); border-top:1px solid rgba(197,168,128,0.1); display:flex; justify-content:space-around; padding:10px 0; z-index:20}
+.bottom-nav a{color:var(--gray); text-decoration:none; font-size:11px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:4px}
+.bottom-nav a.active{color:var(--gold)}
+@media(min-width:769px){.bottom-nav{display:none}}
+</style>
+</head>
+<body>
+
+<div id="toasterContainer"></div>
+
+<div class="header">
+  <div style="display:flex; align-items:center; gap:12px">
+    <a href="/" style="font-family:'Playfair Display',serif; font-size:20px; font-weight:600">LUXE<span style="color:var(--gold)">NOIR</span></a>
+    <span style="font-size:10px; letter-spacing:0.15em; color:var(--gold)">PROFILE</span>
+  </div>
+  <div style="display:flex; gap:12px; align-items:center">
+    <a href="/">Home</a>
+    <a href="/shop">Shop</a>
+    <a href="#" onclick="logout()">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+  <div>
+    <div class="card" style="text-align:center">
+      <div id="avatar" style="width:64px; height:64px; border-radius:50%; background:var(--gold); display:grid; place-items:center; color:var(--black); font-weight:700; font-size:24px; margin:0 auto 12px">U</div>
+      <h3 id="userName">User</h3>
+      <div id="userEmail" style="font-size:11px; color:var(--gray)"></div>
+      <div id="userRoleBadge" style="margin-top:8px"><span class="badge badge-paid">USER</span></div>
+      <div style="margin-top:16px; background:rgba(197,168,128,0.08); padding:12px; border-radius:8px">
+        <div style="font-size:10px; letter-spacing:0.1em; color:var(--gold)">WALLET BALANCE</div>
+        <div id="walletBalance" style="font-size:22px; font-weight:600; margin-top:4px">Rs. 0</div>
+        <button class="btn-sm" style="margin-top:8px; width:100%" onclick="showSection('wallet')">Top Up / Use</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="nav-item active" data-sec="overview" onclick="showSection('overview')">🏠 Overview</div>
+      <div class="nav-item" data-sec="profile" onclick="showSection('profile')">👤 Edit Profile</div>
+      <div class="nav-item" data-sec="addresses" onclick="showSection('addresses')">📍 Addresses</div>
+      <div class="nav-item" data-sec="orders" onclick="showSection('orders')">📦 Order History</div>
+      <div class="nav-item" data-sec="wallet" onclick="showSection('wallet')">💳 Wallet</div>
+      <div class="nav-item" data-sec="claims" onclick="showSection('claims')">🔄 Claims / Returns</div>
+      <div class="nav-item" data-sec="notifications" onclick="showSection('notifications')">🔔 Notifications</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section active" id="sec-overview">
+      <h2 style="font-size:28px; margin-bottom:16px">Welcome Back</h2>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:20px">
+        <div class="card" style="text-align:center"><div style="font-size:10px; color:var(--gold); letter-spacing:0.1em">ORDERS</div><div id="statOrders" style="font-size:28px; font-weight:600; margin-top:6px">0</div></div>
+        <div class="card" style="text-align:center"><div style="font-size:10px; color:var(--gold); letter-spacing:0.1em">WALLET</div><div id="statWallet" style="font-size:28px; font-weight:600; margin-top:6px">Rs. 0</div></div>
+        <div class="card" style="text-align:center"><div style="font-size:10px; color:var(--gold); letter-spacing:0.1em">ADDRESSES</div><div id="statAddresses" style="font-size:28px; font-weight:600; margin-top:6px">0</div></div>
+      </div>
+      <div class="card"><h3>Recent Orders — Live Tracking</h3><div id="recentOrders" style="margin-top:12px"></div></div>
+    </div>
+
+    <div class="section" id="sec-profile">
+      <h2 style="font-size:28px; margin-bottom:16px">Edit Profile</h2>
+      <div class="card">
+        <label>Name</label><input id="pName" placeholder="Your name">
+        <label>Phone</label><input id="pPhone" placeholder="0300-1234567">
+        <label>Email (cannot change)</label><input id="pEmail" disabled style="opacity:0.5">
+        <button class="btn-gold" onclick="saveProfile()">💾 Save Profile</button>
+      </div>
+    </div>
+
+    <div class="section" id="sec-addresses">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px"><h2 style="font-size:28px">Delivery Addresses</h2><button class="btn-sm" onclick="openAddressModal()">+ Add Address</button></div>
+      <div id="addressesList" style="display:grid; gap:12px"></div>
+    </div>
+
+    <div class="section" id="sec-orders">
+      <h2 style="font-size:28px; margin-bottom:16px">Order History — Live Status</h2>
+      <div id="ordersList" style="display:grid; gap:12px"></div>
+    </div>
+
+    <div class="section" id="sec-wallet">
+      <h2 style="font-size:28px; margin-bottom:16px">Wallet — Top Up via Payment Gateway (No Auto Add)</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+        <div class="card">
+          <h3>Balance</h3><div id="walletBalLarge" style="font-size:32px; font-weight:700; margin:12px 0">Rs. 0</div>
+          <p style="font-size:12px; color:var(--gray)">Use wallet at checkout for faster payments. Top up requires payment gateway — JazzCash/Easypaisa/PayFast/Bank. No direct adding.</p>
+          <div style="margin-top:16px; background:rgba(197,168,128,0.05); padding:12px; border-radius:8px; border:1px solid rgba(197,168,128,0.1)">
+            <label>Top Up Amount (Rs.) — Min 100, Max 50000</label><input id="topupAmount" type="number" placeholder="1000" min="100" max="50000">
+            <label>Payment Method *</label>
+            <select id="topupMethod">
+              <option value="">Select Gateway</option>
+              <option value="JazzCash">JazzCash — OTP 123456</option>
+              <option value="Easypaisa">Easypaisa — OTP 123456</option>
+              <option value="PayFast">PayFast — Card (OTP 123456 demo)</option>
+              <option value="Bank">Bank Transfer — Manual Verification by Admin</option>
+            </select>
+            <label>Phone (for JazzCash/Easypaisa)</label><input id="topupPhone" placeholder="0300-1234567">
+            <button class="btn-gold" onclick="initTopup()">💳 Initiate Topup via Gateway</button>
+            <div id="topupOtpSection" style="display:none; margin-top:12px; background:rgba(255,193,7,0.08); border:1px solid rgba(255,193,7,0.2); padding:12px; border-radius:8px">
+              <div style="font-size:11px; color:#FFE082; margin-bottom:8px" id="topupOtpMessage">OTP sent — Enter 123456</div>
+              <input id="topupOtp" placeholder="Enter OTP 123456">
+              <button class="btn-gold" style="margin-top:8px" onclick="confirmTopup()">✅ Confirm OTP & Add Balance</button>
+              <div style="font-size:10px; color:var(--gray); margin-top:6px">Demo OTP is 123456 for all gateways</div>
+            </div>
+            <div id="topupResult" style="margin-top:10px; font-size:11px"></div>
+          </div>
+        </div>
+        <div class="card"><h3>Transactions</h3><div id="walletTransactions" style="max-height:400px; overflow-y:auto; margin-top:12px"></div></div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-claims">
+      <h2 style="font-size:28px; margin-bottom:16px">Claims / Returns / Refunds — Select Delivered Orders</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+        <div class="card">
+          <h3>Submit New Claim — Select Successful Order</h3>
+          <label>Select Order (Only Delivered/Shipped/Confirmed)</label>
+          <select id="claimOrderId" style="margin-bottom:12px"><option value="">Loading your delivered orders...</option></select>
+          <div id="selectedOrderInfo" style="background:rgba(255,255,255,0.02); padding:10px; border-radius:6px; margin-bottom:12px; font-size:11px; display:none"></div>
+          <label>Claim Type</label>
+          <select id="claimRefundType"><option value="refund">Refund — Money Back</option><option value="return">Return — Product Return</option><option value="exchange">Exchange — Different Product</option></select>
+          <label>Reason *</label><textarea id="claimReason" rows="3" placeholder="Product damaged, wrong size, not as described, etc."></textarea>
+          <label>Refund Method *</label>
+          <select id="claimRefundMethod">
+            <option value="wallet">Wallet Balance (Instant)</option>
+            <option value="bank">Bank Account Transfer</option>
+            <option value="easypaisa">Easypaisa Account</option>
+            <option value="jazzcash">JazzCash Account</option>
+            <option value="original">Original Payment Method (3-5 days)</option>
+          </select>
+          <div style="display:flex; gap:8px; margin-top:12px">
+            <button class="btn-gold" onclick="submitClaim()" style="flex:1">Submit Claim → Admin Review</button>
+            <button class="btn-sm" onclick="openWhatsApp('I want to claim/return order '+document.getElementById('claimOrderId').value)">💬 WhatsApp</button>
+          </div>
+          <div style="font-size:10px; color:var(--gray); margin-top:8px">⚠️ One claim per order — No double requests. You can cancel/update pending claims. After submit, admin will review and ask details, you can reply.</div>
+        </div>
+        <div class="card">
+          <h3>Your Claims — Manage</h3>
+          <div id="claimsList" style="max-height:500px; overflow-y:auto"></div>
+          <button class="btn-sm" style="margin-top:12px; width:100%" onclick="loadClaims()">🔄 Refresh Claims</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h3>💬 WhatsApp Support — Orders, Refunds, Returns</h3>
+        <p style="font-size:12px; color:var(--gray)">Need help with orders, refunds, returns? Chat on WhatsApp — Opens with pre-filled message</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:12px">
+          <button class="btn-sm" onclick="openWhatsApp('I need help with my order — Order ID: ')">📦 Order Help</button>
+          <button class="btn-sm" onclick="openWhatsApp('I want to return/refund my order — Order ID: ')">🔄 Return/Refund</button>
+          <button class="btn-sm" onclick="openWhatsApp('I need support — Wallet topup / payment issue')">💳 Payment Support</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-notifications">
+      <h2 style="font-size:28px; margin-bottom:16px">Push Notifications</h2>
+      <div id="notificationsList" style="display:grid; gap:10px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <a href="/"><span>🏠</span>Home</a>
+  <a href="/shop"><span>📂</span>Categories</a>
+  <a href="/checkout"><span>🛒</span>Cart</a>
+  <a href="/profile" class="active"><span>👤</span>Profile</a>
+</div>
+
+<script>
+let token = localStorage.getItem('luxe_token') || localStorage.getItem('luxe_user_token');
+let currentUser = null;
+
+function showToast(msg, type='success'){
+  const c=document.getElementById('toasterContainer');
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(100%)'; setTimeout(()=>t.remove(),300); }, 4000);
+}
+
+function showSection(sec){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+sec).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  document.querySelector(`[data-sec="${sec}"]`)?.classList.add('active');
+  if(sec==='orders') loadOrders();
+  if(sec==='addresses') loadAddresses();
+  if(sec==='wallet') loadWallet();
+  if(sec==='notifications') loadNotifications();
+  if(sec==='claims'){ loadClaims(); loadClaimOrders(); }
+}
+
+async function safeFetch(url, opts={}){
+  const headers = opts.headers||{};
+  if(token) headers['Authorization']='Bearer '+token;
+  if(!headers['Content-Type'] && opts.body) headers['Content-Type']='application/json';
+  opts.headers=headers;
+  const res=await fetch(url, opts);
+  const text=await res.text();
+  if(text.startsWith('<!DOCTYPE')) throw new Error('API route not found — server not restarted');
+  const json=JSON.parse(text);
+  if(!res.ok) throw new Error(json.message||'Failed');
+  return json;
+}
+
+async function init(){
+  if(!token){
+    // Try to show login prompt
+    document.body.innerHTML=`<div style="display:grid; place-items:center; height:100vh; text-align:center; padding:24px"><div><h1 style="font-size:32px">LUXE<span style="color:var(--gold)">NOIR</span></h1><p style="color:var(--gray); margin:16px 0">Please login to access your profile.<br>Demo: ahmed@gmail.com / user123 (User)<br>super@luxenoir.pk / super123 + OTP 123456 (Super Admin)</p><div style="max-width:360px; margin:0 auto"><input id="loginEmail" placeholder="Email" value="ahmed@gmail.com" style="margin-bottom:12px"><input id="loginPass" type="password" placeholder="Password" value="user123" style="margin-bottom:12px"><input id="loginOtp" placeholder="OTP if Super Admin (123456)" style="display:none; margin-bottom:12px"><button class="btn-gold" onclick="login()">Login</button><p style="margin-top:12px"><a href="/" style="color:var(--gold)">← Back to Home</a></p></div></div></div>`;
+    return;
+  }
+  try{
+    const data=await safeFetch('/api/user/profile');
+    currentUser=data.user;
+    document.getElementById('userName').textContent=currentUser.name;
+    document.getElementById('userEmail').textContent=currentUser.email;
+    document.getElementById('avatar').textContent=currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('userRoleBadge').innerHTML=`<span class="badge ${currentUser.role==='super_admin'?'badge-pending':currentUser.role==='admin'?'badge-pending':'badge-paid'}" style="${currentUser.role==='super_admin'?'background:rgba(255,82,82,0.15); color:#FF8A80':''}">${currentUser.role.toUpperCase()}</span>`;
+    document.getElementById('walletBalance').textContent=`Rs. ${(currentUser.wallet_balance||0).toLocaleString()}`;
+    document.getElementById('statWallet').textContent=`Rs. ${(currentUser.wallet_balance||0).toLocaleString()}`;
+    document.getElementById('pName').value=currentUser.name;
+    document.getElementById('pPhone').value=currentUser.phone||'';
+    document.getElementById('pEmail').value=currentUser.email;
+    loadOverview();
+    loadAddresses();
+    loadWallet();
+    loadClaims();
+    loadClaimOrders();
+  }catch(e){
+    showToast(e.message,'error');
+    if(e.message.includes('401')||e.message.includes('token')){ localStorage.removeItem('luxe_token'); location.reload(); }
+  }
+}
+
+async function login(){
+  const email=document.getElementById('loginEmail').value;
+  const password=document.getElementById('loginPass').value;
+  const otp=document.getElementById('loginOtp')?.value;
+  try{
+    const payload={ email, password };
+    if(otp) payload.otp=otp;
+    const res=await fetch('/api/auth/login',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const data=await res.json();
+    if(data.requires2FA){
+      document.getElementById('loginOtp').style.display='block';
+      showToast(data.message,'warning');
+      return;
+    }
+    if(data.success){
+      localStorage.setItem('luxe_token', data.token);
+      token=data.token;
+      showToast('Logged in as '+data.role,'success');
+      location.reload();
+    } else {
+      showToast(data.message,'error');
+    }
+  }catch(e){ showToast(e.message,'error'); }
+}
+
+async function loadOverview(){
+  try{
+    const ordersData=await safeFetch('/api/user/orders');
+    document.getElementById('statOrders').textContent=ordersData.total;
+    document.getElementById('recentOrders').innerHTML=ordersData.orders.slice(0,3).map(o=>`<div style="display:flex; justify-content:space-between; padding:12px; background:rgba(255,255,255,0.02); border-radius:8px; margin-bottom:8px"><div><strong>Order #${o.id}</strong><div style="font-size:11px; color:var(--gray)">${new Date(o.createdAt||o.created_at).toLocaleDateString()} • Rs. ${o.total?.toLocaleString()}</div></div><span class="badge badge-${o.status==='delivered'?'paid':o.status==='shipped'?'pending':'paid'}">${o.status}</span></div>`).join('') || '<div style="color:var(--gray); font-size:13px">No orders yet — <a href="/shop" style="color:var(--gold)">Shop now</a></div>';
+    const addrCount=(currentUser.addresses||[]).length;
+    document.getElementById('statAddresses').textContent=addrCount;
+  }catch(e){}
+}
+
+async function loadAddresses(){
+  try{
+    const data=await safeFetch('/api/user/profile');
+    const addrs=data.user.addresses||[];
+    document.getElementById('addressesList').innerHTML=addrs.map(a=>`<div class="card" style="display:flex; justify-content:space-between; align-items:center"><div><div style="display:flex; gap:8px; align-items:center"><strong>${a.label}</strong>${a.is_default?'<span class="badge badge-paid">Default</span>':''}</div><div style="font-size:12px; color:var(--gray); margin-top:4px">${a.full_address}, ${a.city}<br>${a.phone}</div></div><div><button class="btn-sm" onclick="deleteAddress(${a.id})">Delete</button></div></div>`).join('') || '<div style="color:var(--gray)">No addresses — Add your first delivery address</div>';
+  }catch(e){}
+}
+
+async function loadOrders(){
+  try{
+    const data=await safeFetch('/api/user/orders');
+    document.getElementById('ordersList').innerHTML=data.orders.map(o=>`
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px">
+          <div>
+            <strong>Order #${o.id}</strong> — Rs. ${(o.total||0).toLocaleString()}
+            <div style="font-size:11px; color:var(--gray); margin-top:4px">${o.customer?.name||''} • ${o.items?.length||0} items • ${new Date(o.createdAt||o.created_at).toLocaleString()}</div>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap">${(o.items||[]).map(i=>`<span style="font-size:10px; background:rgba(255,255,255,0.05); padding:4px 8px; border-radius:12px">${i.name||'Item'} x${i.qty||i.quantity||1}</span>`).join('')}</div>
+            <div style="margin-top:8px; font-size:10px; color:var(--gray)">Tax: Rs. ${o.tax||Math.round((o.total||0)*0.17)} • Shipping: Rs. ${o.shippingFee||199} • Payment: ${o.paymentMethod} <span class="badge badge-${(o.paymentStatus||'Pending')==='Paid'?'paid':'pending'}" style="font-size:9px">${o.paymentStatus||'Pending'}</span></div>
+          </div>
+          <div style="text-align:right">
+            <span class="badge ${o.status==='Delivered'?'badge-paid':o.status==='Returned'||o.status==='Refunded'?'badge-pending':'badge-pending'}" style="${o.status==='Returned'||o.status==='Refunded'?'background:rgba(255,82,82,0.15); color:#FF8A80':''}">${(o.status||'Pending').toUpperCase()}</span>
+            <div style="font-size:10px; color:var(--gold); margin-top:6px">${o.trackingNumber?`📦 Tracking: ${o.trackingNumber}`:o.trackingId?`📦 Tracking: ${o.trackingId}`:'No tracking yet'}<br>${o.courier||'Leopards'}</div>
+            <div style="margin-top:8px; display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end">
+              <button class="btn-sm" style="font-size:9px" onclick="viewTimeline('${o.id}')">📜 Timeline</button>
+              <button class="btn-sm" style="font-size:9px" onclick="requestReturn('${o.id}')">🔄 Return</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px; height:6px; background:rgba(255,255,255,0.05); border-radius:3px; overflow:hidden"><div style="height:100%; background:var(--gold); width:${o.status==='Pending'?20:o.status==='Confirmed'?40:o.status==='Shipped'?70:o.status==='Delivered'?100:o.status==='Returned'||o.status==='Refunded'?100:20}%"></div></div>
+        <div style="margin-top:12px; background:rgba(197,168,128,0.05); padding:10px; border-radius:6px; font-size:11px">
+          <strong style="color:var(--gold)">Timeline — User View (Admin updates via notes):</strong>
+          <div style="margin-top:6px; max-height:120px; overflow-y:auto">
+            ${(o.timeline||[]).map(t=>`<div style="padding:4px 0; border-bottom:1px solid rgba(197,168,128,0.05); display:flex; gap:8px"><span style="color:var(--gray); font-size:10px">${new Date(t.timestamp).toLocaleString()}</span><span style="color:var(--cream)">${t.status} ${t.note?`— ${t.note}`:''}</span></div>`).join('')||'<div style="color:var(--gray)">No timeline yet — Admin will update status, tracking, notes</div>'}
+          </div>
+          ${(o.notes||[]).length?`<div style="margin-top:8px"><strong>Support Messages:</strong><br>${o.notes.map(n=>`<div style="background:rgba(255,255,255,0.02); padding:6px; border-radius:4px; margin-top:4px"><span style="font-size:10px; color:var(--gold)">${n.by_role||'support'}:</span> ${n.message}<br><span style="font-size:9px; color:var(--gray)">${new Date(n.created_at).toLocaleString()}</span></div>`).join('')}</div>`:''}
+        </div>
+      </div>
+    `).join('') || '<div style="color:var(--gray)">No orders yet — <a href="/shop" style="color:var(--gold)">Shop now</a></div>';
+  }catch(e){ showToast(e.message,'error'); }
+}
+function viewTimeline(orderId){
+  const orderEl=document.querySelector(`#ordersList`);
+  showToast(`Order ${orderId} timeline — visible above. Admin can add notes via Admin Panel → Orders → Note/Email`, 'info');
+}
+function requestReturn(orderId){
+  const reason=prompt('Reason for return/refund:');
+  if(!reason) return;
+  const method=prompt('Refund method: wallet (instant) or original (3-5 days)?', 'wallet');
+  if(!method) return;
+  safeFetch('/api/user/claims',{method:'POST', body:JSON.stringify({ order_id: orderId, reason, refund_method: method })})
+    .then(d=>{ showToast(d.message,'success'); loadOrders(); })
+    .catch(e=>showToast(e.message,'error'));
+}
+
+async function loadWallet(){
+  try{
+    const data=await safeFetch('/api/user/wallet');
+    document.getElementById('walletBalLarge').textContent=`Rs. ${(data.wallet_balance||0).toLocaleString()}`;
+    document.getElementById('walletBalance').textContent=`Rs. ${(data.wallet_balance||0).toLocaleString()}`;
+    document.getElementById('statWallet').textContent=`Rs. ${(data.wallet_balance||0).toLocaleString()}`;
+    document.getElementById('walletTransactions').innerHTML=(data.transactions||[]).map(t=>`<div style="display:flex; justify-content:space-between; padding:10px; border-bottom:1px solid rgba(197,168,128,0.08)"><div><strong>${t.method}</strong><div style="font-size:10px; color:var(--gray)">${new Date(t.created_at).toLocaleString()}</div></div><div style="font-weight:600; color:${t.method.includes('topup')||t.method==='wallet_topup'?'#4ADE80':'var(--cream)'}">${t.method.includes('topup')?'+':''}Rs. ${t.amount}</div></div>`).join('') || '<div style="color:var(--gray); font-size:12px">No transactions</div>';
+  }catch(e){}
+}
+
+async function saveProfile(){
+  try{
+    const data=await safeFetch('/api/user/profile',{method:'PUT', body:JSON.stringify({ name: document.getElementById('pName').value, phone: document.getElementById('pPhone').value })});
+    showToast('Profile saved','success');
+    currentUser=data.user;
+  }catch(e){ showToast(e.message,'error'); }
+}
+
+function openAddressModal(){
+  const label=prompt('Label (Home, Office):','Home');
+  if(!label) return;
+  const address=prompt('Full Address:','House 123, Street 5, DHA Phase 6');
+  if(!address) return;
+  const city=prompt('City:','Lahore');
+  const phone=prompt('Phone:','0300-1234567');
+  safeFetch('/api/user/addresses',{method:'POST', body:JSON.stringify({ label, full_address: address, city, phone, is_default: true })})
+    .then(d=>{ showToast('Address added — Default set','success'); loadAddresses(); })
+    .catch(e=>showToast(e.message,'error'));
+}
+
+async function deleteAddress(id){
+  if(!confirm('Delete address?')) return;
+  try{
+    await safeFetch('/api/user/addresses/'+id,{method:'DELETE'});
+    showToast('Address deleted','success');
+    loadAddresses();
+  }catch(e){ showToast(e.message,'error'); }
+}
+
+let currentTopupPaymentId=null;
+async function initTopup(){
+  const amount=document.getElementById('topupAmount').value;
+  const method=document.getElementById('topupMethod').value;
+  const phone=document.getElementById('topupPhone').value;
+  const resultEl=document.getElementById('topupResult');
+  if(!amount || amount<100){ showToast('Enter valid amount Min Rs. 100','warning'); return; }
+  if(!method){ showToast('Select payment method','warning'); return; }
+  resultEl.textContent='⏳ Initiating payment gateway...';
+  try{
+    const data=await safeFetch('/api/user/wallet/topup/init',{method:'POST', body:JSON.stringify({ amount: parseInt(amount), method, phone })});
+    resultEl.innerHTML=`<span style="color:#FFE082">✅ ${data.message}</span>`;
+    showToast(data.message, 'info');
+    currentTopupPaymentId=data.paymentId;
+    if(data.otpRequired){
+      document.getElementById('topupOtpSection').style.display='block';
+      document.getElementById('topupOtpMessage').textContent=data.message;
+    } else {
+      document.getElementById('topupOtpSection').style.display='none';
+      resultEl.innerHTML+=`<br><span style="color:var(--gray)">Bank transfer: Admin will verify. Contact via WhatsApp.</span><br><button class="btn-sm" style="margin-top:8px" onclick="openWhatsApp('Bank topup ${amount} — Payment ID ${data.paymentId}')">💬 WhatsApp Support</button>`;
+    }
+  }catch(e){ 
+    resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${e.message}</span>`;
+    showToast(e.message,'error'); 
+  }
+}
+async function confirmTopup(){
+  const otp=document.getElementById('topupOtp').value.trim();
+  const resultEl=document.getElementById('topupResult');
+  if(!otp){ showToast('Enter OTP 123456','warning'); return; }
+  if(!currentTopupPaymentId){ showToast('No payment initiated','warning'); return; }
+  resultEl.textContent='⏳ Verifying OTP...';
+  try{
+    const data=await safeFetch('/api/user/wallet/topup/confirm',{method:'POST', body:JSON.stringify({ paymentId: currentTopupPaymentId, otp })});
+    resultEl.innerHTML=`<span style="color:#4ADE80">✅ ${data.message}</span>`;
+    showToast(data.message,'success');
+    document.getElementById('topupOtpSection').style.display='none';
+    loadWallet();
+  }catch(e){
+    resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${e.message}</span>`;
+    showToast(e.message,'error');
+  }
+}
+
+async function submitClaim(){
+  const order_id=document.getElementById('claimOrderId').value;
+  const reason=document.getElementById('claimReason').value;
+  const refund_method=document.getElementById('claimRefundMethod').value;
+  const refund_type=document.getElementById('claimRefundType')?.value||'refund';
+  if(!order_id||!reason){ showToast('Order ID and reason required','warning'); return; }
+  try{
+    const data=await safeFetch('/api/user/claims',{method:'POST', body:JSON.stringify({ order_id, reason, refund_method, refund_type })});
+    showToast(data.message,'success');
+    loadClaims();
+    loadOrders();
+  }catch(e){ 
+    if(e.message.includes('already have')){
+      showToast(e.message,'warning');
+      document.getElementById('claimsList').innerHTML=`<div style="color:#FF8A80; padding:12px; background:rgba(255,82,82,0.1); border-radius:8px">${e.message}<br><button class="btn-sm" style="margin-top:8px" onclick="loadClaims()">View Existing Claims</button></div>` + document.getElementById('claimsList').innerHTML;
+    } else {
+      showToast(e.message,'error');
+    }
+  }
+}
+
+function openWhatsApp(message){
+  const phone = currentUser?.phone || '923001234567';
+  const settingsPhone = '+923001234567'; // fallback, should be from settings
+  const encoded = encodeURIComponent(message + (currentUser ? ` — User: ${currentUser.name} (${currentUser.email})` : ''));
+  const waUrl = `https://wa.me/${settingsPhone.replace(/[^0-9]/g,'')}?text=${encoded}`;
+  window.open(waUrl, '_blank');
+  showToast('Opening WhatsApp — Send message for support', 'info');
+}
+
+async function loadClaimOrders(){
+  try{
+    const data=await safeFetch('/api/user/orders');
+    const delivered = data.orders.filter(o=>['Delivered','Shipped','Confirmed'].includes(o.status));
+    const select=document.getElementById('claimOrderId');
+    if(delivered.length===0){
+      select.innerHTML='<option value="">No delivered orders yet — Cannot claim</option>';
+      return;
+    }
+    select.innerHTML='<option value="">Select order to claim/return/refund</option>' + delivered.map(o=>`<option value="${o.id}">${o.id} — Rs. ${o.total} — ${o.status} — ${new Date(o.createdAt||o.created_at).toLocaleDateString()}</option>`).join('');
+    select.onchange=()=>{
+      const orderId=select.value;
+      const order=data.orders.find(x=>x.id==orderId);
+      const infoEl=document.getElementById('selectedOrderInfo');
+      if(order){
+        infoEl.style.display='block';
+        infoEl.innerHTML=`<strong>${order.id}</strong> — Rs. ${order.total} — ${order.status}<br>Items: ${(order.items||[]).map(i=>i.name).join(', ')}<br>Tracking: ${order.trackingNumber||order.trackingId||'N/A'}<br>Payment: ${order.paymentMethod} (${order.paymentStatus})`;
+      } else {
+        infoEl.style.display='none';
+      }
+    };
+  }catch(e){ console.log('loadClaimOrders failed', e); }
+}
+
+async function loadClaims(){
+  try{
+    const data=await safeFetch('/api/user/claims');
+    document.getElementById('claimsList').innerHTML=data.claims.map(c=>`
+      <div style="background:rgba(255,255,255,0.02); border:1px solid ${c.status==='pending'?'rgba(255,193,7,0.2)':c.status==='approved'?'rgba(34,197,94,0.2)':c.status==='rejected'?'rgba(255,82,82,0.2)':'rgba(197,168,128,0.08)'}; padding:12px; border-radius:8px; margin-bottom:10px">
+        <div style="display:flex; justify-content:space-between"><strong>${c.id}</strong><span class="badge badge-${c.status==='pending'?'pending':c.status==='approved'?'paid':'pending'}" style="${c.status==='rejected'?'background:rgba(255,82,82,0.15); color:#FF8A80':''}">${c.status.toUpperCase()}</span></div>
+        <div style="font-size:11px; color:var(--gray); margin-top:4px">Order: ${c.order_id} — Rs. ${c.order_total} — ${c.refund_type} via ${c.refund_method}</div>
+        <div style="font-size:11px; margin-top:6px">Reason: ${c.reason}</div>
+        <div style="font-size:10px; color:var(--gray); margin-top:4px">${new Date(c.created_at).toLocaleString()}</div>
+        ${(c.comments||[]).length?`<div style="margin-top:8px; background:rgba(0,0,0,0.2); padding:8px; border-radius:6px; max-height:100px; overflow-y:auto">${c.comments.map(cm=>`<div style="padding:4px 0; border-bottom:1px solid rgba(197,168,128,0.05)"><span style="font-size:10px; color:var(--gold)">${cm.role}:</span> <span style="font-size:11px">${cm.message}</span><br><span style="font-size:9px; color:var(--gray)">${new Date(cm.created_at).toLocaleString()}</span></div>`).join('')}</div>`:''}
+        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap">
+          ${c.status==='pending'?`<button class="btn-sm" style="font-size:10px" onclick="updateClaim('${c.id}')">✏️ Update</button><button class="btn-sm btn-danger" style="font-size:10px" onclick="cancelClaim('${c.id}')">❌ Cancel</button>`:''}
+          <button class="btn-sm" style="font-size:10px" onclick="commentClaim('${c.id}')">💬 Reply/Comment</button>
+          <button class="btn-sm" style="font-size:10px" onclick="openWhatsApp('Claim ${c.id} for order ${c.order_id} — ${c.reason}')">💬 WhatsApp Support</button>
+        </div>
+      </div>
+    `).join('') || '<div style="color:var(--gray); font-size:12px">No claims yet — Select delivered order to claim</div>';
+  }catch(e){ showToast(e.message,'error'); }
+}
+async function updateClaim(id){
+  const reason=prompt('Update reason:');
+  if(!reason) return;
+  const method=prompt('Update refund method (wallet/bank/easypaisa/jazzcash/original):', 'wallet');
+  try{
+    const data=await safeFetch('/api/user/claims/'+id,{method:'PUT', body:JSON.stringify({ reason, refund_method: method })});
+    showToast('Claim updated','success');
+    loadClaims();
+  }catch(e){ showToast(e.message,'error'); }
+}
+async function cancelClaim(id){
+  if(!confirm('Cancel this claim? You can submit new one later if needed.')) return;
+  try{
+    const data=await safeFetch('/api/user/claims/'+id,{method:'DELETE'});
+    showToast('Claim cancelled','success');
+    loadClaims();
+  }catch(e){ showToast(e.message,'error'); }
+}
+async function commentClaim(id){
+  const message=prompt('Your reply/comment to admin:');
+  if(!message) return;
+  try{
+    const data=await safeFetch('/api/user/claims/'+id+'/comment',{method:'POST', body:JSON.stringify({ message })});
+    showToast('Comment added','success');
+    loadClaims();
+  }catch(e){ showToast(e.message,'error'); }
+}
+
+async function loadNotifications(){
+  try{
+    const data=await safeFetch('/api/user/notifications');
+    document.getElementById('notificationsList').innerHTML=data.notifications.map(n=>`<div class="card" style="padding:12px"><div style="display:flex; justify-content:space-between"><strong>${n.title}</strong><span style="font-size:10px; color:var(--gray)">${new Date(n.created_at).toLocaleString()}</span></div><div style="font-size:12px; color:var(--gray); margin-top:6px">${n.message}</div></div>`).join('') || '<div style="color:var(--gray)">No notifications</div>';
+  }catch(e){}
+}
+
+function logout(){
+  localStorage.removeItem('luxe_token');
+  localStorage.removeItem('luxe_user_token');
+  location.href='/';
+}
+
+init();
+</script>
+</body>
+</html>

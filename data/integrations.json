@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "provider": "Stripe",
+    "type": "payment",
+    "config": {
+      "api_key": "sk_live_51H...",
+      "secret_key": "••••••••••••••••",
+      "webhook": "https://luxenoir.pk/webhook/stripe"
+    },
+    "is_active": false,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 2,
+    "provider": "PayFast",
+    "type": "payment",
+    "config": {
+      "merchant_id": "10278",
+      "secure_hash": "••••••••••••••••••••",
+      "mode": "sandbox"
+    },
+    "is_active": true,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 3,
+    "provider": "JazzCash",
+    "type": "payment",
+    "config": {
+      "merchant_id": "MC12345",
+      "password": "••••••••",
+      "salt": "••••••••",
+      "mode": "sandbox"
+    },
+    "is_active": true,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 4,
+    "provider": "Leopards",
+    "type": "courier",
+    "config": {
+      "api_key": "••••••••••••••••",
+      "api_url": "https://api.leopards.com",
+      "webhook": "https://luxenoir.pk/webhook/leopards"
+    },
+    "is_active": true,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 5,
+    "provider": "TCS",
+    "type": "courier",
+    "config": {
+      "api_key": "••••••••••••••••",
+      "account_no": "12345"
+    },
+    "is_active": false,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 6,
+    "provider": "SendGrid",
+    "type": "email",
+    "config": {
+      "api_key": "SG.••••••••••••••••",
+      "from_email": "hello@luxenoir.pk",
+      "template_id": "d-12345"
+    },
+    "is_active": true,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 7,
+    "provider": "Twilio",
+    "type": "sms",
+    "config": {
+      "account_sid": "AC••••••••",
+      "auth_token": "••••••••",
+      "from_number": "+92300XXXXXXX"
+    },
+    "is_active": true,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 8,
+    "provider": "FCM",
+    "type": "push",
+    "config": {
+      "server_key": "AAAA••••••••",
+      "sender_id": "123456789"
+    },
+    "is_active": true,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 9,
+    "provider": "AWS S3",
+    "type": "cloud",
+    "config": {
+      "access_key": "AKIA••••••••",
+      "secret_key": "••••••••",
+      "bucket": "luxenoir-perfumes",
+      "region": "ap-south-1"
+    },
+    "is_active": false,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  },
+  {
+    "id": 10,
+    "provider": "Cloudinary",
+    "type": "cloud",
+    "config": {
+      "cloud_name": "dxyz123",
+      "api_key": "123456789",
+      "api_secret": "••••••••"
+    },
+    "is_active": false,
+    "updated_by": 1,
+    "updated_at": "2026-09-26T15:00:13.093Z"
+  }
+]

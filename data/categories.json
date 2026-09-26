@@ -1,0 +1,90 @@
+[
+  {
+    "id": 1,
+    "name": "For Him",
+    "slug": "for-him",
+    "description": "Masculine, woody, leathery scents",
+    "image": "/assets/bottle-gold.png",
+    "color": "#1A1A1A",
+    "productCount": 2,
+    "featured": true,
+    "createdAt": "2026-09-26T14:00:00.713Z"
+  },
+  {
+    "id": 2,
+    "name": "For Her",
+    "slug": "for-her",
+    "description": "Floral, sweet, vanilla scents",
+    "image": "/assets/bottle-rose.png",
+    "color": "#E8D5D0",
+    "productCount": 2,
+    "featured": true,
+    "createdAt": "2026-09-26T14:00:00.713Z"
+  },
+  {
+    "id": 3,
+    "name": "Unisex",
+    "slug": "unisex",
+    "description": "For everyone, Oud, Amber, Musk",
+    "image": "/assets/bottle-black.png",
+    "color": "#0A0A0A",
+    "productCount": 2,
+    "featured": true,
+    "createdAt": "2026-09-26T14:00:00.713Z"
+  },
+  {
+    "id": 4,
+    "name": "Best Sellers",
+    "slug": "best-sellers",
+    "description": "Our most loved perfumes",
+    "image": "/assets/bottle-black.png",
+    "color": "#C5A880",
+    "productCount": 3,
+    "featured": true,
+    "createdAt": "2026-09-26T14:00:00.713Z"
+  },
+  {
+    "id": 5,
+    "name": "New Launches",
+    "slug": "new-launches",
+    "description": "Latest additions",
+    "image": "/assets/bottle-gold.png",
+    "color": "#2B2B2B",
+    "productCount": 0,
+    "featured": false,
+    "createdAt": "2026-09-26T14:00:00.713Z"
+  },
+  {
+    "id": 6,
+    "name": "Oud Collection",
+    "slug": "oud-collection",
+    "description": "Pure Cambodian Oud",
+    "image": "/assets/bottle-black.png",
+    "color": "#1A1A1A",
+    "productCount": 1,
+    "featured": true,
+    "createdAt": "2026-09-26T14:00:00.713Z"
+  },
+  {
+    "id": 7,
+    "name": "Test Cat",
+    "slug": "test-cat",
+    "description": "test",
+    "image": "/assets/bottle-black.png",
+    "color": "#0A0A0A",
+    "featured": false,
+    "productCount": 0,
+    "createdAt": "2026-09-26T14:43:45.403Z"
+  },
+  {
+    "id": 8,
+    "name": "TestCat2",
+    "slug": "testcat2",
+    "description": "",
+    "image": "/assets/bottle-black.png",
+    "color": "#0A0A0A",
+    "featured": false,
+    "productCount": 0,
+    "createdAt": "2026-09-26T14:44:30.674Z"
+  }
+]

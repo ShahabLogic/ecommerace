@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ORD-1727180000000",
+    "customer": {
+      "name": "Ahmed Khan",
+      "phone": "0300-1234567",
+      "address": "DHA Phase 6, Lahore"
+    },
+    "items": [
+      {
+        "id": 1,
+        "name": "NOIR ECLIPSE",
+        "price": 7499,
+        "qty": 1,
+        "image": "/assets/bottle-black.png"
+      }
+    ],
+    "total": 7499,
+    "paymentMethod": "COD",
+    "paymentStatus": "Pending",
+    "status": "Confirmed",
+    "createdAt": "2026-09-24T13:12:45.458Z",
+    "trackingId": "TRK458921",
+    "timeline": [
+      {
+        "status": "Confirmed",
+        "timestamp": "2026-09-26T15:53:11.979Z",
+        "note": "Claim CLM-1790437991979 submitted: Damaged product — Refund via wallet",
+        "type": "claim"
+      }
+    ],
+    "updatedAt": "2026-09-26T15:55:51.243Z",
+    "updated_by": 1
+  }
+]
