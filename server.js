@@ -67,8 +67,10 @@ const upload = multer({
 
 // Ensure data directory
 const dataDir = path.join(__dirname, 'data');
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
+try {
+  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
+} catch(e) { console.log('Running in read-only environment (e.g. Vercel)'); }
 
 // Default Settings - White Label Control Center - Extended with Logo & Social
 const defaultSettings = {
@@ -154,13 +156,13 @@ function loadSettings() {
       };
     } catch(e) { return defaultSettings; }
   }
-  fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2));
+  try { fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); } catch(e) {}
   return defaultSettings;
 }
 function saveSettings(settings) {
   const settingsPath = path.join(dataDir, 'settings.json');
   settings.database.lastBackup = new Date().toISOString();
-  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+  try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
   return settings;
 }
 let settings = loadSettings();
@@ -170,11 +172,11 @@ function loadFileData(filename, defaultData) {
   if (fs.existsSync(filePath)) {
     try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
   }
-  fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2));
+  try { fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); } catch(e) {}
   return defaultData;
 }
 function saveFileData(filename, data) {
-  fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2));
+  try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
@@ -2397,12 +2399,16 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.1 Running ✨`);
-  console.log(`→ http://0.0.0.0:${PORT}`);
-  console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
-  console.log(`→ DB: ${settings.database.type} ${settings.database.connected ? '(connected)' : '(file-based with variants)'}`);
-  console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
-  console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black}`);
-  console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
-});
+if (process.env.VERCEL) {
+  module.exports = app;
+} else {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.1 Running ✨`);
+    console.log(`→ http://0.0.0.0:${PORT}`);
+    console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
+    console.log(`→ DB: ${settings.database.type} ${settings.database.connected ? '(connected)' : '(file-based with variants)'}`);
+    console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
+    console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black}`);
+    console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
+  });
+}
