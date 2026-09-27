@@ -1,80 +1,231 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="ivory">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Journal — Perfume Guides — LUXE NOIR</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Inter:wght@300;400&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/components.css">
+<script src="/theme.js"></script>
+<script src="/navbar.js"></script>
 <style>
-:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
-*{margin:0;padding:0;box-sizing:border-box; max-width:100%}
-html{overflow-x:hidden; max-width:100vw; width:100%}
-body{max-width:100vw; width:100%; overflow-x:hidden; position:relative; background:var(--black);color:var(--cream);font-family:'Inter',sans-serif}
-img{max-width:100%}
-h1,h2{font-family:'Playfair Display',serif}
-nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(20px); background:rgba(10,10,10,0.8); border-bottom:1px solid rgba(197,168,128,0.1); max-width:100vw}
-.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700; cursor:pointer}
-.logo span{color:var(--gold)}
-.nav-links{display:flex; gap:30px; list-style:none; font-size:11px; letter-spacing:0.15em; text-transform:uppercase}
-.nav-links a{color:var(--cream); text-decoration:none; opacity:0.7}
-.nav-links a.active, .nav-links a:hover{opacity:1; color:var(--gold)}
+:root{
+  --color-bg:#FAF6F0; --color-text:#2B2B2B; --color-accent:#C9A961; --color-secondary:#B8A48E; --color-bg-alt:#F2ECE2; --color-border:#E5DCCB; --color-text-muted:#6E6659;
+  --black:var(--color-text); --gold:var(--color-accent); --cream:var(--color-bg); --charcoal:var(--color-bg-alt); --gray:var(--color-text-muted);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden; max-width:100vw}
+body{background:var(--color-bg); color:var(--color-text); font-family:'Inter',sans-serif; overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',serif}
 .section{padding:120px 5vw 60px; max-width:100vw; overflow-x:hidden}
-.blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:100%}
-.blog-card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); overflow:hidden; transition:0.3s; max-width:100%}
-.blog-card:hover{transform:translateY(-6px); border-color:rgba(197,168,128,0.2)}
-.blog-img{height:200px; background:linear-gradient(135deg, rgba(197,168,128,0.1), transparent); display:grid; place-items:center; overflow:hidden}
-.blog-img img{height:80%; max-width:90%; object-fit:contain; background:transparent}
-.blog-content{padding:20px; min-width:0}
-.blog-meta{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:8px}
-@media(max-width:900px){.blog-grid{grid-template-columns:1fr 1fr} .nav-links{display:none}}
-@media(max-width:600px){.blog-grid{grid-template-columns:1fr}}
+.blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px}
+.blog-card{
+  background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:12px;
+  overflow:hidden; transition:all 0.4s cubic-bezier(0.4,0,0.2,1); cursor:pointer;
+  position:relative;
+}
+.blog-card:hover{transform:translateY(-6px); border-color:var(--color-accent); box-shadow:0 20px 40px var(--color-shadow, rgba(0,0,0,0.06))}
+.blog-card.expanded{grid-column:span 1; transform:none; box-shadow:0 24px 48px var(--color-shadow)}
+.blog-card.expanded .blog-img{height:260px}
+.blog-img{height:200px; background:linear-gradient(135deg, var(--color-bg-alt), var(--color-bg)); display:grid; place-items:center; overflow:hidden; transition:0.4s; position:relative}
+.blog-img img{height:80%; max-width:90%; object-fit:contain; transition:0.5s; filter:drop-shadow(0 10px 20px rgba(0,0,0,0.08))}
+.blog-card:hover .blog-img img{transform:scale(1.08) rotate(-2deg)}
+.blog-img::after{content:'Click to expand →'; position:absolute; bottom:10px; right:12px; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; background:var(--color-text); color:var(--color-bg-card); padding:5px 10px; border-radius:20px; opacity:0; transform:translateY(10px); transition:0.3s}
+.blog-card:hover .blog-img::after{opacity:1; transform:translateY(0)}
+.blog-card.expanded .blog-img::after{content:'Click to collapse ✕'}
+.blog-content{padding:20px}
+.blog-meta{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-accent); margin-bottom:8px; font-weight:600}
+.blog-card h3{font-size:16px; color:var(--color-text); line-height:1.3; margin-bottom:8px}
+.blog-short{font-size:13px; color:var(--color-text-muted); line-height:1.6}
+.blog-full{display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--color-border); animation:fadeIn 0.4s ease}
+.blog-card.expanded .blog-full{display:block}
+.blog-full p{font-size:13px; line-height:1.8; color:var(--color-text); margin-bottom:12px}
+.blog-full ul{margin:12px 0 12px 18px; font-size:12px; line-height:1.8; color:var(--color-text-muted)}
+.blog-full .highlight{background:var(--color-bg-alt); border-left:3px solid var(--color-accent); padding:12px 14px; border-radius:0 8px 8px 0; margin:14px 0; font-size:12px; line-height:1.7}
+.blog-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:14px}
+.blog-tags span{font-size:9px; padding:4px 10px; background:var(--color-bg-alt); border:1px solid var(--color-border); border-radius:20px; color:var(--color-text-muted); letter-spacing:0.05em; text-transform:uppercase}
+@keyframes fadeIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
+@media(max-width:900px){.blog-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.blog-grid{grid-template-columns:1fr} .blog-card.expanded{grid-column:span 1}}
 </style>
 </head>
 <body>
-<nav>
-  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
-  <ul class="nav-links">
-    <li><a href="/">Home</a></li>
-    <li><a href="/shop">Shop</a></li>
-    <li><a href="/collection">Collections</a></li>
-    <li><a href="/story">Craft</a></li>
-    <li><a href="/quiz">Scent Quiz</a></li>
-    <li><a href="/journal" class="active">Journal</a></li>
-    <li><a href="/contact">Contact</a></li>
-  </ul>
-</nav>
+
 
 <div class="section">
-  <h1 style="font-size:clamp(32px,5vw,56px); word-break:break-word">Journal —<br><span style="color:var(--gold)">Perfume Guides</span></h1>
-  <p style="color:var(--gray); margin-top:12px; max-width:600px; word-wrap:break-word">Learn about notes, longevity, how to apply, layering. This page ONLY shows Journal — no shop, no collections, no craft.</p>
+  <h1 style="font-size:clamp(32px,5vw,56px)">Journal —<br><span style="color:var(--color-accent)">Perfume Guides</span></h1>
+  <p style="color:var(--color-text-muted); margin-top:12px; max-width:600px">Learn about notes, longevity, how to apply, layering. Click any card to expand for full details — exclusive LUXE NOIR knowledge.</p>
   
-  <div class="blog-grid" style="margin-top:50px">
-    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Guide • 5 min read</div><h3 style="word-break:break-word">What is Oud? Why is it so expensive?</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Cambodian Oud costs $5000/kg. Learn why it's called liquid gold and how we source sustainable Oud...</p></div></div>
-    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Tips • 3 min read</div><h3 style="word-break:break-word">How to Make Perfume Last 18 Hours</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Pulse points, moisturize, don't rub. 5 tricks from our perfumer in Grasse...</p></div></div>
-    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Layering • 4 min read</div><h3 style="word-break:break-word">Perfume Layering: Oud + Vanilla</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Combine Noir Eclipse + Velvet Vanilla for unique signature. Layering guide...</p></div></div>
-    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Science • 6 min read</div><h3 style="word-break:break-word">EDP vs Parfum vs EDT: Difference?</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Concentration matters. Parfum 20-30%, EDP 15-20%, EDT 5-15%. Which lasts longer...</p></div></div>
-    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Pakistan • 4 min read</div><h3 style="word-break:break-word">Best Perfumes for Pakistani Weather</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Summer: fresh citrus. Winter: Oud, Amber. Monsoon: woody. Seasonal guide...</p></div></div>
-    <div class="blog-card"><div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.src='/assets/bottle-black.png'"></div><div class="blog-content"><div class="blog-meta">Gift Guide • 3 min read</div><h3 style="word-break:break-word">How to Gift Perfume: Discovery Set</h3><p style="font-size:13px; color:var(--gray); margin-top:8px; line-height:1.6; word-wrap:break-word">Not sure about scent? Gift discovery set 5×3ml with Rs. 500 voucher...</p></div></div>
+  <div class="blog-grid" style="margin-top:50px" id="blogGrid">
+    <!-- Card 1 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-black.png" alt="Oud" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🖤</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Guide • 5 min read • Click to expand</div>
+        <h3>What is Oud? Why is it so expensive?</h3>
+        <p class="blog-short">Cambodian Oud costs $5000/kg. Learn why it's called liquid gold and how we source sustainable Oud...</p>
+        <div class="blog-full">
+          <p><strong>Oud</strong> is the resinous heartwood of Aquilaria trees, formed when the tree is infected by a specific mold. This defense mechanism creates the dark, fragrant resin that is the most expensive wood in the world.</p>
+          <div class="highlight">💡 <strong>Why $5000/kg?</strong> Only 2% of wild Aquilaria trees produce oud, and it takes 20 years to mature. Our LUXE NOIR oud is sustainably cultivated in Assam, India.</div>
+          <p>There are 3 grades:</p>
+          <ul>
+            <li><strong>Indian Oud</strong> — Animalic, leathery, intense (used in Noir Eclipse)</li>
+            <li><strong>Cambodian Oud</strong> — Sweet, fruity, honeyed</li>
+            <li><strong>Laotian Oud</strong> — Smoky, woody, incense-like</li>
+          </ul>
+          <p>At LUXE NOIR, we macerate oud for 45 days in our parfum concentration (25% oils) to unlock its full complexity. One spray evolves for 12+ hours.</p>
+          <div class="blog-tags"><span>Oud</span><span>Sustainable</span><span>Parfum</span><span>Noir Eclipse</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">✨</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Tips • 3 min read • Click to expand</div>
+        <h3>How to Make Perfume Last 18 Hours</h3>
+        <p class="blog-short">Pulse points, moisturize, don't rub. 5 tricks from our perfumer in Grasse...</p>
+        <div class="blog-full">
+          <p>Most people apply perfume wrong. Here are <strong>5 pro tricks</strong> from our perfumer in Grasse, France:</p>
+          <ul>
+            <li><strong>Moisturize first</strong> — Oils cling to hydrated skin. Use unscented lotion on pulse points</li>
+            <li><strong>Pulse points only</strong> — Neck, wrists, behind ears, inner elbows. Warmth diffuses scent</li>
+            <li><strong>Don't rub!</strong> — Rubbing breaks top notes. Spray and let dry</li>
+            <li><strong>Hair & clothes</strong> — 1 spray on hair (holds 2x longer), 1 on scarf</li>
+            <li><strong>Store dark & cool</strong> — Heat kills perfume. Keep in box, not bathroom</li>
+          </ul>
+          <div class="highlight">🔬 <strong>Science:</strong> LUXE NOIR uses 25% concentration (Parfum) vs typical 12% (EDT). Our base notes (oud, sandalwood, amber) are heavy molecules that linger 18+ hours.</div>
+          <p>Try: Spray Noir Eclipse at 7am, still detectable at midnight.</p>
+          <div class="blog-tags"><span>Longevity</span><span>Tips</span><span>Grasse</span><span>18 Hours</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🌹</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Layering • 4 min read • Click to expand</div>
+        <h3>Perfume Layering: Oud + Vanilla</h3>
+        <p class="blog-short">Combine Noir Eclipse + Velvet Vanilla for unique signature. Layering guide...</p>
+        <div class="blog-full">
+          <p><strong>Layering</strong> is wearing 2 perfumes to create a 3rd, unique scent. Like fashion, but for fragrance.</p>
+          <p><strong>LUXE NOIR Signature Combos:</strong></p>
+          <ul>
+            <li><strong>Noir Eclipse + Velvet Vanilla</strong> — Dark oud softened by sweet vanilla = mysterious date night</li>
+            <li><strong>Golden Aura + Rose Elixir</strong> — Fresh citrus + rose = daytime elegance</li>
+            <li><strong>Midnight Oud + Amber Dusk</strong> — Double oud + amber = extreme longevity</li>
+          </ul>
+          <div class="highlight">⚗️ <strong>Rule:</strong> Spray heavier scent first (oud), lighter second (vanilla). Wait 30 sec between. 2 sprays total max — you want intrigue, not cloud.</div>
+          <p>Pro tip: Layer on different pulse points — oud on neck, vanilla on wrists. As you move, they blend in air around you.</p>
+          <div class="blog-tags"><span>Layering</span><span>Oud</span><span>Vanilla</span><span>Signature</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🧪</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Science • 6 min read • Click to expand</div>
+        <h3>EDP vs Parfum vs EDT: Difference?</h3>
+        <p class="blog-short">Concentration matters. Parfum 20-30%, EDP 15-20%, EDT 5-15%. Which lasts longer...</p>
+        <div class="blog-full">
+          <p>Not marketing — <strong>chemistry</strong>. Concentration = % of fragrance oils vs alcohol.</p>
+          <ul>
+            <li><strong>Parfum (20-30%)</strong> — 12-24h, richest, most complex. LUXE NOIR is 25% Parfum</li>
+            <li><strong>EDP (15-20%)</strong> — 8-12h, most common luxury</li>
+            <li><strong>EDT (5-15%)</strong> — 4-6h, fresh, lighter</li>
+            <li><strong>EDC (2-4%)</strong> — 2h, cologne, citrus</li>
+          </ul>
+          <div class="highlight">💰 <strong>Value:</strong> Our 50ml Parfum = 12.5ml pure oils. Typical 100ml EDT (10%) = 10ml oils. You get more fragrance in half the bottle. Plus 45-day maceration.</div>
+          <p>We only make Parfum. Why sell watered-down scent? One spray of LUXE NOIR = 3 sprays of EDT.</p>
+          <div class="blog-tags"><span>Parfum</span><span>EDP</span><span>Concentration</span><span>Science</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🌤️</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Pakistan • 4 min read • Click to expand</div>
+        <h3>Best Perfumes for Pakistani Weather</h3>
+        <p class="blog-short">Summer: fresh citrus. Winter: Oud, Amber. Monsoon: woody. Seasonal guide...</p>
+        <div class="blog-full">
+          <p>Pakistan has 4 seasons in one country. Your perfume should adapt.</p>
+          <ul>
+            <li><strong>Summer (Apr-Sep, 35-48°C)</strong> — Fresh, citrus, aquatic. Avoid heavy oud (cloying). Try Golden Aura — bergamot + vetiver</li>
+            <li><strong>Winter (Dec-Feb, 5-20°C)</strong> — Oud, amber, vanilla thrive in cold. Noir Eclipse is perfect — projects without being overwhelming</li>
+            <li><strong>Monsoon (Jul-Aug, humid)</strong> — Woody, spicy. Humidity amplifies scent. Rose Elixir — rose + oud + patchouli</li>
+            <li><strong>Spring (Mar)</strong> — Floral, green. Velvet Rose — rose + musk</li>
+          </ul>
+          <div class="highlight">🇵🇰 <strong>Lahore/Karachi tip:</strong> In 45°C, spray on clothes not skin — sweat breaks perfume. 1 spray on cotton kurta lasts all day. COD available nationwide via Leopards.</div>
+          <div class="blog-tags"><span>Pakistan</span><span>Summer</span><span>Winter</span><span>Seasonal</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🎁</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Gift Guide • 3 min read • Click to expand</div>
+        <h3>How to Gift Perfume: Discovery Set</h3>
+        <p class="blog-short">Not sure about scent? Gift discovery set 5×3ml with Rs. 500 voucher...</p>
+        <div class="blog-full">
+          <p>Gifting perfume is risky — scent is personal. Solution: <strong>Discovery Set</strong>.</p>
+          <p><strong>LUXE NOIR Discovery Set — Rs. 1,499</strong></p>
+          <ul>
+            <li>5 × 3ml vials: Noir Eclipse, Golden Aura, Velvet Rose, Midnight Oud, Amber Dusk</li>
+            <li>Rs. 500 voucher toward full bottle</li>
+            <li>Luxury black box, gold foil, handwritten note</li>
+            <li>Free COD + free returns if they don't like</li>
+          </ul>
+          <div class="highlight">🎀 <strong>How it works:</strong> They try all 5 for a week, find signature, use voucher to buy 50ml. If none suit, return set for full refund. Zero risk.</div>
+          <p>Perfect for birthdays, weddings, Eid. Add gift wrap + card at checkout. We also include scent quiz card.</p>
+          <div class="blog-tags"><span>Gift</span><span>Discovery Set</span><span>Eid</span><span>Wedding</span></div>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div style="margin-top:60px; background:var(--cream); color:var(--black); padding:40px; text-align:center; max-width:100%; box-sizing:border-box">
-    <h2 style="color:var(--black); word-break:break-word">Want us to write about something?</h2>
-    <p style="color:#666; margin-top:8px; word-wrap:break-word">Comment on Instagram @luxenoir.pk — we write guides based on your questions</p>
-    <button onclick="location.href='/contact'" style="margin-top:16px; padding:12px 24px; background:var(--black); color:var(--cream); border:none; cursor:pointer; max-width:100%">Contact Us →</button>
+  <div style="margin-top:60px; background:var(--color-bg-card); border:1px solid var(--color-border); color:var(--color-text); padding:40px; text-align:center; border-radius:12px">
+    <h2 style="color:var(--color-text)">Want us to write about something?</h2>
+    <p style="color:var(--color-text-muted); margin-top:8px">Comment on Instagram @luxenoir.pk — we write guides based on your questions</p>
+    <button onclick="location.href='/contact'" style="margin-top:16px; padding:12px 24px; background:var(--color-text); color:var(--color-bg-card); border:none; cursor:pointer; border-radius:20px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase">Contact Us →</button>
   </div>
 </div>
 
 <script>
+function toggleCard(card){
+  const isExpanded = card.classList.contains('expanded');
+  // Close all others
+  document.querySelectorAll('.blog-card.expanded').forEach(c=>{
+    if(c!==card) c.classList.remove('expanded');
+  });
+  // Toggle this
+  if(isExpanded){
+    card.classList.remove('expanded');
+  } else {
+    card.classList.add('expanded');
+    // Scroll into view slightly
+    setTimeout(()=>card.scrollIntoView({behavior:'smooth', block:'center'}), 100);
+  }
+}
+
 fetch('/api/settings').then(r=>r.json()).then(d=>{
   const s=d.settings;
-  if(s?.theme){ document.documentElement.style.setProperty('--gold', s.theme.gold); }
   if(s?.branding?.logoUrl && s.branding.logoType!=='text'){
     document.querySelectorAll('.logo').forEach(el=>{
       if(s.branding.logoType==='image') el.innerHTML=`<img src="${s.branding.logoUrl}" style="max-width:${s.branding.logoWidth||140}px; max-height:40px; object-fit:contain">`;
-      else if(s.branding.logoType==='both') el.innerHTML=`<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--gold)">${s.branding.brandAccent}</span></span></span>`;
+      else if(s.branding.logoType==='both') el.innerHTML=`<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--color-accent)">${s.branding.brandAccent}</span></span></span>`;
     });
   }
 });
 </script>
+<script src="/footer.js"></script>
 </body>
 </html>

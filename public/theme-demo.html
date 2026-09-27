@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ivory">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theme System Demo — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/components.css">
+<script src="/theme.js"></script>
+<script src="/navbar.js"></script>
+<style>
+body{font-family:var(--font-body); padding:40px; max-width:1200px; margin:0 auto}
+h1{font-family:var(--font-heading); font-size:48px; margin-bottom:12px}
+h2{font-family:var(--font-heading); font-size:28px; margin:24px 0 12px}
+.card{padding:24px; border-radius:12px; margin:16px 0}
+.btn{padding:12px 24px; border-radius:20px; border:1px solid var(--color-border); cursor:pointer; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; font-weight:600; margin-right:8px; display:inline-block; text-decoration:none}
+.btn-primary{background:var(--color-text); color:var(--color-bg-card)}
+.btn-primary:hover{background:var(--color-accent); border-color:var(--color-accent)}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; margin-top:24px}
+.theme-card{padding:20px; border-radius:12px; border:2px solid transparent; cursor:pointer; transition:0.3s}
+.theme-card.active{border-color:var(--color-accent); box-shadow:0 8px 32px var(--color-shadow)}
+.swatch{width:32px; height:32px; border-radius:50%; display:inline-block; margin-right:6px; border:1px solid rgba(0,0,0,0.1)}
+@media(max-width:768px){
+  body{padding:16px}
+  h1{font-size:28px}
+  .grid{grid-template-columns:1fr 1fr; gap:10px}
+  footer{padding:24px 4vw 80px !important}
+}
+</style>
+</head>
+<body>
+<h1>LUXE <span style="color:var(--color-accent)">NOIR</span></h1>
+<p style="color:var(--color-text-muted)">Luxury Theme System — 4 palettes, CSS variables, serif headings, metallic accent for small UI</p>
+
+<h2>🎨 Select Theme</h2>
+<div class="grid" id="themeGrid"></div>
+
+<h2>📦 Live Preview — Buttons / Text / Background</h2>
+<div class="card">
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px">
+    <span class="btn btn-primary">Primary Button — var(--color-text) bg, hover var(--color-accent)</span>
+    <span class="btn" style="background:transparent; border:1px solid var(--color-border); color:var(--color-text)">Secondary — border var(--color-border)</span>
+    <span class="btn" style="background:var(--color-bg-alt); color:var(--color-text)">BG Alt — var(--color-bg-alt)</span>
+  </div>
+  <div style="height:1px; background:linear-gradient(90deg, transparent, var(--color-accent), transparent); margin:16px 0"></div>
+  <p>Background uses <code>var(--color-bg) #FAF6F0</code>, text <code>var(--color-text) #2B2B2B</code>, accent <code>var(--color-accent) #C9A961</code> reserved for small UI (buttons hover, dividers, icons).</p>
+  <p style="color:var(--color-text-muted)">Muted text uses <code>var(--color-text-muted) #6E6659</code>. Border <code>var(--color-border) #E5DCCB</code>. Secondary <code>var(--color-secondary) #B8A48E</code>.</p>
+  <h3 style="font-family:var(--font-heading); margin-top:16px">Serif Heading — Playfair Display</h3>
+  <p style="font-family:var(--font-heading-alt); font-size:20px">Alt Serif — Cormorant Garamond for luxury feel</p>
+</div>
+
+<h2>📱 Mobile Responsive Checks</h2>
+<div class="card">
+  <ul style="line-height:2; font-size:13px">
+    <li>✓ Sidebar open/close with hamburger</li>
+    <li>✓ Hero width-wise fit content not double space (min-height:auto, padding 60px 4vw 16px)</li>
+    <li>✓ Landing page mostly consumed by category/products (story sections hidden on mobile)</li>
+    <li>✓ Shop tab 2 columns per row, filter on top, small navlinks pill</li>
+    <li>✓ Footer not overflowing horizontal (footer-grid 1fr, padding 24px 4vw 80px, overflow-x hidden)</li>
+    <li>✓ Theme switching changes whole site via var(--color-*) not hardcoded hex</li>
+  </ul>
+</div>
+
+
+
+<script>
+const themes = window.LUXE_THEME ? window.LUXE_THEME.themes : {
+  ivory: {name:'Ivory & Gold', colors:{bg:'#FAF6F0', text:'#2B2B2B', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#F2ECE2', border:'#E5DCCB', textMuted:'#6E6659'}},
+  blush: {name:'Rosewood Blush', colors:{bg:'#F7EDE7', text:'#3A2331', accent:'#C89A8E', secondary:'#A9808A', bgAlt:'#F0E0D8', border:'#E8D0C6', textMuted:'#8B6F7A'}},
+  sage: {name:'Sage & Amber', colors:{bg:'#F6F3EB', text:'#28372B', accent:'#9CAF88', secondary:'#D4B978', bgAlt:'#EDE8D8', border:'#E0D9C3', textMuted:'#6E7A6B'}},
+  pearl: {name:'Pearl & Bronze', colors:{bg:'#F9F7F4', text:'#1A1A1A', accent:'#9C7A4A', secondary:'#D9D4CC', bgAlt:'#F0EDE6', border:'#E8E2D5', textMuted:'#6E6E6E'}}
+};
+
+function renderGrid(){
+  const cur = localStorage.getItem('luxe_theme')||'ivory';
+  document.getElementById('themeGrid').innerHTML = Object.entries(themes).map(([key,t])=>{
+    const c=t.colors;
+    return `<div class="theme-card ${cur===key?'active':''}" onclick="switchTheme('${key}')" style="background:${c.bg}; border-color:${cur===key?c.accent:c.border}">
+      <div style="font-weight:700; color:${c.text}; font-family:'Playfair Display'">${t.name} ${cur===key?'✓':''}</div>
+      <div style="font-size:10px; color:${c.textMuted}; margin:6px 0">${c.bg} • ${c.text} • ${c.accent}</div>
+      <div style="display:flex; gap:6px; margin-top:10px">
+        <span class="swatch" style="background:${c.bg}; border-color:${c.border}" title="BG ${c.bg}"></span>
+        <span class="swatch" style="background:${c.text}" title="Text ${c.text}"></span>
+        <span class="swatch" style="background:${c.accent}" title="Accent ${c.accent}"></span>
+        <span class="swatch" style="background:${c.secondary}" title="Secondary ${c.secondary}"></span>
+        <span class="swatch" style="background:${c.bgAlt}" title="Alt ${c.bgAlt}"></span>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:6px">
+        <span style="padding:6px 12px; background:${c.text}; color:${c.bg}; border-radius:20px; font-size:9px">BUTTON</span>
+        <span style="padding:6px 12px; border:1px solid ${c.border}; color:${c.text}; border-radius:20px; font-size:9px">BORDER</span>
+      </div>
+    </div>`;
+  }).join('');
+  updateFooter(cur);
+}
+
+function switchTheme(key){
+  if(window.LUXE_THEME) window.LUXE_THEME.apply(key);
+  else {
+    document.documentElement.setAttribute('data-theme', key);
+    localStorage.setItem('luxe_theme', key);
+  }
+  renderGrid();
+}
+
+function updateFooter(key){
+  const t=themes[key];
+  if(!t) return;
+  document.getElementById('curTheme').textContent=key+' — '+t.name;
+  document.getElementById('curBg').textContent=t.colors.bg;
+  document.getElementById('curText').textContent=t.colors.text;
+  document.getElementById('curAccent').textContent=t.colors.accent;
+}
+
+renderGrid();
+window.addEventListener('themeChanged', e=>renderGrid());
+</script>
+<script src="/footer.js"></script>
+</body>
+</html>

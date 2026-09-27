@@ -1,134 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="ivory">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Product — LUXE NOIR</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Inter:wght@300;400;500&family=Playfair+Display:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/components.css">
+<script src="/theme.js"></script>
+<script src="/navbar.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
-:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A}
+:root{
+  --color-bg:#FAF6F0; --color-text:#2B2B2B; --color-accent:#C9A961; --color-secondary:#B8A48E; --color-bg-alt:#F2ECE2; --color-border:#E5DCCB; --color-text-muted:#6E6659;
+  --black:var(--color-text); --gold:var(--color-accent); --cream:var(--color-bg); --charcoal:var(--color-bg-alt); --gray:var(--color-text-muted);
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--black); color:var(--cream); font-family:'Inter',sans-serif; overflow-x:hidden}
-h1,h2,h3{font-family:'Playfair Display',serif}
-nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; backdrop-filter:blur(20px); background:rgba(10,10,10,0.8); border-bottom:1px solid rgba(197,168,128,0.1)}
-.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700}
-.logo span{color:var(--gold)}
-#sprayCanvas{position:fixed; inset:0; pointer-events:none; z-index:50}
-.container{display:grid; grid-template-columns:1.1fr 0.9fr; min-height:100vh; padding-top:80px}
-.viewer-section{position:sticky; top:80px; height:calc(100vh - 80px); display:grid; place-items:center; background:radial-gradient(circle at 50% 40%, rgba(197,168,128,0.08), transparent 60%), var(--charcoal); border-right:1px solid rgba(197,168,128,0.08); overflow:hidden}
+html{overflow-x:hidden}
+body{background:var(--color-bg); color:var(--color-text); font-family:'Inter',sans-serif; overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Playfair Display',serif; color:var(--color-text)}
+#sprayCanvas{position:fixed; inset:0; pointer-events:none; z-index:9999}
+.container{display:grid; grid-template-columns:1.1fr 0.9fr; min-height:100vh; padding-top:80px; max-width:100vw; overflow-x:hidden}
+.viewer-section{position:sticky; top:80px; height:calc(100vh - 80px); display:grid; place-items:center; background:radial-gradient(circle at 50% 40%, var(--color-shadow, rgba(201,169,97,0.08)), transparent 60%), var(--color-bg-alt); border-right:1px solid var(--color-border); overflow:hidden}
 .viewer-wrap{position:relative; width:100%; height:100%; display:grid; place-items:center}
-.bottle-360{
-  width:360px; height:560px; position:relative; transform-style:preserve-3d; cursor:grab; user-select:none;
-}
+.bottle-360{width:360px; height:560px; position:relative; transform-style:preserve-3d; cursor:grab; user-select:none; display:grid; place-items:center}
 .bottle-360:active{cursor:grabbing}
-.bottle-360 img{
-  width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 30px 60px rgba(0,0,0,0.8)) drop-shadow(0 0 40px rgba(197,168,128,0.2));
-  transition:filter 0.3s; pointer-events:none;
-}
-.bottle-glow{
-  position:absolute; top:50%; left:50%; width:500px; height:500px; background:radial-gradient(circle, rgba(197,168,128,0.12), transparent 70%);
-  transform:translate(-50%,-50%); pointer-events:none;
-}
-.viewer-controls{
-  position:absolute; bottom:30px; left:50%; transform:translateX(-50%); display:flex; gap:12px; align-items:center;
-  background:rgba(10,10,10,0.8); border:1px solid rgba(197,168,128,0.15); padding:10px 20px; backdrop-filter:blur(10px);
-}
-.ctrl-btn{
-  width:40px; height:40px; border:1px solid rgba(197,168,128,0.2); background:transparent; color:var(--cream);
-  display:grid; place-items:center; cursor:pointer; transition:0.3s; font-size:14px;
-}
-.ctrl-btn:hover{border-color:var(--gold); color:var(--gold)}
-.drag-hint{
-  position:absolute; top:30px; left:50%; transform:translateX(-50%); font-size:10px; letter-spacing:0.2em; text-transform:uppercase;
-  color:var(--gray); background:rgba(10,10,10,0.6); padding:8px 16px; border:1px solid rgba(197,168,128,0.1);
-}
-.zoom-lens{
-  position:absolute; width:180px; height:180px; border:1px solid var(--gold); border-radius:50%;
-  pointer-events:none; opacity:0; background-repeat:no-repeat; box-shadow:0 0 30px rgba(197,168,128,0.3);
-  z-index:10;
-}
+.bottle-360 img{width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 30px 60px rgba(0,0,0,0.15)) drop-shadow(0 0 40px var(--color-shadow)); transition:filter 0.3s; pointer-events:none; background:transparent}
+.bottle-glow{position:absolute; top:50%; left:50%; width:500px; height:500px; background:radial-gradient(circle, var(--color-shadow), transparent 70%); transform:translate(-50%,-50%); pointer-events:none}
+.viewer-controls{position:absolute; bottom:30px; left:50%; transform:translateX(-50%); display:flex; gap:12px; align-items:center; background:var(--color-bg-card); border:1px solid var(--color-border); padding:10px 20px; border-radius:30px; backdrop-filter:blur(10px); box-shadow:0 8px 32px var(--color-shadow)}
+.ctrl-btn{width:40px; height:40px; border:1px solid var(--color-border); background:var(--color-bg-card); color:var(--color-text); border-radius:50%; display:grid; place-items:center; cursor:pointer; transition:0.3s; font-size:14px}
+.ctrl-btn:hover{border-color:var(--color-accent); color:var(--color-accent); background:var(--color-bg-alt)}
+.drag-hint{position:absolute; top:30px; left:50%; transform:translateX(-50%); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-text-muted); background:var(--color-bg-card); padding:8px 16px; border:1px solid var(--color-border); border-radius:20px; box-shadow:0 4px 16px var(--color-shadow)}
+.zoom-lens{position:absolute; width:180px; height:180px; border:2px solid var(--color-accent); border-radius:50%; pointer-events:none; opacity:0; background-repeat:no-repeat; box-shadow:0 0 30px var(--color-shadow); z-index:10; background-color:var(--color-bg-card)}
 
-.details-section{padding:50px 4vw; overflow-y:auto}
-.breadcrumb{font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); margin-bottom:20px}
-.breadcrumb a{color:var(--gray); text-decoration:none}
-.breadcrumb a:hover{color:var(--gold)}
-.product-title{font-size:clamp(32px,4vw,56px); line-height:0.9; margin-bottom:12px}
-.product-subtitle{font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:24px}
-.rating-row{display:flex; gap:16px; align-items:center; margin-bottom:24px; font-size:13px}
-.stars{color:var(--gold); letter-spacing:2px}
-.price-row{display:flex; align-items:baseline; gap:16px; margin-bottom:30px}
-.price-now{font-family:'Playfair Display'; font-size:36px}
-.price-old{font-size:14px; color:var(--gray); text-decoration:line-through}
-.discount-badge{background:var(--gold); color:var(--black); padding:4px 10px; font-size:11px; font-weight:700; letter-spacing:0.1em}
-.desc{line-height:1.8; color:var(--gray); font-size:14px; margin-bottom:32px; font-weight:300}
+.details-section{padding:50px 4vw; overflow-y:auto; background:var(--color-bg-card)}
+.breadcrumb{font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:20px}
+.breadcrumb a{color:var(--color-text-muted); text-decoration:none}
+.breadcrumb a:hover{color:var(--color-accent)}
+.product-title{font-size:clamp(32px,4vw,56px); line-height:0.9; margin-bottom:12px; color:var(--color-text)}
+.product-subtitle{font-size:12px; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-accent); margin-bottom:24px; font-weight:600}
+.rating-row{display:flex; gap:16px; align-items:center; margin-bottom:24px; font-size:13px; color:var(--color-text)}
+.stars{color:var(--color-accent); letter-spacing:2px}
+.price-row{display:flex; align-items:baseline; gap:16px; margin-bottom:30px; flex-wrap:wrap}
+.price-now{font-family:'Playfair Display'; font-size:36px; color:var(--color-text); font-weight:700}
+.price-old{font-size:14px; color:var(--color-text-muted); text-decoration:line-through}
+.discount-badge{background:var(--color-accent); color:var(--color-bg-card); padding:4px 10px; font-size:11px; font-weight:700; letter-spacing:0.1em; border-radius:4px}
+.desc{line-height:1.8; color:var(--color-text-muted); font-size:14px; margin-bottom:32px; font-weight:400}
 
-.pyramid-section{margin:40px 0; background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); padding:24px}
-.pyramid-section h4{font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:20px}
-.pyramid-row{display:flex; gap:16px; padding:14px 0; border-bottom:1px solid rgba(197,168,128,0.05); transition:0.3s}
+.pyramid-section{margin:40px 0; background:var(--color-bg-alt); border:1px solid var(--color-border); padding:24px; border-radius:12px}
+.pyramid-section h4{font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-accent); margin-bottom:20px; font-weight:700}
+.pyramid-row{display:flex; gap:16px; padding:14px 0; border-bottom:1px solid var(--color-border); transition:0.3s}
 .pyramid-row:last-child{border:none}
-.pyramid-row:hover{background:rgba(197,168,128,0.03); padding-left:10px}
-.pyramid-label{width:90px; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); font-weight:600}
-.pyramid-notes{font-family:'Cormorant Garamond'; font-size:17px; flex:1}
-.pyramid-notes span{padding:4px 8px; background:rgba(197,168,128,0.08); border:1px solid rgba(197,168,128,0.1); margin-right:6px; font-size:12px; font-family:'Inter'; letter-spacing:0.05em; text-transform:uppercase}
+.pyramid-row:hover{background:var(--color-bg-card); padding-left:10px; border-radius:8px}
+.pyramid-label{width:90px; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-text-muted); font-weight:600; flex-shrink:0}
+.pyramid-notes{font-family:'Cormorant Garamond'; font-size:17px; flex:1; color:var(--color-text)}
+.pyramid-notes span{padding:4px 8px; background:var(--color-bg-card); border:1px solid var(--color-border); margin-right:6px; margin-bottom:6px; font-size:11px; font-family:'Inter'; letter-spacing:0.05em; text-transform:uppercase; border-radius:20px; display:inline-block; color:var(--color-text)}
 
 .specs{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:30px 0}
-.spec{border:1px solid rgba(197,168,128,0.08); padding:16px; background:rgba(255,255,255,0.01)}
-.spec-label{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); margin-bottom:8px}
-.spec-bar{height:4px; background:rgba(255,255,255,0.08); margin-top:8px; overflow:hidden}
-.spec-fill{height:100%; background:linear-gradient(90deg, var(--gold), var(--cream)); width:0%; transition:width 1.5s ease}
+.spec{border:1px solid var(--color-border); padding:16px; background:var(--color-bg-alt); border-radius:12px}
+.spec-label{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:8px; font-weight:600}
+.spec-bar{height:4px; background:var(--color-border); margin-top:8px; overflow:hidden; border-radius:2px}
+.spec-fill{height:100%; background:linear-gradient(90deg, var(--color-accent), var(--color-secondary)); width:0%; transition:width 1.5s ease}
 
-.size-selector{display:flex; gap:10px; margin:20px 0}
-.size-opt{padding:12px 20px; border:1px solid rgba(197,168,128,0.2); background:transparent; color:var(--cream); font-size:12px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; transition:0.3s}
-.size-opt.active, .size-opt:hover{border-color:var(--gold); background:var(--gold); color:var(--black)}
+.size-selector{display:flex; gap:10px; margin:20px 0; flex-wrap:wrap}
+.size-opt{
+  padding:14px 20px; border:1.5px solid var(--color-border); background:var(--color-bg-card); color:var(--color-text);
+  font-size:12px; letter-spacing:0.05em; cursor:pointer; transition:all 0.3s; border-radius:12px; text-align:left; min-width:160px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.02);
+}
+.size-opt.active, .size-opt:hover{border-color:var(--color-accent); background:var(--color-bg-alt); transform:translateY(-2px); box-shadow:0 8px 24px var(--color-shadow)}
+.size-opt.active{background:var(--color-text); color:var(--color-bg-card); border-color:var(--color-text)}
 
-.actions{display:flex; gap:12px; margin:30px 0}
-.btn-primary{flex:1; padding:18px; background:var(--gold); color:var(--black); border:none; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; cursor:pointer; transition:0.3s; position:relative; overflow:hidden}
-.btn-primary:hover{background:var(--cream)}
-.btn-secondary{padding:18px 28px; background:transparent; border:1px solid rgba(197,168,128,0.3); color:var(--cream); font-size:12px; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; transition:0.3s}
-.btn-secondary:hover{border-color:var(--gold); color:var(--gold)}
+.actions{display:flex; gap:12px; margin:30px 0; flex-wrap:wrap}
+.btn-primary{flex:1; padding:18px; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); font-size:12px; letter-spacing:0.15em; text-transform:uppercase; font-weight:700; cursor:pointer; transition:all 0.3s; border-radius:8px; min-width:160px}
+.btn-primary:hover{background:var(--color-accent); border-color:var(--color-accent); color:var(--color-bg-card); transform:translateY(-2px); box-shadow:0 12px 32px var(--color-shadow)}
+.btn-secondary{padding:18px 28px; background:transparent; border:1.5px solid var(--color-border); color:var(--color-text); font-size:12px; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:all 0.3s; border-radius:8px; font-weight:600}
+.btn-secondary:hover{border-color:var(--color-accent); color:var(--color-accent); background:var(--color-bg-alt)}
 
 .spray-action{
-  width:100%; padding:14px; margin-top:12px; background:rgba(197,168,128,0.08); border:1px dashed rgba(197,168,128,0.3);
-  color:var(--gold); font-size:11px; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; transition:0.3s;
+  width:100%; padding:16px; margin-top:12px; background:var(--color-bg-alt); border:1.5px dashed var(--color-accent);
+  color:var(--color-accent); font-size:11px; letter-spacing:0.15em; text-transform:uppercase; cursor:pointer; transition:all 0.3s; border-radius:12px; font-weight:700;
 }
-.spray-action:hover{background:rgba(197,168,128,0.15)}
+.spray-action:hover{background:var(--color-accent); color:var(--color-bg-card); border-style:solid; transform:translateY(-1px); box-shadow:0 8px 24px var(--color-shadow)}
 
-.features{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:40px; border-top:1px solid rgba(197,168,128,0.08); padding-top:30px}
-.feature{text-align:center}
-.feature-icon{width:44px; height:44px; border:1px solid rgba(197,168,128,0.15); border-radius:50%; display:grid; place-items:center; margin:0 auto 12px; font-size:18px}
-.feature h5{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:6px}
-.feature p{font-size:11px; color:var(--gray); line-height:1.4}
+.features{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:40px; border-top:1px solid var(--color-border); padding-top:30px}
+.feature{text-align:center; padding:16px; background:var(--color-bg-alt); border-radius:12px; border:1px solid var(--color-border)}
+.feature-icon{width:44px; height:44px; border:1px solid var(--color-border); border-radius:50%; display:grid; place-items:center; margin:0 auto 12px; font-size:18px; background:var(--color-bg-card); color:var(--color-text)}
+.feature h5{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-accent); margin-bottom:6px; font-weight:700}
+.feature p{font-size:11px; color:var(--color-text-muted); line-height:1.4}
 
-.related{padding:60px 5vw; border-top:1px solid rgba(197,168,128,0.08)}
-.related h2{font-size:28px; margin-bottom:30px}
+.related{padding:60px 5vw; border-top:1px solid var(--color-border); background:var(--color-bg)}
+.related h2{font-size:28px; margin-bottom:30px; color:var(--color-text)}
 .related-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
-.rel-card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.06); padding:20px; transition:0.4s; cursor:pointer}
-.rel-card:hover{border-color:rgba(197,168,128,0.2); transform:translateY(-5px)}
-.rel-card img{width:100%; height:180px; object-fit:contain; margin-bottom:16px}
+.rel-card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:20px; transition:all 0.4s; cursor:pointer; border-radius:12px; text-align:center}
+.rel-card:hover{border-color:var(--color-accent); transform:translateY(-5px); box-shadow:0 20px 40px var(--color-shadow)}
+.rel-card img{width:100%; height:180px; object-fit:contain; margin-bottom:16px; background:transparent}
 
 @media(max-width:1024px){
   .container{grid-template-columns:1fr} .viewer-section{position:relative; height:70vh} .bottle-360{width:260px; height:400px}
+}
+@media(max-width:600px){
+  .specs{grid-template-columns:1fr}
+  .features{grid-template-columns:1fr}
+  .related-grid{grid-template-columns:1fr}
+  .size-selector{flex-direction:column}
+  .size-opt{min-width:100%}
 }
 </style>
 </head>
 <body>
 <canvas id="sprayCanvas"></canvas>
-<nav>
-  <a href="/" style="text-decoration:none; color:inherit"><div class="logo">LUXE<span>NOIR</span></div></a>
-  <div style="display:flex; gap:12px">
-    <button onclick="history.back()" style="padding:10px 20px; background:transparent; border:1px solid rgba(197,168,128,0.2); color:var(--cream); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer">← Back</button>
-    <button onclick="location.href='/checkout'" style="padding:10px 20px; background:var(--gold); border:none; color:var(--black); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; font-weight:700">Cart (<span id="cartCount">0</span>)</button>
-  </div>
-</nav>
+
 
 <div class="container">
   <div class="viewer-section">
-    <div class="drag-hint">◍ Drag to rotate 360° • Scroll to zoom</div>
+    <div class="drag-hint">◍ Drag to rotate 360° • Scroll to zoom • Click Spray</div>
     <div class="viewer-wrap">
       <div class="bottle-glow"></div>
       <div class="bottle-360" id="bottle360">
-        <img id="bottleImg" src="/assets/bottle-black.png" alt="Perfume Bottle">
+        <img id="bottleImg" src="/assets/bottle-black.png" alt="Perfume Bottle" style="background:transparent">
       </div>
       <div class="zoom-lens" id="zoomLens"></div>
     </div>
@@ -146,12 +136,12 @@ nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:20px 5vw; displ
 </div>
 
 <div class="related">
-  <h2>You May Also <span style="color:var(--gold)">Adore</span></h2>
+  <h2>You May Also <span style="color:var(--color-accent)">Adore</span></h2>
   <div class="related-grid" id="relatedGrid"></div>
 </div>
 
 <script>
-// Spray Canvas (same as index)
+// Spray Canvas — Visible Gold Mist
 const canvas=document.getElementById('sprayCanvas');
 const ctx=canvas.getContext('2d');
 let particles=[];
@@ -160,20 +150,25 @@ resize(); window.addEventListener('resize',resize);
 class Particle{
   constructor(x,y){
     this.x=x; this.y=y;
-    this.vx=(Math.random()-0.5)*12 + (Math.random()>0.5?4:-4);
-    this.vy=(Math.random()-0.5)*8 - Math.random()*4;
-    this.life=1; this.decay=Math.random()*0.015+0.008;
-    this.size=Math.random()*4+1;
+    this.vx=(Math.random()-0.5)*18 + (Math.random()>0.5?8:-8);
+    this.vy=(Math.random()-0.5)*12 - Math.random()*6;
+    this.life=1; this.decay=Math.random()*0.008+0.005;
+    this.size=Math.random()*8+4;
+    this.color = Math.random()>0.5 ? '212,175,55' : '201,169,97';
   }
-  update(){this.x+=this.vx; this.y+=this.vy; this.vx*=0.98; this.vy+=0.05; this.life-=this.decay;}
+  update(){this.x+=this.vx; this.y+=this.vy; this.vx*=0.97; this.vy+=0.06; this.life-=this.decay;}
   draw(){
-    ctx.globalAlpha=this.life*0.6;
-    ctx.fillStyle=`rgba(197,168,128,${this.life})`;
+    ctx.globalAlpha=this.life;
+    ctx.fillStyle=`rgba(${this.color},${this.life})`;
+    ctx.shadowColor=`rgba(${this.color},0.9)`;
+    ctx.shadowBlur=20;
     ctx.beginPath(); ctx.arc(this.x,this.y,this.size*this.life,0,Math.PI*2); ctx.fill();
+    ctx.shadowBlur=0;
   }
 }
-function spray(x,y,count=40){
+function spray(x,y,count=50){
   for(let i=0;i<count;i++) particles.push(new Particle(x,y));
+  console.log(`💨 Spray at ${x},${y} x${count}`);
 }
 function animate(){
   ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -201,24 +196,24 @@ async function loadProduct(){
 
   setTimeout(()=>loadDeliveryTaxInfo(), 100);
   document.getElementById('detailsSection').innerHTML=`
-    <div class="breadcrumb"><a href="/">Home</a> / <a href="/#shop">Shop</a> / ${currentProduct.name}</div>
+    <div class="breadcrumb"><a href="/">Home</a> / <a href="/shop">Shop</a> / ${currentProduct.name}</div>
     <h1 class="product-title">${currentProduct.name}</h1>
     <div class="product-subtitle">${currentProduct.brand} • ${currentProduct.concentration} • ${currentProduct.gender}</div>
     <div class="rating-row">
       <span class="stars">★★★★★</span>
       <span>${currentProduct.rating} (${currentProduct.reviews} reviews)</span>
-      <span style="color:var(--gray)">• ${currentProduct.stock} in stock</span>
+      <span style="color:var(--color-text-muted)">• ${currentProduct.stock} in stock</span>
     </div>
     <div class="price-row">
       <div class="price-now">Rs. ${currentProduct.price.toLocaleString()}</div>
       <div class="price-old">Rs. ${currentProduct.originalPrice.toLocaleString()}</div>
       <div class="discount-badge">${Math.round((1-currentProduct.price/currentProduct.originalPrice)*100)}% OFF</div>
     </div>
-    <div style="background:rgba(197,168,128,0.08); border:1px solid rgba(197,168,128,0.15); padding:14px; border-radius:8px; margin-bottom:20px">
-      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px"><span style="color:var(--gray)">Delivery Charges</span><span id="deliveryChargeInfo" style="color:var(--gold)">Loading...</span></div>
-      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px"><span style="color:var(--gray)">Tax (17% GST)</span><span id="taxInfo" style="color:var(--cream)">Rs. ${Math.round(currentProduct.price*0.17).toLocaleString()} ${currentProduct.taxInclusive?'Inclusive':'Extra'}</span></div>
-      <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; border-top:1px solid rgba(197,168,128,0.1); padding-top:8px; margin-top:8px"><span>Total Estimate</span><span id="totalEstimate" style="color:var(--gold)">Rs. ${(currentProduct.price + Math.round(currentProduct.price*0.17) + 199).toLocaleString()}</span></div>
-      <div style="font-size:10px; color:var(--gray); margin-top:8px">🚚 Free delivery above Rs. 5000 • COD available all Pakistan • 7 days return policy</div>
+    <div style="background:var(--color-bg-alt); border:1px solid var(--color-border); padding:16px; border-radius:12px; margin-bottom:20px">
+      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px"><span style="color:var(--color-text-muted)">Delivery Charges</span><span id="deliveryChargeInfo" style="color:var(--color-accent); font-weight:600">Loading...</span></div>
+      <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px"><span style="color:var(--color-text-muted)">Tax (17% GST)</span><span id="taxInfo" style="color:var(--color-text)">Rs. ${Math.round(currentProduct.price*0.17).toLocaleString()} ${currentProduct.taxInclusive?'Inclusive':'Extra'}</span></div>
+      <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; border-top:1px solid var(--color-border); padding-top:10px; margin-top:10px"><span>Total Estimate</span><span id="totalEstimate" style="color:var(--color-accent)">Rs. ${(currentProduct.price + Math.round(currentProduct.price*0.17) + 199).toLocaleString()}</span></div>
+      <div style="font-size:10px; color:var(--color-text-muted); margin-top:10px">🚚 Free delivery above Rs. 5000 • COD available all Pakistan • 7 days return policy</div>
     </div>
     <p class="desc">${currentProduct.description} Handcrafted in Lahore with natural oils. Parfum concentration ensures 12+ hours longevity. Cruelty-free, vegan, and refillable.</p>
 
@@ -230,24 +225,26 @@ async function loadProduct(){
     </div>
 
     <div class="specs">
-      <div class="spec"><div class="spec-label">Longevity — ${currentProduct.longevity}%</div><div style="font-family:'Playfair Display'; font-size:18px">${Math.round(currentProduct.longevity/10)}-12 Hours</div><div class="spec-bar"><div class="spec-fill" data-width="${currentProduct.longevity}%"></div></div></div>
-      <div class="spec"><div class="spec-label">Sillage — ${currentProduct.sillage}%</div><div style="font-family:'Playfair Display'; font-size:18px">${currentProduct.sillage>85?'Strong':'Moderate'} Projection</div><div class="spec-bar"><div class="spec-fill" data-width="${currentProduct.sillage}%" style="background:linear-gradient(90deg,#F9F6F0,#C5A880)"></div></div></div>
+      <div class="spec"><div class="spec-label">Longevity — ${currentProduct.longevity}%</div><div style="font-family:'Playfair Display'; font-size:18px; color:var(--color-text)">${Math.round(currentProduct.longevity/10)}-12 Hours</div><div class="spec-bar"><div class="spec-fill" data-width="${currentProduct.longevity}%"></div></div></div>
+      <div class="spec"><div class="spec-label">Sillage — ${currentProduct.sillage}%</div><div style="font-family:'Playfair Display'; font-size:18px; color:var(--color-text)">${currentProduct.sillage>85?'Strong':'Moderate'} Projection</div><div class="spec-bar"><div class="spec-fill" data-width="${currentProduct.sillage}%"></div></div></div>
     </div>
 
     <div>
-      <div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); margin-bottom:12px">Select Bottle Size — Price & Stock</div>
+      <div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-text-muted); margin-bottom:12px; font-weight:600">Select Bottle Size — Price & Stock</div>
       <div class="size-selector" id="variantSelector">
         ${(currentProduct.variants||[
           {size:'30ml', price:Math.round(currentProduct.price*0.6), originalPrice:Math.round(currentProduct.originalPrice*0.6), stock:20, sku: currentProduct.name+'-30ML'},
           {size:'50ml', price:Math.round(currentProduct.price*0.8), originalPrice:Math.round(currentProduct.originalPrice*0.8), stock:30, sku: currentProduct.name+'-50ML'},
           {size:'100ml', price:currentProduct.price, originalPrice:currentProduct.originalPrice, stock:currentProduct.stock, sku: currentProduct.name+'-100ML'}
         ]).map((v, idx)=>`
-          <button class="size-opt ${idx=== (currentProduct.variants?.findIndex(x=>x.size==='100ml')||2) ? 'active' : ''}" data-idx="${idx}" onclick="selectVariant(${idx})">
-            ${v.size} — Rs. ${v.price.toLocaleString()} ${v.stock<5?`• Only ${v.stock} left!`: `• ${v.stock} in stock`}<br><span style="font-size:10px; opacity:0.7">SKU: ${v.sku}</span>
+          <button class="size-opt ${idx===2 ? 'active' : ''}" data-idx="${idx}" onclick="selectVariant(${idx})">
+            <div style="font-weight:700; font-size:13px">${v.size} — Rs. ${v.price.toLocaleString()}</div>
+            <div style="font-size:11px; margin-top:4px; opacity:0.9">${v.stock<5?`⚠️ Only ${v.stock} left!`: `✓ ${v.stock} in stock`}</div>
+            <div style="font-size:10px; opacity:0.6; margin-top:4px; font-family:monospace">SKU: ${v.sku}</div>
           </button>
         `).join('')}
       </div>
-      <div style="margin-top:12px; font-size:11px; color:var(--gray)">
+      <div style="margin-top:12px; font-size:12px; color:var(--color-text); background:var(--color-bg-alt); padding:10px 14px; border-radius:8px; border:1px solid var(--color-border)">
         <span id="selectedVariantInfo">Selected: 100ml • Rs. ${currentProduct.price.toLocaleString()} • In Stock</span>
       </div>
     </div>
@@ -256,7 +253,7 @@ async function loadProduct(){
       <button class="btn-primary" id="addToCartBtn" onclick="addToCart()">Add to Cart — Rs. ${currentProduct.price.toLocaleString()}</button>
       <button class="btn-secondary" onclick="buyNow()">Buy Now</button>
     </div>
-    <button class="spray-action" onclick="sprayBottle()">✦ Spray to Experience Fragrance Mist</button>
+    <button class="spray-action" onclick="sprayBottle()">✦ Spray to Experience Fragrance Mist — Click for Gold Mist</button>
 
     <div class="features">
       <div class="feature"><div class="feature-icon">✦</div><h5>Free Delivery</h5><p>On orders above Rs. 5000<br>Leopards / TCS</p></div>
@@ -265,19 +262,19 @@ async function loadProduct(){
     </div>
   `;
 
-  // Animate bars
   setTimeout(()=>{
-    document.querySelectorAll('.spec-fill').forEach(el=>{
-      el.style.width=el.dataset.width;
-    });
+    document.querySelectorAll('.spec-fill').forEach(el=>{ el.style.width=el.dataset.width; });
   },300);
 
-  // Related
   document.getElementById('relatedGrid').innerHTML=data.related.map(p=>`
     <div class="rel-card" onclick="location.href='/product?id=${p.id}'">
-      <img src="${p.image}">
-      <div style="font-size:14px; letter-spacing:0.1em">${p.name}</div>
-      <div style="font-size:12px; color:var(--gold); margin-top:6px">Rs. ${p.price.toLocaleString()}</div>
+      <img src="${p.image}" style="background:transparent">
+      <div style="font-size:14px; letter-spacing:0.05em; color:var(--color-text); font-weight:600">${p.name}</div>
+      <div style="font-size:12px; color:var(--color-accent); margin-top:6px; font-weight:700">Rs. ${p.price.toLocaleString()}</div>
+      <div style="display:flex; gap:6px; margin-top:12px">
+        <button onclick="event.stopPropagation(); quickAddFromRelated(${p.id})" style="flex:1; padding:8px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; font-size:10px; cursor:pointer; font-weight:600">+ Cart</button>
+        <button onclick="event.stopPropagation(); location.href='/product?id=${p.id}'" style="flex:1; padding:8px; background:transparent; border:1px solid var(--color-border); color:var(--color-text); border-radius:20px; font-size:10px; cursor:pointer">View</button>
+      </div>
     </div>
   `).join('');
 
@@ -287,7 +284,21 @@ async function loadProduct(){
 }
 loadProduct();
 
-// 360 Rotation Logic
+function quickAddFromRelated(id){
+  fetch('/api/products/'+id).then(r=>r.json()).then(d=>{
+    const p=d.product;
+    let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+    const existing=cart.find(c=>c.id==id);
+    if(existing) existing.qty++;
+    else cart.push({...p, qty:1, selectedSize:'50ml', price:p.price});
+    localStorage.setItem('luxe_cart', JSON.stringify(cart));
+    updateCartCount();
+    spray(window.innerWidth/2, window.innerHeight/2, 40);
+    alert(`Added ${p.name} to cart!`);
+  });
+}
+
+// 360 Rotation Logic — Fixed
 let isDragging=false, startX=0, currentRotation=0, autoRotateInterval=null, isAutoRotating=false;
 const bottle=document.getElementById('bottle360');
 const bottleImg=document.getElementById('bottleImg');
@@ -301,7 +312,6 @@ window.addEventListener('mousemove', e=>{
   bottle.style.transform=`rotateY(${currentRotation}deg)`;
   startX=e.clientX;
 });
-// Touch
 bottle.addEventListener('touchstart', e=>{isDragging=true; startX=e.touches[0].clientX});
 window.addEventListener('touchend', ()=>isDragging=false);
 window.addEventListener('touchmove', e=>{
@@ -312,7 +322,6 @@ window.addEventListener('touchmove', e=>{
   startX=e.touches[0].clientX;
 });
 
-// Buttons
 document.getElementById('rotateLeft').addEventListener('click',()=>{
   currentRotation-=45;
   gsap.to(bottle,{rotationY:currentRotation, duration:0.8, ease:'power3.out', transformPerspective:800});
@@ -324,9 +333,11 @@ document.getElementById('rotateRight').addEventListener('click',()=>{
 document.getElementById('autoRotate').addEventListener('click', function(){
   isAutoRotating=!isAutoRotating;
   this.textContent=isAutoRotating?'◼ Stop':'◍ Auto';
+  this.style.background=isAutoRotating?'var(--color-accent)':'var(--color-bg-card)';
+  this.style.color=isAutoRotating?'var(--color-bg-card)':'var(--color-text)';
   if(isAutoRotating){
     autoRotateInterval=setInterval(()=>{
-      currentRotation+=1.5;
+      currentRotation+=1.2;
       bottle.style.transform=`rotateY(${currentRotation}deg)`;
     },16);
   } else {
@@ -334,21 +345,18 @@ document.getElementById('autoRotate').addEventListener('click', function(){
   }
 });
 
-// Spray
 function sprayBottle(){
   const rect=bottle.getBoundingClientRect();
-  spray(rect.left+rect.width*0.5, rect.top+rect.height*0.2, 70);
-  gsap.fromTo(bottle,{scale:1},{scale:0.97, duration:0.08, yoyo:true, repeat:1});
-  // puff text
+  spray(rect.left+rect.width*0.5, rect.top+rect.height*0.2, 80);
+  gsap.fromTo(bottle,{scale:1},{scale:0.97, duration:0.1, yoyo:true, repeat:1});
   const puff=document.createElement('div');
   puff.textContent=`✦ ${currentProduct?currentProduct.topNotes[0]:'OUD'} • ${currentProduct?currentProduct.heartNotes[0]:'ROSE'} ✦`;
-  puff.style.cssText=`position:fixed; left:${rect.left+rect.width/2}px; top:${rect.top}px; color:var(--gold); font-size:10px; letter-spacing:0.3em; pointer-events:none; z-index:60; transform:translateX(-50%)`;
+  puff.style.cssText=`position:fixed; left:${rect.left+rect.width/2}px; top:${rect.top}px; color:var(--color-accent); background:var(--color-bg-card); border:1px solid var(--color-border); padding:6px 12px; border-radius:20px; font-size:10px; letter-spacing:0.15em; pointer-events:none; z-index:10000; transform:translateX(-50%); box-shadow:0 8px 24px var(--color-shadow); font-weight:600`;
   document.body.appendChild(puff);
-  gsap.to(puff,{y:-100, opacity:0, duration:1.5, onComplete:()=>puff.remove()});
+  gsap.to(puff,{y:-120, opacity:0, scale:1.2, duration:1.8, ease:'power2.out', onComplete:()=>puff.remove()});
 }
 document.getElementById('sprayViewer').addEventListener('click', sprayBottle);
 
-// Zoom lens
 const lens=document.getElementById('zoomLens');
 bottle.addEventListener('mousemove', e=>{
   const rect=bottle.getBoundingClientRect();
@@ -362,7 +370,6 @@ bottle.addEventListener('mousemove', e=>{
 });
 bottle.addEventListener('mouseleave',()=>lens.style.opacity='0');
 
-// Scroll zoom
 bottle.addEventListener('wheel', e=>{
   e.preventDefault();
   const scale=e.deltaY<0?1.1:0.9;
@@ -372,54 +379,33 @@ bottle.addEventListener('wheel', e=>{
   gsap.to(bottle,{scale:newScale, duration:0.4});
 });
 
-// Load delivery & tax info
 async function loadDeliveryTaxInfo(){
   try{
-    const res=await fetch('/api/superadmin/system-settings');
-    // This will fail for user (403) — try public settings
-    const text=await res.text();
-    if(text.includes('<!DOCTYPE') || text.includes('Forbidden')){
-      // Fallback to file-based settings
-      const res2=await fetch('/api/settings');
-      const data2=await res2.json();
-      const ship=data2.settings.shipping;
-      const taxRate=17;
-      document.getElementById('deliveryChargeInfo').textContent=`Rs. ${ship.defaultFee} (Free above Rs. ${ship.freeAbove})`;
-      document.getElementById('taxInfo').textContent=`Rs. ${Math.round(currentProduct.price*taxRate/100).toLocaleString()} (${taxRate}% GST)`;
-      document.getElementById('totalEstimate').textContent=`Rs. ${(currentProduct.price + Math.round(currentProduct.price*taxRate/100) + (currentProduct.price>ship.freeAbove?0:ship.defaultFee)).toLocaleString()}`;
-      return;
-    }
-    const data=JSON.parse(text);
-    if(data.success){
-      const sys=data.settings;
-      const freeAbove=sys.shipping.free_above||5000;
-      const fee=sys.shipping.default_fee||199;
-      const taxRate=sys.tax.rate||17;
-      document.getElementById('deliveryChargeInfo').textContent=`Rs. ${fee} (Free above Rs. ${freeAbove}) via ${sys.shipping.courier||'Leopards'}`;
-      document.getElementById('taxInfo').textContent=`Rs. ${Math.round(currentProduct.price*taxRate/100).toLocaleString()} (${taxRate}% GST)`;
-      document.getElementById('totalEstimate').textContent=`Rs. ${(currentProduct.price + Math.round(currentProduct.price*taxRate/100) + (currentProduct.price>freeAbove?0:fee)).toLocaleString()}`;
-    }
+    const res2=await fetch('/api/settings');
+    const data2=await res2.json();
+    const ship=data2.settings.shipping;
+    const taxRate=17;
+    document.getElementById('deliveryChargeInfo').textContent=`Rs. ${ship.defaultFee} (Free above Rs. ${ship.freeAbove})`;
+    document.getElementById('taxInfo').textContent=`Rs. ${Math.round(currentProduct.price*taxRate/100).toLocaleString()} (${taxRate}% GST)`;
+    document.getElementById('totalEstimate').textContent=`Rs. ${(currentProduct.price + Math.round(currentProduct.price*taxRate/100) + (currentProduct.price>ship.freeAbove?0:ship.defaultFee)).toLocaleString()}`;
   }catch(e){
     document.getElementById('deliveryChargeInfo').textContent='Rs. 199 (Free above Rs. 5000)';
   }
 }
 
-// Variants & Cart with Bottle Size Selection
-let selectedVariantIdx = 0;
+let selectedVariantIdx = 2;
 function selectVariant(idx){
   selectedVariantIdx = idx;
-  document.querySelectorAll('.size-opt').forEach((btn,i)=>{
-    btn.classList.toggle('active', i===idx);
-  });
+  document.querySelectorAll('.size-opt').forEach((btn,i)=>{ btn.classList.toggle('active', i===idx); });
   const v = currentProduct.variants ? currentProduct.variants[idx] : null;
   if(v){
     document.getElementById('selectedVariantInfo').textContent = `Selected: ${v.size} • Rs. ${v.price.toLocaleString()} • ${v.stock} in stock • SKU: ${v.sku}`;
     document.getElementById('addToCartBtn').textContent = `Add to Cart — ${v.size} — Rs. ${v.price.toLocaleString()}`;
-    // Update price row
     const priceNow = document.querySelector('.price-now');
     const priceOld = document.querySelector('.price-old');
     if(priceNow) priceNow.textContent = `Rs. ${v.price.toLocaleString()}`;
     if(priceOld) priceOld.textContent = `Rs. ${v.originalPrice.toLocaleString()}`;
+    sprayBottle();
   }
 }
 
@@ -462,13 +448,13 @@ function buyNow(){
   location.href='/checkout';
 }
 
-// Auto-select 100ml by default
 setTimeout(()=>{
   if(currentProduct && currentProduct.variants){
     const idx100 = currentProduct.variants.findIndex(v=>v.size.includes('100'));
     if(idx100>=0) selectVariant(idx100);
   }
-}, 500);
+}, 800);
 </script>
+<script src="/footer.js"></script>
 </body>
 </html>

@@ -4,40 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Control Center - White Label</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css">
+<script src="/theme.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
-:root{--black:#0A0A0A;--gold:#C5A880;--cream:#F9F6F0;--charcoal:#1A1A1A;--gray:#8A8A8A;--green:#4CAF50;--red:#ff5252}
+:root{
+  --black:var(--color-bg); --gold:var(--color-accent); --cream:var(--color-text); --charcoal:var(--color-bg-card); --gray:var(--color-text-muted); --green:#4CAF50; --red:#ff5252
+}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#0A0A0A;color:#F9F6F0;font-family:'Inter',sans-serif; overflow-x:hidden}
+body{background:var(--color-bg);color:var(--color-text);font-family:'Inter',sans-serif; overflow-x:hidden}
 h1,h2,h3{font-family:'Playfair Display',serif}
 input, textarea, select{font-family:'Inter',sans-serif}
 
 /* Login */
-#loginScreen{position:fixed; inset:0; background:radial-gradient(circle at 50% 0%, rgba(197,168,128,0.15), transparent 60%), #0A0A0A; display:grid; place-items:center; z-index:100}
-.login-card{width:420px; background:rgba(26,26,26,0.9); border:1px solid rgba(197,168,128,0.15); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.5)}
-.login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px}
+#loginScreen{position:fixed; inset:0; background:var(--color-bg); display:grid; place-items:center; z-index:100}
+.login-card{width:420px; background:var(--color-bg-card); border:1px solid var(--color-border); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.1)}
+.login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px; color:var(--color-text)}
 .login-card p{color:var(--gray); font-size:13px; margin-bottom:30px; line-height:1.6}
-.login-card input{width:100%; padding:16px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.2); color:var(--cream); outline:none; margin-bottom:16px; font-size:14px}
+.login-card input{width:100%; padding:16px; background:var(--color-bg-alt); border:1px solid var(--color-border); color:var(--color-text); outline:none; margin-bottom:16px; font-size:14px; border-radius:8px}
 .login-card input:focus{border-color:var(--gold)}
 .btn-gold{width:100%; padding:16px; background:var(--gold); color:var(--black); border:none; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; cursor:pointer; transition:0.3s}
 .btn-gold:hover{background:var(--cream)}
 
 /* Layout */
 #adminApp{display:none; min-height:100vh; grid-template-columns:280px 1fr}
-.sidebar{background:var(--charcoal); border-right:1px solid rgba(197,168,128,0.08); padding:24px 16px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; overflow-y:auto}
-.sidebar h2{font-size:18px; letter-spacing:0.2em; margin-bottom:8px; padding:0 12px}
+.sidebar{background:var(--charcoal); border-right:1px solid var(--color-border); padding:24px 16px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; overflow-y:auto; transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); z-index:150}
+.sidebar h2{font-size:18px; letter-spacing:0.2em; margin-bottom:8px; padding:0 12px; color:var(--color-text)}
 .sidebar .brand-sub{font-size:10px; letter-spacing:0.2em; color:var(--gray); text-transform:uppercase; padding:0 12px; margin-bottom:32px}
+.mobile-admin-header{display:none; position:fixed; top:0; left:0; right:0; z-index:120; background:var(--charcoal); border-bottom:1px solid var(--color-border); padding:12px 16px; align-items:center; justify-content:space-between}
+.hamburger-admin{width:40px; height:40px; border:1px solid var(--color-border); border-radius:50%; background:transparent; display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; cursor:pointer}
+.hamburger-admin span{width:18px; height:1.5px; background:var(--cream); display:block; transition:0.3s}
+#adminSidebarOverlay{position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:140; display:none}
+#adminSidebarOverlay.open{display:block}
+@media(max-width:900px){
+  #adminApp{grid-template-columns:1fr}
+  .sidebar{position:fixed; top:0; left:0; width:85vw; max-width:300px; height:100vh; transform:translateX(-100%); z-index:150}
+  .sidebar.open{transform:translateX(0)}
+  .mobile-admin-header{display:flex}
+  .main{padding:70px 16px 20px !important; max-height:none}
+  .stats{grid-template-columns:1fr 1fr !important}
+  .table-wrap{overflow-x:auto}
+}
 .nav-group{margin-bottom:24px}
 .nav-group-title{font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); padding:8px 12px; opacity:0.7}
 .nav-item{padding:12px 12px; margin-bottom:4px; cursor:pointer; display:flex; align-items:center; gap:12px; font-size:13px; color:var(--gray); border-radius:8px; transition:0.2s; position:relative}
-.nav-item:hover{background:rgba(197,168,128,0.06); color:var(--cream)}
-.nav-item.active{background:rgba(197,168,128,0.12); color:var(--gold); border-left:2px solid var(--gold)}
+.nav-item:hover{background:var(--color-bg-alt); color:var(--cream)}
+.nav-item.active{background:var(--color-bg-alt); color:var(--gold); border-left:2px solid var(--gold)}
 .nav-item .dot{width:6px; height:6px; border-radius:50%; background:var(--gold); opacity:0; transition:0.2s}
 .nav-item.active .dot{opacity:1}
-.main{padding:32px; overflow-y:auto; max-height:100vh; background:radial-gradient(circle at 20% 0%, rgba(197,168,128,0.05), transparent 40%), #0A0A0A}
+.main{padding:32px; overflow-y:auto; max-height:100vh; background:var(--color-bg)}
 .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px}
-.stat-card{background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border:1px solid rgba(197,168,128,0.08); padding:20px; position:relative; overflow:hidden}
+.stat-card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:20px; position:relative; overflow:hidden; border-radius:12px}
 .stat-card::before{content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--gold); opacity:0.5}
 .stat-card h4{font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray); margin-bottom:12px}
 .stat-card .value{font-family:'Playfair Display'; font-size:28px; color:var(--gold)}
@@ -45,42 +63,42 @@ input, textarea, select{font-family:'Inter',sans-serif}
 .section{display:none}
 .section.active{display:block; animation:fadeIn 0.4s ease}
 @keyframes fadeIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
-.card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); padding:24px; margin-bottom:20px; backdrop-filter:blur(10px)}
-.card h3{font-size:18px; margin-bottom:6px}
+.card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:24px; margin-bottom:20px; border-radius:12px; color:var(--color-text)}
+.card h3{font-size:18px; margin-bottom:6px; color:var(--color-text)}
 .card p{font-size:12px; color:var(--gray); line-height:1.6; margin-bottom:16px}
 .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
 .form-grid .full{grid-column:1/-1}
 .form-group{margin-bottom:16px}
 .form-group label{font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gray); margin-bottom:8px; display:block; font-weight:500}
-.form-group input, .form-group textarea, .form-group select{width:100%; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.15); color:var(--cream); outline:none; font-size:13px; transition:0.2s; border-radius:6px}
-.form-group input:focus, .form-group textarea:focus, .form-group select:focus{border-color:var(--gold); background:rgba(197,168,128,0.05)}
+.form-group input, .form-group textarea, .form-group select{width:100%; padding:12px 14px; background:var(--color-bg-alt); border:1px solid var(--color-border); color:var(--color-text); outline:none; font-size:13px; transition:0.2s; border-radius:6px}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus{border-color:var(--gold); background:var(--color-bg)}
 /* FIX: Select dropdown text visibility */
-select{color:var(--cream); background:rgba(26,26,26,0.9)}
-select option{background:#1A1A1A; color:var(--cream); padding:10px}
+select{color:var(--color-text); background:var(--color-bg-alt)}
+select option{background:var(--color-bg-card); color:var(--color-text); padding:10px}
 select option:hover, select option:checked{background:var(--gold); color:var(--black)}
-.form-group select option{background:#1A1A1A; color:#F9F6F0}
-#adminApp select{background:rgba(26,26,26,0.9); color:var(--cream)}
-#adminApp select option{background:#1A1A1A; color:var(--cream)}
+.form-group select option{background:var(--color-bg-card); color:var(--color-text)}
+#adminApp select{background:var(--color-bg-alt); color:var(--color-text)}
+#adminApp select option{background:var(--color-bg-card); color:var(--color-text)}
 .color-row{display:flex; gap:12px; align-items:center}
 .color-preview{width:44px; height:44px; border-radius:8px; border:2px solid rgba(255,255,255,0.1); cursor:pointer; position:relative; overflow:hidden}
 .color-preview input[type="color"]{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%}
 .theme-presets{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px}
-.preset{padding:16px; border:1px solid rgba(197,168,128,0.15); cursor:pointer; transition:0.2s; text-align:center; border-radius:8px; background:rgba(255,255,255,0.01)}
+.preset{padding:16px; border:1px solid var(--color-border); cursor:pointer; transition:0.2s; text-align:center; border-radius:8px; background:var(--color-bg-alt); color:var(--color-text)}
 .preset:hover{border-color:var(--gold); transform:translateY(-2px)}
-.preset.active{border-color:var(--gold); background:rgba(197,168,128,0.1)}
+.preset.active{border-color:var(--gold); background:var(--color-bg)}
 .preset-colors{display:flex; gap:4px; justify-content:center; margin-bottom:8px}
-.preset-colors span{width:20px; height:20px; border-radius:50%; display:inline-block; border:1px solid rgba(255,255,255,0.1)}
+.preset-colors span{width:20px; height:20px; border-radius:50%; display:inline-block; border:1px solid var(--color-border)}
 .preset-name{font-size:11px; letter-spacing:0.1em; text-transform:uppercase}
-.table-wrap{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); overflow:hidden; border-radius:8px}
+.table-wrap{background:var(--color-bg-card); border:1px solid var(--color-border); overflow:hidden; border-radius:8px}
 table{width:100%; border-collapse:collapse}
-th{padding:14px; text-align:left; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); border-bottom:1px solid rgba(197,168,128,0.1); background:rgba(255,255,255,0.02)}
-td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
+th{padding:14px; text-align:left; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); border-bottom:1px solid var(--color-border); background:var(--color-bg-alt)}
+td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); color:var(--color-text)}
 .badge{padding:4px 10px; border-radius:20px; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; font-weight:600; display:inline-block}
 .badge-pending{background:rgba(255,193,7,0.15); color:#FFC107}
 .badge-paid{background:rgba(76,175,80,0.15); color:#4CAF50}
 .badge-confirmed{background:rgba(33,150,243,0.15); color:#2196F3}
 .badge-shipped{background:rgba(156,39,176,0.15); color:#9C27B0}
-.btn-sm{padding:8px 14px; border:1px solid rgba(197,168,128,0.2); background:transparent; color:var(--cream); font-size:11px; cursor:pointer; transition:0.2s; border-radius:6px}
+.btn-sm{padding:8px 14px; border:1px solid var(--color-border); background:var(--color-bg-alt); color:var(--color-text); font-size:11px; cursor:pointer; transition:0.2s; border-radius:6px}
 .btn-sm:hover{border-color:var(--gold); color:var(--gold)}
 .btn-danger{border-color:rgba(255,82,82,0.3); color:#ff8a80}
 .btn-danger:hover{border-color:#ff5252; color:#ff5252; background:rgba(255,82,82,0.1)}
@@ -94,7 +112,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 .status-dot.red{background:var(--red)}
 .modal{position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(12px); display:none; place-items:center; z-index:200; padding:20px}
 .modal.open{display:grid}
-.modal-card{background:var(--charcoal); border:1px solid rgba(197,168,128,0.15); padding:28px; width:520px; max-height:90vh; overflow-y:auto; border-radius:12px}
+.modal-card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:28px; width:520px; max-height:90vh; overflow-y:auto; border-radius:12px; color:var(--color-text)}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
 
 /* Toaster System */
@@ -108,10 +126,10 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 @keyframes slideIn{from{transform:translateX(100%); opacity:0}to{transform:translateX(0); opacity:1}}
 @keyframes fadeOut{from{opacity:1; transform:translateX(0)}to{opacity:0; transform:translateX(100%)}}
 
-.live-preview{position:sticky; top:20px; background:var(--black); border:1px solid rgba(197,168,128,0.15); padding:20px; border-radius:12px; text-align:center}
+.live-preview{position:sticky; top:20px; background:var(--color-bg); border:1px solid var(--color-border); padding:20px; border-radius:12px; text-align:center}
 .live-preview h4{font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:16px}
-.preview-bottle{width:80px; height:120px; margin:0 auto 16px; background:linear-gradient(to bottom, var(--gold), var(--black)); border-radius:0 0 20px 20px; border:2px solid rgba(197,168,128,0.3); position:relative}
-.preview-text{font-family:'Playfair Display'; font-size:18px; letter-spacing:0.1em}
+.preview-bottle{width:80px; height:120px; margin:0 auto 16px; background:linear-gradient(to bottom, var(--gold), var(--color-bg-card)); border-radius:0 0 20px 20px; border:2px solid var(--color-border); position:relative}
+.preview-text{font-family:var(--font-heading, 'Playfair Display'); font-size:18px; letter-spacing:0.1em; color:var(--color-text)}
 @media(max-width:1100px){#adminApp{grid-template-columns:1fr} .sidebar{height:auto; position:relative} .stats{grid-template-columns:1fr 1fr} .form-grid{grid-template-columns:1fr} .theme-presets{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -144,7 +162,15 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 </div>
 
 <div id="adminApp">
-  <div class="sidebar">
+  <div class="mobile-admin-header">
+    <div style="display:flex; align-items:center; gap:12px">
+      <button class="hamburger-admin" onclick="toggleAdminSidebar()"><span></span><span></span><span></span></button>
+      <div style="font-family:'Playfair Display'; font-weight:700; letter-spacing:0.15em">LUXE<span style="color:var(--gold)">NOIR</span> <span style="font-size:10px; opacity:0.6">ADMIN</span></div>
+    </div>
+    <div style="font-size:10px; color:var(--gold)" id="mobileRoleBadge">ADMIN</div>
+  </div>
+  <div id="adminSidebarOverlay" onclick="closeAdminSidebar()"></div>
+  <div class="sidebar" id="adminSidebar">
     <h2 id="sidebarBrand">LUXE<span style="color:var(--gold)">NOIR</span></h2>
     <div class="brand-sub">Control Center v2.0</div>
     
@@ -362,62 +388,123 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
       </div>
     </div>
 
-    <!-- THEME -->
+    <!-- THEME — NEW LUXURY SYSTEM 4 Themes -->
     <div class="section" id="sec-theme">
-      <h2 style="font-size:28px; margin-bottom:6px">🎨 Theme & Colors — No Code Design</h2>
-      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Change your store colors like Shopify — live preview, presets, custom colors.</p>
+      <h2 style="font-size:28px; margin-bottom:6px">🎨 Appearance — Luxury Theme System</h2>
+      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Choose from 4 curated luxury palettes. Serif headings (Playfair Display), metallic accent reserved for small UI elements (buttons, dividers, hover). Changes whole site via CSS variables.</p>
       
-      <div class="card">
-        <h3>Quick Presets — 1-Click Themes</h3>
-        <p>Choose a preset or create custom below.</p>
-        <div class="theme-presets" id="themePresets">
-          <div class="preset active" data-preset="luxury-dark" onclick="applyPreset('luxury-dark')">
-            <div class="preset-colors"><span style="background:#0A0A0A"></span><span style="background:#C5A880"></span><span style="background:#F9F6F0"></span></div>
-            <div class="preset-name">Luxury Dark</div>
-          </div>
-          <div class="preset" data-preset="minimal-light" onclick="applyPreset('minimal-light')">
-            <div class="preset-colors"><span style="background:#F9F6F0"></span><span style="background:#1A1A1A"></span><span style="background:#C5A880"></span></div>
-            <div class="preset-name">Minimal Light</div>
-          </div>
-          <div class="preset" data-preset="feminine" onclick="applyPreset('feminine')">
-            <div class="preset-colors"><span style="background:#4A2545"></span><span style="background:#E8D5D0"></span><span style="background:#C5A880"></span></div>
-            <div class="preset-name">Feminine Rose</div>
-          </div>
-          <div class="preset" data-preset="royal" onclick="applyPreset('royal')">
-            <div class="preset-colors"><span style="background:#0F1B2A"></span><span style="background:#D4AF37"></span><span style="background:#F5F3EF"></span></div>
-            <div class="preset-name">Royal Blue</div>
-          </div>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 0.9fr; gap:20px">
-        <div class="card">
-          <h3>Custom Colors</h3>
-          <p>Pick your brand colors — updates live on store.</p>
-          <div class="form-grid">
-            <div class="form-group"><label>Background — Main Black</label><div class="color-row"><div class="color-preview" id="prev-black"><input type="color" id="color-black" value="#0A0A0A" oninput="updateColorPreview('black', this.value)"></div><input id="color-black-text" value="#0A0A0A" oninput="updateColorFromText('black', this.value)"></div></div>
-            <div class="form-group"><label>Accent — Gold / Primary</label><div class="color-row"><div class="color-preview" id="prev-gold"><input type="color" id="color-gold" value="#C5A880" oninput="updateColorPreview('gold', this.value)"></div><input id="color-gold-text" value="#C5A880" oninput="updateColorFromText('gold', this.value)"></div></div>
-            <div class="form-group"><label>Text — Cream / White</label><div class="color-row"><div class="color-preview" id="prev-cream"><input type="color" id="color-cream" value="#F9F6F0" oninput="updateColorPreview('cream', this.value)"></div><input id="color-cream-text" value="#F9F6F0" oninput="updateColorFromText('cream', this.value)"></div></div>
-            <div class="form-group"><label>Cards — Charcoal</label><div class="color-row"><div class="color-preview" id="prev-charcoal"><input type="color" id="color-charcoal" value="#1A1A1A" oninput="updateColorPreview('charcoal', this.value)"></div><input id="color-charcoal-text" value="#1A1A1A" oninput="updateColorFromText('charcoal', this.value)"></div></div>
-          </div>
-          <button class="btn-gold" onclick="saveTheme()">💾 Save Theme & Apply to Store</button>
-          <button class="btn-sm" style="margin-left:8px" onclick="previewTheme()">👁 Preview on Homepage</button>
-        </div>
+      <div style="display:grid; grid-template-columns:1.15fr 0.85fr; gap:20px; align-items:start">
+        <!-- Left: Theme Selector -->
         <div>
-          <div class="live-preview">
-            <h4>Live Theme Preview</h4>
-            <div style="background:var(--preview-black, #0A0A0A); border:1px solid rgba(197,168,128,0.2); padding:20px; border-radius:8px; text-align:left">
-              <div style="color:var(--preview-cream, #F9F6F0); font-family:'Playfair Display'; font-size:20px; margin-bottom:8px">LUXE<span style="color:var(--preview-gold, #C5A880)">NOIR</span></div>
-              <div style="color:var(--preview-gold, #C5A880); font-size:10px; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:12px">Scent of Eternity</div>
-              <div style="display:flex; gap:8px"><div style="background:var(--preview-gold, #C5A880); color:var(--preview-black, #0A0A0A); padding:8px 16px; font-size:10px; letter-spacing:0.1em; font-weight:700">BUY NOW</div><div style="border:1px solid var(--preview-gold, #C5A880); color:var(--preview-gold, #C5A880); padding:8px 16px; font-size:10px">LEARN MORE</div></div>
-              <div style="margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:8px"><div style="background:var(--preview-charcoal, #1A1A1A); border:1px solid rgba(197,168,128,0.1); padding:12px; font-size:11px; color:var(--preview-cream, #F9F6F0)">Product Card</div><div style="background:var(--preview-charcoal, #1A1A1A); border:1px solid rgba(197,168,128,0.1); padding:12px; font-size:11px; color:var(--preview-cream, #F9F6F0)">Product Card</div></div>
+          <div class="card">
+            <h3>✦ Select Luxury Theme</h3>
+            <p style="margin-bottom:14px">7 handcrafted palettes — 4 Light (Ivory, Blush, Sage, Pearl) + 3 Dark (Noir Black #0A0A0A, Obsidian #1A1A1A, Midnight #0F1419). Black background now applies to ALL pages. Preview swatches + live update.</p>
+            
+            <!-- Dropdown selector -->
+            <div class="form-group" style="margin-bottom:18px">
+              <label>Active Theme — Dropdown (7 Themes — 4 Light + 3 Dark) — Black BG Fixed</label>
+              <select id="luxuryThemeSelect" onchange="applyLuxuryTheme(this.value)" style="width:100%; padding:14px; background:#1A1A1A; border:1px solid rgba(197,168,128,0.2); color:#F9F6F0; border-radius:8px; font-size:14px">
+                <option value="ivory">Ivory & Gold — Default Warm Ivory #FAF6F0 / Gold #C9A961 (Light)</option>
+                <option value="blush">Rosewood Blush — Soft Blush #F7EDE7 / Rosewood #3A2331 / Dusty Rose #C89A8E (Light)</option>
+                <option value="sage">Sage & Amber — Earthy Sage #F6F3EB / Forest #28372B / Sage #9CAF88 / Amber #D4B978 (Light)</option>
+                <option value="pearl">Pearl & Bronze — Pearl White #F9F7F4 / Bronze #9C7A4A / Pearl #D9D4CC (Light)</option>
+                <option value="noir">Noir Obsidian — True Black #0A0A0A / Text #F9F6F0 / Gold #C9A961 (Dark — User Requested Black BG)</option>
+                <option value="obsidian">Obsidian Charcoal — Dark Charcoal #1A1A1A / Text #F9F6F0 (Dark)</option>
+                <option value="midnight">Midnight Blue — Dark Blue Black #0F1419 / Text #E8E6E1 (Dark)</option>
+              </select>
+              <div style="font-size:11px; color:var(--gray); margin-top:8px">💡 Theme saves to localStorage + backend /api/settings. Updates <code>document.documentElement.dataset.theme</code></div>
             </div>
-            <div style="font-size:10px; color:var(--gray); margin-top:12px">This is how your store will look</div>
+
+            <!-- Swatch selector cards -->
+            <div style="display:grid; gap:12px" id="luxuryThemeCards">
+              <!-- JS injected -->
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap">
+              <button class="btn-gold" onclick="saveLuxuryTheme()">💾 Save Theme to Store</button>
+              <button class="btn-sm" onclick="previewLuxuryTheme()">👁 Live Preview Buttons / Text / BG</button>
+              <button class="btn-sm" onclick="resetLuxuryTheme()">↺ Reset to Ivory & Gold</button>
+            </div>
+
+            <div style="margin-top:16px; padding:12px; background:rgba(197,168,128,0.08); border:1px solid rgba(197,168,128,0.15); border-radius:8px; font-size:11px; line-height:1.7; color:var(--gray)">
+              <strong style="color:var(--gold)">Design System:</strong><br>
+              • CSS variables: <code>--color-bg #FAF6F0</code>, <code>--color-text #2B2B2B</code>, <code>--color-accent #C9A961</code>, <code>--color-secondary #B8A48E</code>, <code>--color-bg-alt #F2ECE2</code>, <code>--color-border #E5DCCB</code>, <code>--color-text-muted #6E6659</code><br>
+              • Alternate palettes scoped under <code>[data-theme="blush"]</code>, <code>[data-theme="sage"]</code>, <code>[data-theme="pearl"]</code>, <code>[data-theme="noir"]</code> #0A0A0A black, <code>[data-theme="obsidian"]</code> #1A1A1A, <code>[data-theme="midnight"]</code> #0F1419 — Black BG now applies to ALL pages via html[data-theme] body, .section, .container, .hero, main with !important<br>
+              • Headings: <code>Playfair Display / Cormorant Garamond</code> serif luxury<br>
+              • Accent reserved for small UI: buttons hover, dividers, icons, links hover — not large fills<br>
+              • Mobile: footer not overflowing, text sections hidden, hero fit content, 2-col grids
+            </div>
+          </div>
+
+          <!-- Old custom colors kept for backward compat -->
+          <div class="card" style="margin-top:16px; opacity:0.9">
+            <h3>🎨 Custom Colors (Advanced — Overrides Theme)</h3>
+            <p>Optional: Override individual colors if you want beyond presets.</p>
+            <div class="form-grid">
+              <div class="form-group"><label>Background — Main Black</label><div class="color-row"><div class="color-preview" id="prev-black"><input type="color" id="color-black" value="#0A0A0A" oninput="updateColorPreview('black', this.value)"></div><input id="color-black-text" value="#0A0A0A" oninput="updateColorFromText('black', this.value)"></div></div>
+              <div class="form-group"><label>Accent — Gold / Primary</label><div class="color-row"><div class="color-preview" id="prev-gold"><input type="color" id="color-gold" value="#C5A880" oninput="updateColorPreview('gold', this.value)"></div><input id="color-gold-text" value="#C5A880" oninput="updateColorFromText('gold', this.value)"></div></div>
+              <div class="form-group"><label>Text — Cream / White</label><div class="color-row"><div class="color-preview" id="prev-cream"><input type="color" id="color-cream" value="#F9F6F0" oninput="updateColorPreview('cream', this.value)"></div><input id="color-cream-text" value="#F9F6F0" oninput="updateColorFromText('cream', this.value)"></div></div>
+              <div class="form-group"><label>Cards — Charcoal</label><div class="color-row"><div class="color-preview" id="prev-charcoal"><input type="color" id="color-charcoal" value="#1A1A1A" oninput="updateColorPreview('charcoal', this.value)"></div><input id="color-charcoal-text" value="#1A1A1A" oninput="updateColorFromText('charcoal', this.value)"></div></div>
+            </div>
+            <button class="btn-gold" onclick="saveTheme()">💾 Save Custom Colors</button>
+            <button class="btn-sm" style="margin-left:8px" onclick="previewTheme()">👁 Preview on Homepage</button>
+          </div>
+        </div>
+
+        <!-- Right: Live Preview -->
+        <div>
+          <div class="live-preview" style="position:sticky; top:20px">
+            <h4 style="margin-bottom:12px">Live Preview — Buttons / Text / Background</h4>
+            <div id="luxuryLivePreview" style="border:1px solid rgba(197,168,128,0.2); border-radius:12px; overflow:hidden; transition:all 0.4s">
+              <!-- Header -->
+              <div style="padding:16px 20px; background:#FFFFFF; border-bottom:1px solid #E5DCCB; display:flex; justify-content:space-between; align-items:center">
+                <div style="font-family:'Playfair Display'; font-weight:800; letter-spacing:0.18em; font-size:14px; color:#2B2B2B">LUXE<span style="color:#C9A961">NOIR</span></div>
+                <div style="width:28px; height:28px; border-radius:50%; background:#F2ECE2; border:1px solid #E5DCCB; display:grid; place-items:center; font-size:10px">👜</div>
+              </div>
+              <!-- Hero -->
+              <div style="padding:24px 20px; background:#FAF6F0; text-align:center">
+                <div style="font-family:'Playfair Display'; font-size:26px; font-weight:700; line-height:0.9; color:#2B2B2B; margin-bottom:8px">SCENT OF<br><span style="color:#C9A961">ETERNITY</span></div>
+                <div style="width:30px; height:1px; background:#C9A961; margin:10px auto"></div>
+                <div style="font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#6E6659; margin-bottom:14px">Ivory & Gold • Luxury • Pakistan</div>
+                <div style="display:flex; gap:8px; justify-content:center">
+                  <div style="background:#2B2B2B; color:#FFF; padding:10px 18px; font-size:9px; letter-spacing:0.15em; font-weight:700; border-radius:20px">SHOP NOW</div>
+                  <div style="border:1px solid #E5DCCB; color:#2B2B2B; padding:10px 18px; font-size:9px; letter-spacing:0.15em; border-radius:20px">EXPLORE</div>
+                </div>
+              </div>
+              <!-- Products -->
+              <div style="padding:16px; background:#F2ECE2; display:grid; grid-template-columns:1fr 1fr; gap:10px">
+                <div style="background:#FFF; border:1px solid #E5DCCB; border-radius:10px; padding:12px">
+                  <div style="width:100%; height:50px; background:#F2ECE2; border-radius:8px; margin-bottom:8px; display:grid; place-items:center; font-size:20px">🧴</div>
+                  <div style="font-family:'Playfair Display'; font-size:12px; font-weight:600; color:#2B2B2B">Noir Eclipse</div>
+                  <div style="font-size:9px; color:#6E6659; margin:2px 0 6px">Eau de Parfum • 50ml</div>
+                  <div style="display:flex; justify-content:space-between; align-items:center"><span style="font-size:11px; font-weight:700; color:#2B2B2B">Rs. 4,500</span><span style="width:22px; height:22px; border-radius:50%; background:#2B2B2B; color:#FFF; display:grid; place-items:center; font-size:10px">+</span></div>
+                </div>
+                <div style="background:#FFF; border:1px solid #E5DCCB; border-radius:10px; padding:12px">
+                  <div style="width:100%; height:50px; background:#F2ECE2; border-radius:8px; margin-bottom:8px; display:grid; place-items:center; font-size:20px">🌸</div>
+                  <div style="font-family:'Playfair Display'; font-size:12px; font-weight:600; color:#2B2B2B">Velvet Rose</div>
+                  <div style="font-size:9px; color:#6E6659; margin:2px 0 6px">Eau de Parfum • 50ml</div>
+                  <div style="display:flex; justify-content:space-between; align-items:center"><span style="font-size:11px; font-weight:700; color:#2B2B2B">Rs. 3,900</span><span style="width:22px; height:22px; border-radius:50%; background:#2B2B2B; color:#FFF; display:grid; place-items:center; font-size:10px">+</span></div>
+                </div>
+              </div>
+              <!-- Accent usage note -->
+              <div style="padding:12px 16px; background:#FFF; border-top:1px solid #E5DCCB; font-size:10px; color:#6E6659; line-height:1.6">
+                <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#C9A961; margin-right:6px; vertical-align:middle"></span>Accent <strong style="color:#C9A961">#C9A961</strong> used only for small UI: hover, dividers, icons, badge — not large fills. Serif headings Playfair Display.
+              </div>
+            </div>
+
+            <div style="margin-top:12px; padding:12px; background:rgba(201,169,97,0.08); border-radius:8px; font-size:11px; color:var(--gray)">
+              <div style="font-weight:700; color:var(--gold); margin-bottom:4px">Current: <span id="currentThemeLabel">Ivory & Gold</span></div>
+              <div>BG: <span id="previewBgHex" style="font-family:monospace">#FAF6F0</span> • Text: <span id="previewTextHex" style="font-family:monospace">#2B2B2B</span> • Accent: <span id="previewAccentHex" style="font-family:monospace">#C9A961</span></div>
+              <div style="margin-top:6px">Storage: <code>localStorage.luxe_theme</code> + <code>/api/settings.theme.selected</code></div>
+            </div>
+
+            <button class="btn-sm" style="width:100%; margin-top:10px" onclick="window.open('/', '_blank')">↗ Open Homepage in New Tab — See Live</button>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- CONTACT -->
     <!-- CONTACT -->
     <div class="section" id="sec-contact">
       <h2 style="font-size:28px; margin-bottom:6px">☎ Contact & Store Info</h2>
@@ -1370,6 +1457,17 @@ function switchTab(tab){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('sec-'+tab)?.classList.add('active');
   gsap.fromTo('#sec-'+tab, {opacity:0, y:10}, {opacity:1, y:0, duration:0.4});
+  // Close sidebar on mobile after navigation
+  if(window.innerWidth<=900) closeAdminSidebar();
+}
+
+function toggleAdminSidebar(){
+  document.getElementById('adminSidebar').classList.toggle('open');
+  document.getElementById('adminSidebarOverlay').classList.toggle('open');
+}
+function closeAdminSidebar(){
+  document.getElementById('adminSidebar').classList.remove('open');
+  document.getElementById('adminSidebarOverlay').classList.remove('open');
 }
 
 document.querySelectorAll('.nav-item').forEach(item=>{
@@ -1533,6 +1631,143 @@ function previewTheme(){
   alert('Theme preview applied! Open homepage in new tab to see live colors. Save theme to make permanent.');
   window.open('/', '_blank');
 }
+
+// === NEW LUXURY THEME SYSTEM 4 Themes ===
+const LUXURY_THEMES = {
+  ivory: { name:'Ivory & Gold', bg:'#FAF6F0', text:'#2B2B2B', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#F2ECE2', border:'#E5DCCB', muted:'#6E6659', desc:'Default — Warm ivory with metallic gold (Light)' },
+  blush: { name:'Rosewood Blush', bg:'#F7EDE7', text:'#3A2331', accent:'#C89A8E', secondary:'#A9808A', bgAlt:'#F0E0D8', border:'#E8D0C6', muted:'#8B6F7A', desc:'Soft blush with rosewood & dusty rose (Light)' },
+  sage: { name:'Sage & Amber', bg:'#F6F3EB', text:'#28372B', accent:'#9CAF88', secondary:'#D4B978', bgAlt:'#EDE8D8', border:'#E0D9C3', muted:'#6E7A6B', desc:'Earthy sage with amber & forest (Light)' },
+  pearl: { name:'Pearl & Bronze', bg:'#F9F7F4', text:'#1A1A1A', accent:'#9C7A4A', secondary:'#D9D4CC', bgAlt:'#F0EDE6', border:'#E8E2D5', muted:'#6E6E6E', desc:'Pearl white with bronze metallic (Light)' },
+  noir: { name:'Noir Obsidian — Black', bg:'#0A0A0A', text:'#F9F6F0', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#1A1A1A', border:'rgba(201,169,97,0.15)', muted:'#9A9A9A', desc:'True black luxury #0A0A0A — User requested black background (Dark) — Applies to ALL pages' },
+  obsidian: { name:'Obsidian Charcoal', bg:'#1A1A1A', text:'#F9F6F0', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#2A2A2A', border:'rgba(201,169,97,0.12)', muted:'#8A8A8A', desc:'Dark charcoal #1A1A1A — soft black (Dark)' },
+  midnight: { name:'Midnight Blue', bg:'#0F1419', text:'#E8E6E1', accent:'#C9A961', secondary:'#8A9BA8', bgAlt:'#1A232E', border:'rgba(201,169,97,0.12)', muted:'#8A9BA8', desc:'Dark blue black #0F1419 — midnight luxury (Dark)' }
+};
+
+function renderLuxuryThemeCards(){
+  const container=document.getElementById('luxuryThemeCards');
+  if(!container) return;
+  const current=localStorage.getItem('luxe_theme')||currentSettings?.theme?.selected||'ivory';
+  container.innerHTML=Object.entries(LUXURY_THEMES).map(([key,t])=>{
+    const isActive=current===key;
+    return `<div class="theme-option-card ${isActive?'active':''}" onclick="applyLuxuryTheme('${key}')" data-theme-card="${key}">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span style="width:28px; height:28px; border-radius:50%; background:${t.bg}; border:2px solid ${t.border}; display:grid; place-items:center; font-size:14px; box-shadow:inset 0 0 0 2px ${t.accent}20">✦</span>
+        <div>
+          <div style="font-weight:700; font-size:13px; color:#F9F6F0">${t.name} ${isActive?'✓':''}</div>
+          <div style="font-size:10px; color:var(--gray); margin-top:2px">${t.desc}</div>
+          <div style="font-size:9px; font-family:monospace; color:var(--gray); margin-top:4px">BG ${t.bg} • Text ${t.text} • Accent ${t.accent} • Sec ${t.secondary}</div>
+        </div>
+      </div>
+      <div class="theme-colors">
+        <span style="background:${t.bg}; border-color:${t.border}" title="BG ${t.bg}"></span>
+        <span style="background:${t.text}" title="Text ${t.text}"></span>
+        <span style="background:${t.accent}" title="Accent ${t.accent}"></span>
+        <span style="background:${t.secondary}" title="Secondary ${t.secondary}"></span>
+        <span style="background:${t.bgAlt}; border-color:${t.border}" title="Alt ${t.bgAlt}"></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function applyLuxuryTheme(themeName){
+  if(!LUXURY_THEMES[themeName]) themeName='ivory';
+  const t=LUXURY_THEMES[themeName];
+  // Update data-theme on root — uses theme.css high specificity
+  document.documentElement.setAttribute('data-theme', themeName);
+  document.body.setAttribute('data-theme', themeName);
+  localStorage.setItem('luxe_theme', themeName);
+  // Update dropdown
+  const sel=document.getElementById('luxuryThemeSelect');
+  if(sel) sel.value=themeName;
+  // Update live preview card active
+  document.querySelectorAll('[data-theme-card]').forEach(el=>{
+    el.classList.toggle('active', el.dataset.themeCard===themeName);
+  });
+  // Update live preview details
+  const labelEl=document.getElementById('currentThemeLabel');
+  if(labelEl) labelEl.textContent=t.name;
+  const bgEl=document.getElementById('previewBgHex');
+  if(bgEl) bgEl.textContent=t.bg;
+  const textEl=document.getElementById('previewTextHex');
+  if(textEl) textEl.textContent=t.text;
+  const accEl=document.getElementById('previewAccentHex');
+  if(accEl) accEl.textContent=t.accent;
+
+  // Update luxuryLivePreview inline styles to reflect theme (buttons/text/background)
+  const preview=document.getElementById('luxuryLivePreview');
+  if(preview){
+    preview.style.setProperty('--color-bg', t.bg);
+    preview.style.setProperty('--color-text', t.text);
+    preview.style.setProperty('--color-accent', t.accent);
+    preview.style.setProperty('--color-border', t.border);
+    preview.style.setProperty('--color-bg-alt', t.bgAlt);
+    // Force inline update for demo blocks
+    preview.querySelectorAll('[data-preview-bg]').forEach(el=>el.style.background=t.bg);
+  }
+
+  // Also update admin page itself if theme.css loaded
+  if(window.LUXE_THEME){
+    window.LUXE_THEME.apply(themeName);
+  } else {
+    // Fallback set CSS vars on :root for admin dark theme preview
+    document.documentElement.style.setProperty('--gold', t.accent);
+  }
+
+  showToast(`🎨 Theme Preview: ${t.name} — ${t.bg} / ${t.text} / ${t.accent}. Click Save to make permanent`, 'info');
+  console.log(`🎨 Luxury theme applied: ${t.name}`, t);
+}
+
+async function saveLuxuryTheme(){
+  const themeName=document.getElementById('luxuryThemeSelect').value||localStorage.getItem('luxe_theme')||'ivory';
+  if(!LUXURY_THEMES[themeName]){ showToast('Invalid theme selected','error'); return; }
+  const t=LUXURY_THEMES[themeName];
+  try{
+    // Save to backend /api/settings/theme and /api/admin/settings/theme both
+    const payload={ selected: themeName, mode: themeName, active: themeName, colors: { bg:t.bg, text:t.text, accent:t.accent, secondary:t.secondary, bgAlt:t.bgAlt, border:t.border, textMuted:t.muted } };
+    // Try new endpoint
+    await fetch('/api/settings/theme',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({theme:themeName, colors:payload.colors})}).catch(()=>{});
+    // Try admin endpoint
+    const data=await safeFetch('/api/admin/settings/theme',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({ selected:themeName, active:themeName, luxuryTheme:themeName, ...payload.colors, black:t.text, gold:t.accent, cream:t.bg, charcoal:t.bgAlt, luxury:true })}).catch(async e=>{
+      // fallback to old theme endpoint with new format
+      const r=await fetch('/api/admin/settings/theme',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      return r.json();
+    });
+    showToast(`✅ Luxury Theme Saved: ${t.name} — Whole site now uses ${t.bg} / ${t.accent}. Refresh store to see`, 'success');
+    localStorage.setItem('luxe_theme', themeName);
+    if(data && data.settings) currentSettings=data.settings;
+    // Update backend settings.json via /api/settings if available
+    renderLuxuryThemeCards();
+  }catch(e){
+    showToast('Failed to save luxury theme: '+e.message+' — Saved locally, will sync on refresh','warning');
+    localStorage.setItem('luxe_theme', themeName);
+  }
+}
+
+function previewLuxuryTheme(){
+  const themeName=document.getElementById('luxuryThemeSelect').value||localStorage.getItem('luxe_theme')||'ivory';
+  applyLuxuryTheme(themeName);
+  // Open homepage preview in new tab with theme param
+  const t=LUXURY_THEMES[themeName];
+  alert(`Live Preview: ${t.name}\n\nBG: ${t.bg}\nText: ${t.text}\nAccent: ${t.accent} (buttons hover, dividers, icons)\nSecondary: ${t.secondary}\n\n• Headings use Playfair Display serif\n• Accent reserved for small UI elements\n• Whole site uses var(--color-*) not hardcoded hex\n\nOpening homepage in new tab — theme persists via localStorage`);
+  window.open('/?theme='+themeName, '_blank');
+}
+
+function resetLuxuryTheme(){
+  applyLuxuryTheme('ivory');
+  document.getElementById('luxuryThemeSelect').value='ivory';
+  showToast('Reset to Ivory & Gold #FAF6F0 / #C9A961 — Default luxury theme','info');
+}
+
+// Initialize luxury theme cards on load
+document.addEventListener('DOMContentLoaded', ()=>{
+  setTimeout(()=>{
+    renderLuxuryThemeCards();
+    const saved=localStorage.getItem('luxe_theme')||'ivory';
+    const sel=document.getElementById('luxuryThemeSelect');
+    if(sel) sel.value=saved;
+    applyLuxuryTheme(saved);
+  }, 300);
+});
 
 // Save functions - Branding with Logo + Toaster + Validation
 async function saveBranding(){

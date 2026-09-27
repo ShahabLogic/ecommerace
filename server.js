@@ -67,10 +67,8 @@ const upload = multer({
 
 // Ensure data directory
 const dataDir = path.join(__dirname, 'data');
-try {
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-  if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
-} catch(e) { console.log('Running in read-only environment (e.g. Vercel)'); }
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
 
 // Default Settings - White Label Control Center - Extended with Logo & Social
 const defaultSettings = {
@@ -156,13 +154,13 @@ function loadSettings() {
       };
     } catch(e) { return defaultSettings; }
   }
-  try { fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); } catch(e) {}
+  fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2));
   return defaultSettings;
 }
 function saveSettings(settings) {
   const settingsPath = path.join(dataDir, 'settings.json');
   settings.database.lastBackup = new Date().toISOString();
-  try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   return settings;
 }
 let settings = loadSettings();
@@ -172,11 +170,11 @@ function loadFileData(filename, defaultData) {
   if (fs.existsSync(filePath)) {
     try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
   }
-  try { fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); } catch(e) {}
+  fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2));
   return defaultData;
 }
 function saveFileData(filename, data) {
-  try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
+  fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2));
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
@@ -1207,8 +1205,71 @@ app.put('/api/admin/settings/branding', (req, res) => {
   res.json({ success: true, settings });
 });
 
+app.post('/api/settings/theme', (req, res) => {
+  const { theme, colors } = req.body;
+  if(theme){
+    settings.theme.selected = theme;
+    settings.theme.active = theme;
+    settings.theme.luxuryTheme = theme;
+    settings.theme.mode = theme;
+    if(colors){
+      settings.theme.colors = colors;
+      // Map luxury colors to old keys for backward compat
+      settings.theme.gold = colors.accent || colors.gold || settings.theme.gold;
+      settings.theme.black = colors.text || colors.black || settings.theme.black;
+      settings.theme.cream = colors.bg || colors.cream || settings.theme.cream;
+      settings.theme.charcoal = colors.bgAlt || colors.charcoal || settings.theme.charcoal;
+    } else {
+      // Use luxury system palette if available
+      const palette = settings.theme.luxurySystem && settings.theme.luxurySystem[theme];
+      if(palette){
+        settings.theme.colors = { bg:palette.bg, text:palette.text, accent:palette.accent, secondary:palette.secondary, bgAlt:palette.bgAlt, border:palette.border, textMuted:palette.textMuted };
+        settings.theme.gold = palette.accent;
+        settings.theme.black = palette.text;
+        settings.theme.cream = palette.bg;
+        settings.theme.charcoal = palette.bgAlt;
+      }
+    }
+    saveSettings(settings);
+    console.log(`🎨 Luxury theme updated: ${theme} -> ${settings.theme.gold} on ${settings.theme.cream}`);
+  }
+  res.json({ success: true, settings, theme: settings.theme });
+});
+
 app.put('/api/admin/settings/theme', (req, res) => {
+  // Handle both old format and new luxury format
+  if(req.body.selected || req.body.active || req.body.luxuryTheme){
+    const themeName = req.body.selected || req.body.active || req.body.luxuryTheme || 'ivory';
+    settings.theme.selected = themeName;
+    settings.theme.active = themeName;
+    settings.theme.luxuryTheme = themeName;
+    settings.theme.mode = themeName;
+    if(req.body.colors){
+      settings.theme.colors = req.body.colors;
+    }
+    const palette = settings.theme.luxurySystem && settings.theme.luxurySystem[themeName];
+    if(palette && !req.body.colors){
+      settings.theme.colors = { bg:palette.bg, text:palette.text, accent:palette.accent, secondary:palette.secondary, bgAlt:palette.bgAlt, border:palette.border, textMuted:palette.textMuted };
+    }
+    // Map known colors
+    if(req.body.gold) settings.theme.gold = req.body.gold;
+    if(req.body.black) settings.theme.black = req.body.black;
+    if(req.body.cream) settings.theme.cream = req.body.cream;
+    if(req.body.charcoal) settings.theme.charcoal = req.body.charcoal;
+    if(palette){
+      settings.theme.gold = palette.accent;
+      settings.theme.black = palette.text;
+      settings.theme.cream = palette.bg;
+      settings.theme.charcoal = palette.bgAlt;
+    }
+  }
   settings.theme = { ...settings.theme, ...req.body };
+  // Ensure selected/active consistency
+  if(settings.theme.selected) {
+    settings.theme.active = settings.theme.selected;
+    settings.theme.luxuryTheme = settings.theme.selected;
+    settings.theme.mode = settings.theme.selected;
+  }
   saveSettings(settings);
   res.json({ success: true, settings });
 });
@@ -2399,16 +2460,12 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-if (process.env.VERCEL) {
-  module.exports = app;
-} else {
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.1 Running ✨`);
-    console.log(`→ http://0.0.0.0:${PORT}`);
-    console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
-    console.log(`→ DB: ${settings.database.type} ${settings.database.connected ? '(connected)' : '(file-based with variants)'}`);
-    console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
-    console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black}`);
-    console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
-  });
-}
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.1 Running ✨`);
+  console.log(`→ http://0.0.0.0:${PORT}`);
+  console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
+  console.log(`→ DB: ${settings.database.type} ${settings.database.connected ? '(connected)' : '(file-based with variants)'}`);
+  console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
+  console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black}`);
+  console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
+});

@@ -76,17 +76,110 @@
     "whatsapp": "+92 300 1234567"
   },
   "theme": {
-    "black": "#0A0A0A",
-    "gold": "#C5A880",
+    "black": "#2B2B2B",
+    "gold": "#C9A961",
     "goldLight": "#E8D5B7",
-    "cream": "#F9F6F0",
-    "charcoal": "#1A1A1A",
-    "gray": "#8A8A8A",
-    "mode": "luxury-dark",
+    "cream": "#FAF6F0",
+    "charcoal": "#F2ECE2",
+    "gray": "#6E6659",
+    "mode": "ivory",
     "fontHeading": "Playfair Display",
     "fontBody": "Inter",
-    "borderRadius": "0px",
-    "animations": true
+    "borderRadius": "12px",
+    "animations": true,
+    "selected": "ivory",
+    "active": "ivory",
+    "luxuryTheme": "ivory",
+    "fontHeadingAlt": "Cormorant Garamond",
+    "luxurySystem": {
+      "ivory": {
+        "name": "Ivory & Gold",
+        "bg": "#FAF6F0",
+        "text": "#2B2B2B",
+        "accent": "#C9A961",
+        "secondary": "#B8A48E",
+        "bgAlt": "#F2ECE2",
+        "border": "#E5DCCB",
+        "textMuted": "#6E6659"
+      },
+      "blush": {
+        "name": "Rosewood Blush",
+        "bg": "#F7EDE7",
+        "text": "#3A2331",
+        "accent": "#C89A8E",
+        "secondary": "#A9808A",
+        "bgAlt": "#F0E0D8",
+        "border": "#E8D0C6",
+        "textMuted": "#8B6F7A"
+      },
+      "sage": {
+        "name": "Sage & Amber",
+        "bg": "#F6F3EB",
+        "text": "#28372B",
+        "accent": "#9CAF88",
+        "secondary": "#D4B978",
+        "bgAlt": "#EDE8D8",
+        "border": "#E0D9C3",
+        "textMuted": "#6E7A6B"
+      },
+      "pearl": {
+        "name": "Pearl & Bronze",
+        "bg": "#F9F7F4",
+        "text": "#1A1A1A",
+        "accent": "#9C7A4A",
+        "secondary": "#D9D4CC",
+        "bgAlt": "#F0EDE6",
+        "border": "#E8E2D5",
+        "textMuted": "#6E6E6E"
+      },
+      "noir": {
+        "name": "Noir Obsidian — Black",
+        "bg": "#0A0A0A",
+        "text": "#F9F6F0",
+        "accent": "#C9A961",
+        "secondary": "#B8A48E",
+        "bgAlt": "#1A1A1A",
+        "border": "rgba(201,169,97,0.15)",
+        "textMuted": "#9A9A9A"
+      },
+      "obsidian": {
+        "name": "Obsidian Charcoal",
+        "bg": "#1A1A1A",
+        "text": "#F9F6F0",
+        "accent": "#C9A961",
+        "secondary": "#B8A48E",
+        "bgAlt": "#2A2A2A",
+        "border": "rgba(201,169,97,0.12)",
+        "textMuted": "#8A8A8A"
+      },
+      "midnight": {
+        "name": "Midnight Blue",
+        "bg": "#0F1419",
+        "text": "#E8E6E1",
+        "accent": "#C9A961",
+        "secondary": "#8A9BA8",
+        "bgAlt": "#1A232E",
+        "border": "rgba(201,169,97,0.12)",
+        "textMuted": "#8A9BA8"
+      }
+    },
+    "colors": {
+      "bg": "#FAF6F0",
+      "text": "#2B2B2B",
+      "accent": "#C9A961",
+      "secondary": "#B8A48E",
+      "bgAlt": "#F2ECE2",
+      "border": "#E5DCCB",
+      "textMuted": "#6E6659"
+    },
+    "bg": "#FAF6F0",
+    "text": "#2B2B2B",
+    "accent": "#C9A961",
+    "secondary": "#B8A48E",
+    "bgAlt": "#F2ECE2",
+    "border": "#E5DCCB",
+    "textMuted": "#6E6659",
+    "luxury": true
   },
   "payments": {
     "cod": {
@@ -149,10 +242,10 @@
     "tcsApiKey": ""
   },
   "database": {
-    "type": "file",
+    "type": "mongodb",
     "mongoUri": "",
-    "connected": false,
-    "lastBackup": "2026-09-26T15:55:20.849Z"
+    "connected": true,
+    "lastBackup": "2026-09-27T09:02:44.416Z"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",

@@ -4,12 +4,12 @@
     "user_id": 3,
     "order_id": "ORD-1727180000000",
     "order_total": 7499,
-    "reason": "f",
+    "reason": "Damaged product",
     "refund_method": "wallet",
     "refund_type": "return",
     "status": "pending",
     "comments": [],
     "created_at": "2026-09-26T15:53:11.979Z",
-    "updated_at": "2026-09-26T15:57:59.937Z"
+    "updated_at": "2026-09-26T15:53:11.979Z"
   }
 ]
