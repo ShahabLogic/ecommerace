@@ -245,7 +245,7 @@
     "type": "mongodb",
     "mongoUri": "",
     "connected": true,
-    "lastBackup": "2026-09-27T10:07:45.815Z"
+    "lastBackup": "2026-09-27T10:22:42.963Z"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",
@@ -260,5 +260,6 @@
     "scentQuiz": true,
     "reviews": true,
     "wishlist": true
-  }
+  },
+  "content": {}
 }
