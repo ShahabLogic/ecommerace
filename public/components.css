@@ -1,5 +1,19 @@
 /* LUXE NOIR — Unified Components — Layout Only — Colors from theme.css */
 
+/* Global Premium Button Effects */
+button {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+button:active {
+  transform: scale(0.96) !important;
+  filter: brightness(0.9);
+}
+button:not(.icon-btn):not(.hamburger):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+
 /* Navbar layout */
 nav#mainNavbar, nav.unified-navbar{
   position:fixed !important;

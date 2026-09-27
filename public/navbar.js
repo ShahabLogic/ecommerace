@@ -92,10 +92,10 @@
     // Build nav-actions with styled icons
     const actionsHTML = `
       <div class="nav-actions">
-        <button class="icon-btn" onclick="location.href='/shop'" title="Search Shop" aria-label="Shop">⌕</button>
-        <button class="icon-btn" id="cartBtn" onclick="location.href='/shop'" title="Cart" aria-label="Cart">◫ <span class="cart-count" id="cartCount" style="display:none">0</span></button>
+        <button class="icon-btn" onclick="location.href='/shop'" title="Search Shop" aria-label="Shop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+        <button class="icon-btn" id="cartBtn" onclick="window.openGlobalCart()" title="Cart" aria-label="Cart" style="position:relative"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg> <span class="cart-count" id="cartCount" style="display:none; position:absolute; top:-4px; right:-4px; background:var(--color-accent); color:var(--color-bg); width:16px; height:16px; border-radius:50%; font-size:9px; font-weight:700; display:grid; place-items:center; border:2px solid var(--color-bg-card)">0</span></button>
         <div style="position:relative">
-          <button class="icon-btn" id="profileIcon" onclick="handleProfileClick && handleProfileClick()" title="Profile" aria-label="Profile">👤</button>
+          <button class="icon-btn" id="profileIcon" onclick="handleProfileClick && handleProfileClick()" title="Profile" aria-label="Profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></button>
           <span id="notifBadge" style="display:none; position:absolute; top:-5px; right:-5px; background:var(--color-red, #8B1A1A); color:white; font-size:9px; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--color-bg-card, #FFFFFF); z-index:101">0</span>
         </div>
         <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -145,6 +145,40 @@
       document.body.appendChild(overlay);
     }
 
+    // Ensure Global Cart Sidebar
+    let globalCart = document.getElementById('cartDrawer');
+    if(!globalCart){
+      globalCart = document.createElement('div');
+      globalCart.id = 'cartDrawer';
+      // Inline CSS to ensure it looks beautiful without needing index.html specific classes
+      globalCart.style.cssText = 'position:fixed; top:0; right:-400px; width:100%; max-width:380px; height:100vh; background:var(--color-bg); box-shadow:-10px 0 30px rgba(0,0,0,0.1); z-index:10000; transition:right 0.4s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column';
+      
+      globalCart.innerHTML = `
+        <div class="cart-header" style="padding:24px; border-bottom:1px solid var(--color-border); display:flex; justify-content:space-between; align-items:center; background:var(--color-bg-nav)">
+          <h2 style="font-family:var(--font-heading); font-size:20px; color:var(--color-text)">Your Cart</h2>
+          <button onclick="window.closeGlobalCart()" style="background:none; border:none; color:var(--color-text); font-size:24px; cursor:pointer">✕</button>
+        </div>
+        <div class="cart-items" id="globalCartItems" style="flex:1; overflow-y:auto; padding:24px; display:flex; flex-direction:column; gap:16px"></div>
+        <div class="cart-footer" style="padding:24px; background:var(--color-bg-nav); border-top:1px solid var(--color-border)">
+          <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:12px; color:var(--color-text-muted)">
+            <span>Subtotal</span><span id="globalCartSubtotal" style="font-weight:600; color:var(--color-text)">Rs. 0</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:24px; font-size:18px; font-weight:700; color:var(--color-text)">
+            <span>Total</span><span id="globalCartTotal" style="color:var(--color-accent)">Rs. 0</span>
+          </div>
+          <button onclick="window.location.href='/checkout'" style="width:100%; padding:14px; background:var(--color-accent); color:var(--color-bg); border:none; font-family:var(--font-heading); font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; margin-bottom:12px; border-radius:8px">Proceed to Checkout →</button>
+          <button onclick="window.orderViaWhatsApp()" style="width:100%; padding:14px; background:var(--color-text); color:var(--color-bg-card); border:none; font-family:'Inter'; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:8px">Order via WhatsApp</button>
+        </div>
+      `;
+      document.body.appendChild(globalCart);
+      
+      let cartOverlay = document.createElement('div');
+      cartOverlay.id = 'cartOverlay';
+      cartOverlay.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:9999; display:none; opacity:0; transition:opacity 0.4s';
+      cartOverlay.onclick = ()=> window.closeGlobalCart();
+      document.body.appendChild(cartOverlay);
+    }
+
     // Ensure body has padding for fixed nav
     if(!document.body.style.paddingTop){
       document.body.style.paddingTop = '0px'; // Nav is fixed, but hero already has padding
@@ -178,6 +212,154 @@
     if(overlay) overlay.classList.remove('open');
     if(hamburger) hamburger.classList.remove('active');
     document.body.style.overflow = '';
+  };
+
+  // Global Toaster
+  window.showToast = function(msg, type = 'success') {
+    let container = document.getElementById('toasterContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toasterContainer';
+      container.style.cssText = 'position:fixed; top:20px; right:20px; z-index:100000; display:flex; flex-direction:column; gap:10px; pointer-events:none; max-width:350px';
+      document.body.appendChild(container);
+    }
+    
+    const t = document.createElement('div');
+    const bg = type === 'error' ? 'var(--color-red, #ff5252)' : 'var(--color-bg-card)';
+    const color = type === 'error' ? '#fff' : 'var(--color-text)';
+    const border = type === 'error' ? 'var(--color-red, #ff5252)' : 'var(--color-accent)';
+    
+    t.style.cssText = `background:${bg}; color:${color}; border:1px solid ${border}; padding:14px 20px; border-radius:8px; font-size:12px; font-family:var(--font-body, 'Inter'); font-weight:500; box-shadow:0 10px 30px rgba(0,0,0,0.15); pointer-events:auto; transition:all 0.3s cubic-bezier(0.4,0,0.2,1); opacity:0; transform:translateX(50px); display:flex; align-items:center; gap:12px`;
+    
+    const icon = type === 'error' ? '❌' : (type === 'info' ? 'ℹ️' : '✨');
+    t.innerHTML = `<span style="font-size:16px">${icon}</span> <span>${msg}</span>`;
+    
+    container.appendChild(t);
+    
+    // Animate in
+    setTimeout(() => {
+      t.style.opacity = '1';
+      t.style.transform = 'translateX(0)';
+    }, 10);
+    
+    // Animate out
+    setTimeout(() => {
+      t.style.opacity = '0';
+      t.style.transform = 'translateX(50px)';
+      setTimeout(() => t.remove(), 300);
+    }, 4000); // 4 seconds
+  };
+
+  // Override default system alert to use premium toaster globally
+  window.alert = function(msg) {
+    if (window.showToast) {
+      const type = (msg.toLowerCase().includes('error') || msg.toLowerCase().includes('fail') || msg.toLowerCase().includes('denied') || msg.toLowerCase().includes('insufficient')) ? 'error' : 'info';
+      window.showToast(msg, type);
+    } else {
+      console.log('System Alert:', msg);
+    }
+  };
+
+  // Cart Functions
+  window.openGlobalCart = function(){
+    const cart = document.getElementById('cartDrawer');
+    const overlay = document.getElementById('cartOverlay');
+    if(cart) cart.style.right = '0';
+    if(overlay) {
+      overlay.style.display = 'block';
+      setTimeout(()=> overlay.style.opacity = '1', 10);
+    }
+    document.body.style.overflow = 'hidden';
+    window.updateGlobalCart();
+  };
+
+  window.closeGlobalCart = function(){
+    const cart = document.getElementById('cartDrawer');
+    const overlay = document.getElementById('cartOverlay');
+    if(cart) cart.style.right = '-400px';
+    if(overlay) {
+      overlay.style.opacity = '0';
+      setTimeout(()=> overlay.style.display = 'none', 400);
+    }
+    document.body.style.overflow = '';
+  };
+
+  window.updateGlobalCart = function(){
+    let cart = JSON.parse(localStorage.getItem('luxe_cart') || '[]');
+    
+    // Update Badge anywhere it exists
+    const count = cart.reduce((a, b) => a + b.qty, 0);
+    const cartCounts = document.querySelectorAll('.cart-count, #cartCount');
+    cartCounts.forEach(el => {
+      el.textContent = count;
+      el.style.display = count > 0 ? 'grid' : 'none';
+    });
+
+    const itemsContainer = document.getElementById('globalCartItems');
+    if(!itemsContainer) return;
+
+    const subtotalEl = document.getElementById('globalCartSubtotal');
+    const totalEl = document.getElementById('globalCartTotal');
+    const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+
+    if (subtotalEl) subtotalEl.textContent = 'Rs. ' + total.toLocaleString();
+    if (totalEl) totalEl.textContent = 'Rs. ' + total.toLocaleString();
+
+    if (cart.length === 0) {
+      itemsContainer.innerHTML = '<div style="text-align:center; padding:40px 20px; color:var(--color-text-muted)">Your cart is empty.</div>';
+    } else {
+      itemsContainer.innerHTML = cart.map(item => `
+      <div style="display:flex; gap:16px; border:1px solid var(--color-border); padding:12px; border-radius:8px; position:relative; background:var(--color-bg-alt)">
+        <img src="${item.image || '/uploads/perfume-bottle.png'}" style="width:60px; height:80px; object-fit:contain" alt="${item.name}">
+        <div style="flex:1">
+          <div style="font-weight:600; font-family:var(--font-heading); font-size:16px; color:var(--color-text); margin-bottom:4px">${item.name}</div>
+          <div style="font-size:11px; color:var(--color-accent); margin-bottom:4px">${item.size || '100ml'}</div>
+          
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:12px">
+            <div style="font-size:13px; color:var(--color-text); font-weight:600">Rs. ${item.price.toLocaleString()}</div>
+            <div style="display:flex; align-items:center; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:4px; overflow:hidden">
+              <button onclick="window.updateGlobalCartQty('${item.cartId || item.id}', -1)" style="width:28px; height:24px; border:none; background:none; cursor:pointer; color:var(--color-text); display:grid; place-items:center; font-size:16px; padding:0; margin:0">-</button>
+              <span style="font-size:11px; font-weight:700; width:24px; text-align:center; color:var(--color-text)">${item.qty}</span>
+              <button onclick="window.updateGlobalCartQty('${item.cartId || item.id}', 1)" style="width:28px; height:24px; border:none; background:none; cursor:pointer; color:var(--color-text); display:grid; place-items:center; font-size:16px; padding:0; margin:0">+</button>
+            </div>
+          </div>
+        </div>
+        <button onclick="window.removeFromGlobalCart('${item.cartId || item.id}')" style="position:absolute; top:12px; right:12px; background:none; border:none; color:var(--color-text-muted); cursor:pointer; font-size:16px">✕</button>
+      </div>`).join('');
+    }
+  };
+
+  window.updateGlobalCartQty = function(cartId, change) {
+    let cart = JSON.parse(localStorage.getItem('luxe_cart') || '[]');
+    const item = cart.find(c => (c.cartId || c.id) == cartId);
+    if (item) {
+      item.qty += change;
+      if (item.qty <= 0) {
+        cart = cart.filter(c => (c.cartId || c.id) != cartId);
+      }
+      localStorage.setItem('luxe_cart', JSON.stringify(cart));
+      window.updateGlobalCart();
+      if(typeof updateCart === 'function') updateCart(); // sync local pages
+    }
+  };
+
+  window.removeFromGlobalCart = function(cartId) {
+    let cart = JSON.parse(localStorage.getItem('luxe_cart') || '[]');
+    cart = cart.filter(c => (c.cartId || c.id) != cartId);
+    localStorage.setItem('luxe_cart', JSON.stringify(cart));
+    window.updateGlobalCart();
+    
+    // Attempt to sync with index.html specific function if it exists
+    if(typeof updateCart === 'function') updateCart();
+  };
+
+  window.orderViaWhatsApp = function() {
+    const cart = JSON.parse(localStorage.getItem('luxe_cart') || '[]');
+    if (cart.length === 0) return window.showToast ? window.showToast('Cart empty — Add a perfume first', 'error') : alert('Cart empty — Add a perfume first');
+    const itemsText = cart.map(i => `${i.name} (${i.size}) x${i.qty} = Rs. ${i.price * i.qty}`).join('%0A');
+    const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+    const msg = `Hi LUXE NOIR! I want to order:%0A%0A${itemsText}%0A%0A*Total: Rs. ${total}*%0A%0APlease confirm my order.`;
+    window.open(`https://wa.me/923001234567?text=${msg}`, '_blank');
   };
 
   window.openMobileSidebar = function(){
@@ -244,9 +426,10 @@
 
   // Init
   if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', createUnifiedNavbar);
+    document.addEventListener('DOMContentLoaded', () => { createUnifiedNavbar(); window.updateGlobalCart(); });
   } else {
     createUnifiedNavbar();
+    window.updateGlobalCart();
   }
 
   // Re-apply on theme change

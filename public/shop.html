@@ -158,10 +158,16 @@ function render(list){
           <div class="product-price" style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()} <del style="color:var(--color-text-muted); font-weight:400">Rs. ${(p.originalPrice||Math.round(p.price*1.25)).toLocaleString()}</del></div>
         </div>
       </div>
-      <!-- Quick Add Buttons — inside card for multi-order -->
-      <div style="display:flex; gap:8px; margin-top:12px">
-        <button onclick="event.stopPropagation(); addToCart(${p.id})" style="flex:1; padding:10px 12px; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:all 0.3s">+ Cart</button>
-        <button onclick="event.stopPropagation(); buyNowQuick(${p.id})" style="flex:1; padding:10px 12px; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:all 0.3s">Buy Now</button>
+      <div style="display:flex; gap:8px; margin-top:12px; align-items:stretch; flex-wrap:wrap">
+        <div style="display:flex; align-items:center; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:20px; overflow:hidden; flex-shrink:0">
+          <button onclick="event.stopPropagation(); const i=this.nextElementSibling; i.textContent=Math.max(1, parseInt(i.textContent)-1)" style="width:28px; border:none; background:none; cursor:pointer; color:var(--color-text); padding:0; font-size:14px; display:grid; place-items:center">-</button>
+          <span style="font-size:11px; font-weight:700; width:16px; text-align:center; color:var(--color-text)">1</span>
+          <button onclick="event.stopPropagation(); const i=this.previousElementSibling; i.textContent=parseInt(i.textContent)+1" style="width:28px; border:none; background:none; cursor:pointer; color:var(--color-text); padding:0; font-size:14px; display:grid; place-items:center">+</button>
+        </div>
+        <div style="display:flex; gap:6px; flex:1">
+          <button onclick="event.stopPropagation(); const qty=parseInt(this.parentElement.previousElementSibling.querySelector('span').textContent); addToCart(${p.id}, qty)" style="flex:1; padding:10px 0; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">+ Cart</button>
+          <button onclick="event.stopPropagation(); const qty=parseInt(this.parentElement.previousElementSibling.querySelector('span').textContent); buyNowQuick(${p.id}, qty)" style="flex:1; padding:10px 0; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">Buy Now</button>
+        </div>
       </div>
       <button onclick="location.href='/product?id=${p.id}'" style="width:100%; margin-top:8px; padding:8px; background:transparent; border:1px dashed var(--color-border); color:var(--color-text-muted); border-radius:20px; font-size:9px; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">View Details → ${p.variants?.length||3} Sizes • Spray • 360°</button>
     </div>
@@ -169,28 +175,27 @@ function render(list){
   gsap.from('.product-card',{y:20, opacity:0, duration:0.5, stagger:0.05, ease:'power2.out'});
 }
 
-function buyNowQuick(id){
-  addToCart(id);
+function buyNowQuick(id, qty = 1){
+  addToCart(id, qty);
   setTimeout(()=>location.href='/checkout', 300);
 }
 
-function addToCart(id){
+function addToCart(id, qty = 1){
   const p=allProducts.find(x=>x.id==id);
   if(!p) return;
   let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
   const variant=p.variants?.find(v=>v.size==='100ml')||p.variants?.[0];
   const cartId=`${id}-${variant?.size||'100ml'}`;
   let existing=cart.find(c=>c.cartId===cartId);
-  if(existing) existing.qty++;
-  else cart.push({...p, cartId, id:p.id, size:variant?.size||'100ml', price:variant?.price||p.price, qty:1});
+  if(existing) existing.qty += qty;
+  else cart.push({...p, cartId, id:p.id, size:variant?.size||'100ml', price:variant?.price||p.price, qty:qty});
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
+  if(typeof window.updateGlobalCart === 'function') window.updateGlobalCart();
   document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
-  // toast
-  const t=document.createElement('div');
-  t.style.cssText=`position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--white); padding:12px 18px; border-radius:8px; font-size:11px; z-index:9999`;
-  t.textContent=`Added ${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`;
-  document.body.appendChild(t);
-  setTimeout(()=>t.remove(),2500);
+  
+  if(typeof window.showToast === 'function') {
+    window.showToast(`Added ${qty}x ${p.name} — Rs. ${((variant?.price||p.price) * qty).toLocaleString()}`, 'success');
+  }
 }
 document.querySelectorAll('.filter-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{

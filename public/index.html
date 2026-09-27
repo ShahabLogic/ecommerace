@@ -1755,13 +1755,13 @@
       </div>
 
       <!-- Controls -->
-      <div style="position:absolute; bottom:10px; display:flex; gap:10px; z-index:3">
-        <button class="icon-btn" id="sprayBtn"
-          style="background:var(--color-bg-card); border-color:var(--color-accent); color:var(--color-accent); box-shadow:0 4px 16px var(--color-shadow)">✦
-          Spray</button>
-        <button class="icon-btn" id="heroSprayTrigger"
-          style="background:var(--color-text); color:var(--color-bg-card); box-shadow:0 4px 16px rgba(0,0,0,0.15)">◍
-          360°</button>
+      <div style="position:absolute; bottom:40px; display:flex; gap:16px; z-index:10; background:var(--color-bg-nav); padding:8px; border-radius:30px; border:1px solid var(--color-border); backdrop-filter:blur(10px); box-shadow:0 10px 40px rgba(0,0,0,0.1)">
+        <button id="sprayBtn" style="display:flex; align-items:center; gap:8px; padding:12px 24px; border-radius:24px; background:var(--color-bg-card); border:1px solid var(--color-border); color:var(--color-text); font-family:var(--font-heading, 'Playfair Display'); font-size:14px; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 12px rgba(0,0,0,0.05)" onmouseover="this.style.borderColor='var(--color-accent)'; this.style.color='var(--color-accent)'" onmouseout="this.style.borderColor='var(--color-border)'; this.style.color='var(--color-text)'">
+          <span style="font-size:16px">✨</span> Spray Essence
+        </button>
+        <button id="heroSprayTrigger" style="display:flex; align-items:center; gap:8px; padding:12px 24px; border-radius:24px; background:var(--color-accent); border:1px solid var(--color-accent); color:var(--color-bg); font-family:var(--font-heading, 'Playfair Display'); font-size:14px; font-weight:600; cursor:pointer; transition:all 0.3s ease; box-shadow:0 4px 15px rgba(201,169,97,0.3)" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+          <span style="font-size:16px">🔄</span> View 360°
+        </button>
       </div>
     </div>
   </section>
@@ -1933,11 +1933,11 @@
     class Particle {
       constructor(x, y) {
         this.x = x; this.y = y;
-        this.vx = (Math.random() - 0.5) * 18 + (Math.random() > 0.5 ? 8 : -8);
-        this.vy = (Math.random() - 0.5) * 12 - Math.random() * 6;
+        this.vx = (Math.random() - 0.5) * 20 + (Math.random() > 0.5 ? 8 : -8);
+        this.vy = (Math.random() - 0.5) * 12 - Math.random() * 8;
         this.size = Math.random() * 8 + 4;
         this.life = 1; this.decay = Math.random() * 0.008 + 0.005;
-        this.color = Math.random() > 0.4 ? '212,175,55' : '201,169,97';
+        this.color = Math.random() > 0.4 ? '184,134,11' : '218,165,32'; // Richer gold for visibility on light themes
       }
       update() { this.x += this.vx; this.y += this.vy; this.vx *= 0.97; this.vy += 0.06; this.life -= this.decay }
       draw() {
@@ -2176,38 +2176,44 @@
           </div>
         </div>
       </div>
-      <!-- Quick Add — inside card for multi-order, keep both ways -->
-      <div style="display:flex; gap:8px; margin-top:12px">
-        <button onclick="event.stopPropagation(); addToCart(${p.id}); spray(event.clientX, event.clientY, 20)" style="flex:1; padding:10px; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">+ Cart</button>
-        <button onclick="event.stopPropagation(); buyNowQuick(${p.id})" style="flex:1; padding:10px; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">Buy Now</button>
+      <div style="display:flex; gap:8px; margin-top:12px; align-items:stretch; flex-wrap:wrap">
+        <div style="display:flex; align-items:center; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:20px; overflow:hidden; flex-shrink:0">
+          <button onclick="event.stopPropagation(); const i=this.nextElementSibling; i.textContent=Math.max(1, parseInt(i.textContent)-1)" style="width:28px; border:none; background:none; cursor:pointer; color:var(--color-text); padding:0; font-size:14px; display:grid; place-items:center">-</button>
+          <span style="font-size:11px; font-weight:700; width:16px; text-align:center; color:var(--color-text)">1</span>
+          <button onclick="event.stopPropagation(); const i=this.previousElementSibling; i.textContent=parseInt(i.textContent)+1" style="width:28px; border:none; background:none; cursor:pointer; color:var(--color-text); padding:0; font-size:14px; display:grid; place-items:center">+</button>
+        </div>
+        <div style="display:flex; gap:6px; flex:1">
+          <button onclick="event.stopPropagation(); const qty=parseInt(this.parentElement.previousElementSibling.querySelector('span').textContent); addToCart(${p.id}, qty); if(typeof spray==='function') spray(event.clientX, event.clientY, 20)" style="flex:1; padding:10px 0; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">+ Cart</button>
+          <button onclick="event.stopPropagation(); const qty=parseInt(this.parentElement.previousElementSibling.querySelector('span').textContent); buyNowQuick(${p.id}, qty)" style="flex:1; padding:10px 0; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">Buy Now</button>
+        </div>
       </div>
       <button onclick="location.href='/product?id=${p.id}'" style="width:100%; margin-top:8px; padding:8px; background:transparent; border:1px dashed var(--color-border); color:var(--color-text-muted); border-radius:20px; font-size:9px; text-transform:uppercase; letter-spacing:0.08em; cursor:pointer">View Details → Spray • 360° • ${p.variants?.length || 3} Sizes</button>
     </div>
   `).join('');
     }
 
-    function buyNowQuick(id) {
-      addToCart(id);
+    function buyNowQuick(id, qty = 1) {
+      addToCart(id, qty);
       setTimeout(() => { location.href = '/checkout'; }, 400);
     }
 
-    function addToCart(id) {
+    function addToCart(id, qty = 1) {
       const product = allProducts.find(p => p.id == id);
       if (!product) return;
       const variant = product.variants?.find(v => v.size === '100ml') || product.variants?.[0];
       const cartId = `${id}-${variant?.size || '100ml'}`;
       let existing = cart.find(c => c.cartId === cartId);
-      if (existing) existing.qty++;
-      else cart.push({ ...product, cartId, id: product.id, size: variant?.size || '100ml', price: variant?.price || product.price, qty: 1 });
+      if (existing) existing.qty += qty;
+      else cart.push({ ...product, cartId, id: product.id, size: variant?.size || '100ml', price: variant?.price || product.price, qty: qty });
       localStorage.setItem('luxe_cart', JSON.stringify(cart));
-      updateCartUI();
-      spray(window.innerWidth - 100, window.innerHeight - 100, 20);
-      // toast
-      const toast = document.createElement('div');
-      toast.style.cssText = `position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--white); padding:14px 20px; border-radius:8px; font-size:12px; z-index:9999; box-shadow:0 10px 30px rgba(0,0,0,0.2)`;
-      toast.textContent = `Added ${product.name} — Rs. ${(variant?.price || product.price).toLocaleString()} — Tax & delivery on product page`;
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 3000);
+      if (typeof window.updateGlobalCart === 'function') window.updateGlobalCart();
+      if (typeof updateCartUI === 'function') updateCartUI();
+      if (typeof spray === 'function') spray(window.innerWidth - 100, window.innerHeight - 100, 20);
+      
+      // Global Toast
+      if (typeof window.showToast === 'function') {
+        window.showToast(`Added ${qty}x ${product.name} — Rs. ${((variant?.price || product.price) * qty).toLocaleString()}`, 'success');
+      }
     }
     loadProducts();
 
@@ -2250,13 +2256,22 @@
     });
 
     // Spray triggers — Luxury dark bottle, no background, rotating, radiation
+    let isSpinning = false;
     document.getElementById('sprayBtn')?.addEventListener('click', e => {
       const bottle = document.getElementById('luxuryBottle') || document.getElementById('heroBottle');
       const rect = bottle?.getBoundingClientRect();
-      if (rect) spray(rect.left + rect.width * 0.5, rect.top + rect.height * 0.15, 22);
-      if (bottle) {
-        bottle.style.transform = 'scale(0.96) rotateY(10deg)';
-        setTimeout(() => { bottle.style.transform = ''; }, 200);
+      if (rect) spray(rect.left + rect.width * 0.5, rect.top + rect.height * 0.15, 30);
+      if (bottle && !isSpinning) {
+        bottle.style.animation = 'none';
+        bottle.style.transition = 'transform 0.2s ease-out';
+        bottle.style.transform = 'scale(0.96) rotateY(-8deg)';
+        setTimeout(() => { 
+           bottle.style.transform = 'scale(1) rotateY(0deg)'; 
+           setTimeout(() => {
+              bottle.style.transition = '';
+              bottle.style.animation = 'floatBottle 6s ease-in-out infinite, rotateBottle 20s ease-in-out infinite';
+           }, 200);
+        }, 150);
         // Trigger radiation pulse
         document.querySelectorAll('.radiation-layer, .radiation-layer-2').forEach(el => {
           el.style.animation = 'radiate 0.6s ease-out';
@@ -2264,18 +2279,27 @@
         });
       }
     });
+
     document.getElementById('heroSprayTrigger')?.addEventListener('click', () => {
       const bottle = document.getElementById('luxuryBottle');
-      if (bottle) {
+      if (bottle && !isSpinning) {
+        isSpinning = true;
+        bottle.style.animation = 'none'; // Pause floating
         // 360° rotation animation
-        bottle.style.transition = 'transform 1.2s cubic-bezier(0.4,0,0.2,1)';
-        bottle.style.transform = 'rotateY(360deg) scale(1.05)';
+        bottle.style.transition = 'transform 1.5s cubic-bezier(0.4, 0, 0.2, 1)';
+        bottle.style.transform = 'rotateY(360deg) scale(1.1)';
+        
         setTimeout(() => {
-          bottle.style.transition = '';
-          bottle.style.transform = '';
-        }, 1200);
+          bottle.style.transition = 'none';
+          bottle.style.transform = 'rotateY(0deg) scale(1)';
+          setTimeout(() => {
+            bottle.style.transition = '';
+            bottle.style.animation = 'floatBottle 6s ease-in-out infinite, rotateBottle 20s ease-in-out infinite';
+            isSpinning = false;
+          }, 50);
+        }, 1500);
       }
-      spray(window.innerWidth * 0.7, window.innerHeight * 0.4, 28);
+      spray(window.innerWidth * 0.7, window.innerHeight * 0.4, 35);
       // Radiation burst
       const rad = document.querySelector('.radiation-layer-2');
       if (rad) {
@@ -2286,16 +2310,23 @@
 
     // Auto rotate luxury bottle on mouse move for 3D luxury feel
     document.getElementById('bottleStage')?.addEventListener('mousemove', (e) => {
+      if (isSpinning) return;
       const bottle = document.getElementById('luxuryBottle');
       if (!bottle) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const x = (e.clientX - rect.left - rect.width / 2) / rect.width;
       const y = (e.clientY - rect.top - rect.height / 2) / rect.height;
+      bottle.style.animation = 'none'; // pause css animation
       bottle.style.transform = `rotateY(${x * 20}deg) rotateX(${-y * 10}deg) translateY(-8px)`;
     });
+    
     document.getElementById('bottleStage')?.addEventListener('mouseleave', () => {
+      if (isSpinning) return;
       const bottle = document.getElementById('luxuryBottle');
-      if (bottle) bottle.style.transform = '';
+      if (bottle) {
+        bottle.style.transform = '';
+        bottle.style.animation = 'floatBottle 6s ease-in-out infinite, rotateBottle 20s ease-in-out infinite';
+      }
     });
 
     // Close dropdowns
