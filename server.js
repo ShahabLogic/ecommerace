@@ -39,7 +39,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, 'public/uploads');
-    if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true });
+    try { if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true }); } catch(e) {}
     cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
@@ -67,8 +67,8 @@ const upload = multer({
 
 // Ensure data directory
 const dataDir = path.join(__dirname, 'data');
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
+try { if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true }); } catch(e) {}
+try { if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true }); } catch(e) {}
 
 // Default Settings - White Label Control Center - Extended with Logo & Social
 const defaultSettings = {
@@ -154,13 +154,13 @@ function loadSettings() {
       };
     } catch(e) { return defaultSettings; }
   }
-  fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2));
+  try { fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); } catch(e) {}
   return defaultSettings;
 }
 function saveSettings(settings) {
   const settingsPath = path.join(dataDir, 'settings.json');
   settings.database.lastBackup = new Date().toISOString();
-  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+  try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
   return settings;
 }
 let settings = loadSettings();
@@ -170,11 +170,11 @@ function loadFileData(filename, defaultData) {
   if (fs.existsSync(filePath)) {
     try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
   }
-  fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2));
+  try { fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); } catch(e) {}
   return defaultData;
 }
 function saveFileData(filename, data) {
-  fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2));
+  try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
