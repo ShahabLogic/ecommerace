@@ -317,5 +317,19 @@
       "email": "shahabahhmed@gmail.com"
     },
     "created_at": "2026-09-27T09:17:03.551Z"
+  },
+  {
+    "id": 23,
+    "user_id": 2,
+    "role": "admin",
+    "action": "LOGIN",
+    "module": "auth",
+    "ip_address": "127.0.0.1",
+    "user_agent": "system",
+    "meta": {
+      "via": "admin_login",
+      "role": "admin"
+    },
+    "created_at": "2026-09-27T10:07:44.200Z"
   }
 ]

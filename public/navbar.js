@@ -511,11 +511,35 @@
           el.dataset.oldClick = el.onclick;
           el.onclick = (e) => {
             e.preventDefault();
-            const newUrl = prompt('Enter new image URL (or leave blank to cancel):', el.src);
-            if(newUrl) {
-              el.src = newUrl;
-              saveContent(el.dataset.liveId, newUrl);
-            }
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = async (e) => {
+              const file = e.target.files[0];
+              if(!file) return;
+              const token = localStorage.getItem('luxe_token');
+              const formData = new FormData();
+              formData.append('image', file);
+              
+              window.showToast('info', 'Uploading image...');
+              try {
+                const res = await fetch('/api/admin/upload', {
+                  method: 'POST',
+                  headers: { 'Authorization': `Bearer ${token}` },
+                  body: formData
+                });
+                const data = await res.json();
+                if(data.success && data.url) {
+                  el.src = data.url;
+                  saveContent(el.dataset.liveId, data.url);
+                } else {
+                  window.showToast('error', data.message || 'Upload failed');
+                }
+              } catch(err) {
+                window.showToast('error', 'Error uploading image');
+              }
+            };
+            input.click();
           };
         } else {
           el.contentEditable = "true";
