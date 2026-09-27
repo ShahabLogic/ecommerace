@@ -10,19 +10,33 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{
-  --black:var(--color-bg); --gold:var(--color-accent); --cream:var(--color-text); --charcoal:var(--color-bg-card); --gray:var(--color-text-muted); --green:#4CAF50; --red:#ff5252
+  /* FORCE DARK THEME FOR ADMIN */
+  --color-bg: #1a1a1a;
+  --color-text: #ffffff;
+  --color-bg-card: #2b2b2b;
+  --color-bg-alt: #333333;
+  --color-border: #444444;
+  --color-text-muted: #aaaaaa;
+
+  --black: var(--color-bg);
+  --gold: var(--color-accent);
+  --cream: var(--color-text);
+  --charcoal: var(--color-bg-card);
+  --gray: var(--color-text-muted);
+  --green: #4CAF50;
+  --red: var(--color-red);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--color-bg);color:var(--color-text);font-family:'Inter',sans-serif; overflow-x:hidden}
-h1,h2,h3{font-family:'Playfair Display',serif}
+body{background:var(--black);color:var(--cream);font-family:'Inter',sans-serif; overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',serif; color:var(--cream)}
 input, textarea, select{font-family:'Inter',sans-serif}
 
 /* Login */
-#loginScreen{position:fixed; inset:0; background:var(--color-bg); display:grid; place-items:center; z-index:100}
-.login-card{width:420px; background:var(--color-bg-card); border:1px solid var(--color-border); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.1)}
-.login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px; color:var(--color-text)}
+#loginScreen{position:fixed; inset:0; background:var(--black); display:grid; place-items:center; z-index:100}
+.login-card{width:420px; background:var(--charcoal); border:1px solid rgba(255,255,255,0.1); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.5); border-radius:12px}
+.login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px; color:var(--gold)}
 .login-card p{color:var(--gray); font-size:13px; margin-bottom:30px; line-height:1.6}
-.login-card input{width:100%; padding:16px; background:var(--color-bg-alt); border:1px solid var(--color-border); color:var(--color-text); outline:none; margin-bottom:16px; font-size:14px; border-radius:8px}
+.login-card input{width:100%; padding:16px; background:var(--black); border:1px solid rgba(255,255,255,0.2); color:var(--cream); outline:none; margin-bottom:16px; font-size:14px; border-radius:8px}
 .login-card input:focus{border-color:var(--gold)}
 .btn-gold{width:100%; padding:16px; background:var(--gold); color:var(--black); border:none; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; cursor:pointer; transition:0.3s}
 .btn-gold:hover{background:var(--cream)}

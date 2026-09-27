@@ -164,6 +164,7 @@ function saveSettings(settings) {
   return settings;
 }
 let settings = loadSettings();
+if (!settings.content) settings.content = {};
 
 function loadFileData(filename, defaultData) {
   const filePath = path.join(dataDir, filename);
@@ -1193,6 +1194,23 @@ app.put('/api/admin/settings', (req, res) => {
   }
   saveSettings(settings);
   res.json({ success: true, settings });
+});
+
+// Live Edit Content Saving
+app.post('/api/admin/content', (req, res) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(401).json({ success: false, message: 'Unauthorized' });
+  const user = users.find(u => u.id === verifyToken(token)?.id);
+  if (!user || (user.role !== 'admin' && user.role !== 'super_admin')) return res.status(403).json({ success: false, message: 'Forbidden' });
+
+  const { key, value } = req.body;
+  if (!key) return res.status(400).json({ success: false });
+
+  if (!settings.content) settings.content = {};
+  settings.content[key] = value;
+  
+  saveSettings(settings);
+  res.json({ success: true, message: 'Content saved' });
 });
 
 app.put('/api/admin/settings/branding', (req, res) => {

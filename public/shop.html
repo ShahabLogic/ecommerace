@@ -192,7 +192,6 @@ function addToCart(id, qty = 1){
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
   if(typeof window.updateGlobalCart === 'function') window.updateGlobalCart();
   document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
-  
   if(typeof window.showToast === 'function') {
     window.showToast(`Added ${qty}x ${p.name} — Rs. ${((variant?.price||p.price) * qty).toLocaleString()}`, 'success');
   }

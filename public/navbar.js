@@ -438,3 +438,124 @@
     if(nav) nav.dataset.unified = 'false'; // Force re-check colors
   });
 })();
+
+// ==========================================
+// LIVE EDIT SYSTEM (Admin / Super Admin)
+// ==========================================
+(function() {
+  const user = JSON.parse(localStorage.getItem('luxe_user') || '{}');
+  const role = localStorage.getItem('luxe_role') || user.role || 'user';
+  let isEditMode = false;
+  let contentCache = {};
+
+  async function loadContent() {
+    try {
+      const res = await fetch('/api/settings');
+      const data = await res.json();
+      if(data.success && data.settings && data.settings.content) {
+        contentCache = data.settings.content;
+        applyContent();
+      }
+    } catch(e) { console.error('Failed to load content', e); }
+  }
+
+  function getEditableElements() {
+    // Only target semantic text and images, ignoring nav/footer/product cards
+    const els = document.querySelectorAll('h1, h2, h3, h4, p, img');
+    return Array.from(els).filter(el => {
+      return !el.closest('nav') && 
+             !el.closest('footer') && 
+             !el.closest('#productGrid') && 
+             !el.closest('.product-card') &&
+             !el.closest('#cartDrawer');
+    });
+  }
+
+  function applyContent() {
+    const path = (window.location.pathname === '/' ? '/index' : window.location.pathname).replace('.html', '');
+    getEditableElements().forEach((el, index) => {
+      const key = `${path}_${el.tagName}_${index}`;
+      el.dataset.liveId = key;
+      if (contentCache[key]) {
+        if (el.tagName === 'IMG') el.src = contentCache[key];
+        else el.innerHTML = contentCache[key];
+      }
+    });
+  }
+
+  async function saveContent(key, value) {
+    try {
+      const token = localStorage.getItem('luxe_token');
+      const res = await fetch('/api/admin/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ key, value })
+      });
+      const data = await res.json();
+      if(data.success) window.showToast('success', 'Content saved successfully');
+      else window.showToast('error', data.message || 'Failed to save');
+    } catch(e) { window.showToast('error', 'Error saving content'); }
+  }
+
+  function toggleLiveEdit() {
+    isEditMode = !isEditMode;
+    const btn = document.getElementById('liveEditFab');
+    if(btn) btn.innerHTML = isEditMode ? '💾 Save Mode ON' : '✏️ Live Edit';
+    if(btn) btn.style.background = isEditMode ? 'var(--color-green, #2ecc71)' : 'var(--color-text)';
+
+    getEditableElements().forEach(el => {
+      if(isEditMode) {
+        if(el.tagName === 'IMG') {
+          el.style.outline = '2px dashed var(--color-accent)';
+          el.style.cursor = 'pointer';
+          el.dataset.oldClick = el.onclick;
+          el.onclick = (e) => {
+            e.preventDefault();
+            const newUrl = prompt('Enter new image URL (or leave blank to cancel):', el.src);
+            if(newUrl) {
+              el.src = newUrl;
+              saveContent(el.dataset.liveId, newUrl);
+            }
+          };
+        } else {
+          el.contentEditable = "true";
+          el.style.outline = '2px dashed var(--color-accent)';
+          el.style.padding = '2px';
+          el.dataset.oldHtml = el.innerHTML;
+          el.onblur = () => {
+            if(el.innerHTML !== el.dataset.oldHtml) {
+              saveContent(el.dataset.liveId, el.innerHTML);
+              el.dataset.oldHtml = el.innerHTML;
+            }
+          };
+        }
+      } else {
+        if(el.tagName === 'IMG') {
+          el.style.outline = 'none';
+          el.style.cursor = '';
+          el.onclick = el.dataset.oldClick;
+        } else {
+          el.contentEditable = "false";
+          el.style.outline = 'none';
+          el.style.padding = '';
+          el.onblur = null;
+        }
+      }
+    });
+  }
+
+  // Init
+  if(role === 'admin' || role === 'super_admin') {
+    window.addEventListener('DOMContentLoaded', () => {
+      const fab = document.createElement('button');
+      fab.id = 'liveEditFab';
+      fab.innerHTML = '✏️ Live Edit';
+      fab.style.cssText = 'position:fixed; bottom:20px; right:20px; padding:12px 20px; border-radius:30px; background:var(--color-text); color:var(--color-bg-card); font-weight:700; border:none; cursor:pointer; z-index:99999; box-shadow:0 4px 15px rgba(0,0,0,0.3); transition:all 0.3s ease;';
+      fab.onclick = toggleLiveEdit;
+      document.body.appendChild(fab);
+    });
+  }
+
+  // Load content early
+  loadContent();
+})();
