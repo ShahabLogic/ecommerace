@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Shop All Perfumes — LUXE NOIR | White Premium Luxury</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;700;800&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/components.css">
-<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
+<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
+<script src="/theme.js?v=4-crimson-3d"></script>
 <script src="/navbar.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
-:root{
-  --color-bg:#FAF6F0; --color-text:#2B2B2B; --color-accent:#C9A961; --color-secondary:#B8A48E; --color-bg-alt:#F2ECE2; --color-border:#E5DCCB; --color-text-muted:#6E6659;
-  --bg:var(--color-bg); --white:#FFFFFF; --black:var(--color-text); --gold:var(--color-accent); --gold-light:#E8D5B7; --red:#8B1A1A; --red-soft:#FDF0F0; --cream:var(--color-bg-alt); --gray:var(--color-text-muted); --gray-light:#9A9A9A; --border:var(--color-border)
-}
+:root{/* THEME.CSS IS SOURCE OF TRUTH — removed hardcoded #FAF6F0 that blocked black bg */}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg); color:var(--black); font-family:'Inter',sans-serif; overflow-x:hidden}
+body{background:var(--color-bg)!important; color:var(--black); font-family:'Inter',sans-serif; overflow-x:hidden}
 h1,h2{font-family:'Playfair Display',serif; font-weight:700}
-nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 5vw; display:flex; justify-content:space-between; align-items:center; background:rgba(255,254,251,0.92); backdrop-filter:blur(20px); border-bottom:1px solid var(--border)}
+nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 5vw; display:flex; justify-content:space-between; align-items:center; background:var(--color-bg-nav)!important; backdrop-filter:blur(20px); border-bottom:1px solid var(--border)}
 .logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.18em; font-weight:800; cursor:pointer; color:var(--black)}
 .logo span{color:var(--gold)}
 .nav-links{display:flex; gap:24px; list-style:none; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; align-items:center}
@@ -82,9 +79,37 @@ nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 5vw; displ
 </style>
 </head>
 <body>
+<nav>
+  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop" class="active">Shop</a></li>
+    <li><a href="/#categories">Collections</a></li>
+    <li><a href="/offers">Offers</a></li>
+    <li><a href="/profile">Profile</a></li>
+  </ul>
+  <div style="display:flex; gap:10px; align-items:center">
+    <button onclick="location.href='/checkout'" style="padding:10px 16px; background:var(--color-bg); border:none; color:var(--white); font-weight:600; font-size:11px; cursor:pointer; border-radius:20px">Cart (<span id="cartCount">0</span>)</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
 
-
-
+<div id="mobileSidebarOverlay" onclick="closeMobileSidebar()"></div>
+<div id="mobileSidebar">
+  <div style="display:flex; justify-content:space-between; align-items:center">
+    <div class="logo">LUXE<span>NOIR</span></div>
+    <button onclick="closeMobileSidebar()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--white); cursor:pointer">✕</button>
+  </div>
+  <ul class="mobile-nav-links">
+    <li><a href="/">Home <span>01</span></a></li>
+    <li><a href="/shop">Shop All <span>02</span></a></li>
+    <li><a href="/#categories">Collections <span>NEW</span></a></li>
+    <li><a href="/offers">Offers <span>HOT</span></a></li>
+    <li><a href="/profile">My Profile <span>👤</span></a></li>
+    <li><a href="/checkout">Cart & Checkout <span>🛒</span></a></li>
+    <li><a href="/login">Login / Register <span>→</span></a></li>
+  </ul>
+</div>
 
 <div class="section">
   <div class="small-nav">
@@ -158,16 +183,10 @@ function render(list){
           <div class="product-price" style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()} <del style="color:var(--color-text-muted); font-weight:400">Rs. ${(p.originalPrice||Math.round(p.price*1.25)).toLocaleString()}</del></div>
         </div>
       </div>
-      <div style="display:flex; gap:8px; margin-top:12px; align-items:stretch; flex-wrap:wrap">
-        <div style="display:flex; align-items:center; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:20px; overflow:hidden; flex-shrink:0">
-          <button onclick="event.stopPropagation(); const i=this.nextElementSibling; i.textContent=Math.max(1, parseInt(i.textContent)-1)" style="width:28px; border:none; background:none; cursor:pointer; color:var(--color-text); padding:0; font-size:14px; display:grid; place-items:center">-</button>
-          <span style="font-size:11px; font-weight:700; width:16px; text-align:center; color:var(--color-text)">1</span>
-          <button onclick="event.stopPropagation(); const i=this.previousElementSibling; i.textContent=parseInt(i.textContent)+1" style="width:28px; border:none; background:none; cursor:pointer; color:var(--color-text); padding:0; font-size:14px; display:grid; place-items:center">+</button>
-        </div>
-        <div style="display:flex; gap:6px; flex:1">
-          <button onclick="event.stopPropagation(); const qty=parseInt(this.parentElement.previousElementSibling.querySelector('span').textContent); addToCart(${p.id}, qty)" style="flex:1; padding:10px 0; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">+ Cart</button>
-          <button onclick="event.stopPropagation(); const qty=parseInt(this.parentElement.previousElementSibling.querySelector('span').textContent); buyNowQuick(${p.id}, qty)" style="flex:1; padding:10px 0; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">Buy Now</button>
-        </div>
+      <!-- Quick Add Buttons — inside card for multi-order -->
+      <div style="display:flex; gap:8px; margin-top:12px">
+        <button onclick="event.stopPropagation(); addToCart(${p.id})" style="flex:1; padding:10px 12px; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:all 0.3s">+ Cart</button>
+        <button onclick="event.stopPropagation(); buyNowQuick(${p.id})" style="flex:1; padding:10px 12px; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:all 0.3s">Buy Now</button>
       </div>
       <button onclick="location.href='/product?id=${p.id}'" style="width:100%; margin-top:8px; padding:8px; background:transparent; border:1px dashed var(--color-border); color:var(--color-text-muted); border-radius:20px; font-size:9px; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">View Details → ${p.variants?.length||3} Sizes • Spray • 360°</button>
     </div>
@@ -175,26 +194,28 @@ function render(list){
   gsap.from('.product-card',{y:20, opacity:0, duration:0.5, stagger:0.05, ease:'power2.out'});
 }
 
-function buyNowQuick(id, qty = 1){
-  addToCart(id, qty);
+function buyNowQuick(id){
+  addToCart(id);
   setTimeout(()=>location.href='/checkout', 300);
 }
 
-function addToCart(id, qty = 1){
+function addToCart(id){
   const p=allProducts.find(x=>x.id==id);
   if(!p) return;
   let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
   const variant=p.variants?.find(v=>v.size==='100ml')||p.variants?.[0];
   const cartId=`${id}-${variant?.size||'100ml'}`;
   let existing=cart.find(c=>c.cartId===cartId);
-  if(existing) existing.qty += qty;
-  else cart.push({...p, cartId, id:p.id, size:variant?.size||'100ml', price:variant?.price||p.price, qty:qty});
+  if(existing) existing.qty++;
+  else cart.push({...p, cartId, id:p.id, size:variant?.size||'100ml', price:variant?.price||p.price, qty:1});
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
-  if(typeof window.updateGlobalCart === 'function') window.updateGlobalCart();
   document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
-  if(typeof window.showToast === 'function') {
-    window.showToast(`Added ${qty}x ${p.name} — Rs. ${((variant?.price||p.price) * qty).toLocaleString()}`, 'success');
-  }
+  // toast
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--white); padding:12px 18px; border-radius:8px; font-size:11px; z-index:9999`;
+  t.textContent=`Added ${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
 }
 document.querySelectorAll('.filter-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{

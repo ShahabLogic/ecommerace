@@ -1,1121 +1,247 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="ivory">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Journal — Perfume Guides — LUXE NOIR</title>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/components.css">
-  <script src="/theme.js"></script>
-  <script src="/navbar.js"></script>
-  <style>
-    :root {
-      --color-bg: #FAF6F0;
-      --color-text: #2B2B2B;
-      --color-accent: #C9A961;
-      --color-secondary: #B8A48E;
-      --color-bg-alt: #F2ECE2;
-      --color-border: #E5DCCB;
-      --color-text-muted: #6E6659;
-      --black: var(--color-text);
-      --gold: var(--color-accent);
-      --gold-light: #E8D5B7;
-      --gold-dark: #A68B5B;
-      --cream: var(--color-bg);
-      --charcoal: var(--color-bg-alt);
-      --gray: var(--color-text-muted);
-      --color-bg-card: #FFFFFF;
-      --red: #8B1A1A;
-      --red-soft: #FDF0F0;
-      --border-red: rgba(139, 26, 26, 0.14);
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box
-    }
-
-    html {
-      overflow-x: hidden;
-      max-width: 100vw;
-      scroll-behavior: smooth
-    }
-
-    body {
-      background: var(--color-bg);
-      color: var(--color-text);
-      font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased
-    }
-
-    h1,
-    h2,
-    h3 {
-      font-family: 'Playfair Display', serif
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--color-accent);
-      outline-offset: 3px
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-
-      *,
-      *::before,
-      *::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important
-      }
-    }
-
-    .section {
-      padding: 120px 5vw 60px;
-      max-width: 100vw;
-      overflow-x: hidden;
-      position: relative
-    }
-
-    .journal-watermark {
-      position: absolute;
-      top: 50px;
-      right: -2%;
-      font-size: 13vw;
-      font-family: 'Playfair Display';
-      font-weight: 800;
-      color: rgba(201, 169, 97, 0.045);
-      line-height: 0.8;
-      pointer-events: none;
-      white-space: nowrap;
-      z-index: 0;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--color-bg-alt);
-      border: 1px solid var(--color-border);
-      color: var(--color-accent);
-      padding: 7px 14px;
-      border-radius: 20px;
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      font-weight: 600;
-      margin-bottom: 18px;
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-      animation: revealIn .8s cubic-bezier(.2, .7, .3, 1) forwards
-    }
-
-    @keyframes revealIn {
-      to {
-        opacity: 1;
-        transform: translateY(0)
-      }
-    }
-
-    .page-head {
-      position: relative;
-      z-index: 1;
-      max-width: 640px
-    }
-
-    .page-head p {
-      color: var(--color-text-muted);
-      margin-top: 12px;
-      line-height: 1.7;
-      font-size: 14px
-    }
-
-    /* ===== Search + Filters ===== */
-    .journal-controls {
-      position: relative;
-      z-index: 1;
-      margin-top: 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px
-    }
-
-    .journal-search {
-      position: relative;
-      max-width: 420px;
-    }
-
-    .journal-search input {
-      width: 100%;
-      padding: 13px 18px 13px 42px;
-      border: 1px solid var(--color-border);
-      border-radius: 24px;
-      background: var(--color-bg-card);
-      font-size: 13px;
-      color: var(--color-text);
-      transition: .25s;
-    }
-
-    .journal-search input:focus {
-      outline: none;
-      border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.12)
-    }
-
-    .journal-search::before {
-      content: '⌕';
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--color-text-muted);
-      font-size: 16px
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px
-    }
-
-    .filter-bar::-webkit-scrollbar {
-      display: none
-    }
-
-    .filter-btn {
-      padding: 9px 16px;
-      border: 1px solid var(--color-border);
-      background: var(--color-bg-card);
-      color: var(--color-text);
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: .25s;
-      border-radius: 20px;
-      font-weight: 600;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      background: var(--color-text);
-      color: var(--color-bg-card);
-      border-color: var(--color-text)
-    }
-
-    .no-results {
-      display: none;
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--color-text-muted);
-      font-size: 14px
-    }
-
-    .no-results.show {
-      display: block
-    }
-
-    /* ===== Featured article ===== */
-    .featured-guide {
-      position: relative;
-      z-index: 1;
-      margin-top: 44px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      background: var(--color-bg-card);
-      border: 1px solid var(--color-border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(43, 43, 43, 0.08);
-    }
-
-    .featured-img {
-      background: linear-gradient(135deg, #1a1a1a, #2b2b2b);
-      display: grid;
-      place-items: center;
-      min-height: 280px;
-      position: relative;
-    }
-
-    .featured-img span {
-      font-size: 80px;
-      filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.4))
-    }
-
-    .featured-badge {
-      position: absolute;
-      top: 18px;
-      left: 18px;
-      background: var(--color-accent);
-      color: var(--color-text);
-      font-size: 9px;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .featured-body {
-      padding: 40px
-    }
-
-    .featured-body .blog-meta {
-      margin-bottom: 10px
-    }
-
-    .featured-body h2 {
-      font-size: clamp(22px, 2.6vw, 32px);
-      line-height: 1.15;
-      margin-bottom: 14px
-    }
-
-    .featured-body p {
-      font-size: 14px;
-      color: var(--color-text-muted);
-      line-height: 1.8;
-      margin-bottom: 14px
-    }
-
-    .featured-body .highlight {
-      margin: 16px 0
-    }
-
-    .read-guide-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      padding: 13px 22px;
-      background: var(--color-text);
-      color: var(--color-bg-card);
-      border: none;
-      border-radius: 24px;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .25s;
-    }
-
-    .read-guide-btn:hover {
-      background: var(--color-accent);
-      color: var(--color-text)
-    }
-
-    /* ===== Blog grid ===== */
-    .blog-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin-top: 44px;
-      position: relative;
-      z-index: 1
-    }
-
-    .blog-card {
-      background: var(--color-bg-card);
-      border: 1px solid var(--color-border);
-      border-radius: 12px;
-      overflow: hidden;
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-      position: relative;
-    }
-
-    .blog-card:hover {
-      transform: translateY(-6px);
-      border-color: var(--color-accent);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06)
-    }
-
-    .blog-card.expanded {
-      grid-column: span 1;
-      transform: none;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.1)
-    }
-
-    .blog-card.expanded .blog-img {
-      height: 260px
-    }
-
-    .blog-card.hidden-by-filter {
-      display: none
-    }
-
-    .blog-img {
-      height: 200px;
-      background: linear-gradient(135deg, var(--color-bg-alt), var(--color-bg));
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      transition: 0.4s;
-      position: relative
-    }
-
-    .blog-img img {
-      height: 80%;
-      max-width: 90%;
-      object-fit: contain;
-      transition: 0.5s;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.08))
-    }
-
-    .blog-card:hover .blog-img img {
-      transform: scale(1.08) rotate(-2deg)
-    }
-
-    .blog-img::after {
-      content: 'Click to expand →';
-      position: absolute;
-      bottom: 10px;
-      right: 12px;
-      font-size: 9px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      background: var(--color-text);
-      color: var(--color-bg-card);
-      padding: 5px 10px;
-      border-radius: 20px;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: 0.3s
-    }
-
-    .blog-card:hover .blog-img::after {
-      opacity: 1;
-      transform: translateY(0)
-    }
-
-    .blog-card.expanded .blog-img::after {
-      content: 'Click to collapse ✕'
-    }
-
-    .popular-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: var(--red);
-      color: #fff;
-      font-size: 9px;
-      padding: 5px 10px;
-      border-radius: 20px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      z-index: 2;
-    }
-
-    .blog-content {
-      padding: 20px
-    }
-
-    .blog-meta {
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--color-accent);
-      margin-bottom: 8px;
-      font-weight: 600
-    }
-
-    .blog-byline {
-      font-size: 10px;
-      color: var(--color-text-muted);
-      margin-bottom: 10px;
-      letter-spacing: 0.02em
-    }
-
-    .blog-card h3 {
-      font-size: 16px;
-      color: var(--color-text);
-      line-height: 1.3;
-      margin-bottom: 8px
-    }
-
-    .blog-short {
-      font-size: 13px;
-      color: var(--color-text-muted);
-      line-height: 1.6
-    }
-
-    .read-more-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 12px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--color-accent);
-    }
-
-    .blog-card.expanded .read-more-link {
-      display: none
-    }
-
-    .blog-full {
-      display: none;
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--color-border);
-      animation: fadeIn 0.4s ease
-    }
-
-    .blog-card.expanded .blog-full {
-      display: block
-    }
-
-    .blog-full p {
-      font-size: 13px;
-      line-height: 1.8;
-      color: var(--color-text);
-      margin-bottom: 12px
-    }
-
-    .blog-full ul {
-      margin: 12px 0 12px 18px;
-      font-size: 12px;
-      line-height: 1.8;
-      color: var(--color-text-muted)
-    }
-
-    .blog-full .highlight {
-      background: var(--color-bg-alt);
-      border-left: 3px solid var(--color-accent);
-      padding: 12px 14px;
-      border-radius: 0 8px 8px 0;
-      margin: 14px 0;
-      font-size: 12px;
-      line-height: 1.7
-    }
-
-    .blog-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 14px
-    }
-
-    .blog-tags span {
-      font-size: 9px;
-      padding: 4px 10px;
-      background: var(--color-bg-alt);
-      border: 1px solid var(--color-border);
-      border-radius: 20px;
-      color: var(--color-text-muted);
-      letter-spacing: 0.05em;
-      text-transform: uppercase
-    }
-
-    .share-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
-      align-items: center
-    }
-
-    .share-row span.label {
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--color-text-muted);
-      margin-right: 4px
-    }
-
-    .share-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--color-border);
-      background: var(--color-bg-alt);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 13px;
-      transition: .2s;
-      color: var(--color-text);
-    }
-
-    .share-btn:hover {
-      border-color: var(--color-accent);
-      color: var(--color-accent);
-      background: #fff
-    }
-
-    .share-btn.copied {
-      background: var(--color-accent);
-      color: var(--color-text);
-      border-color: var(--color-accent)
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px)
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0)
-      }
-    }
-
-    /* ===== Newsletter ===== */
-    .journal-newsletter {
-      margin-top: 70px;
-      padding: 50px 5vw;
-      background: var(--color-text);
-      color: #fff;
-      border-radius: 16px;
-      text-align: center;
-      position: relative;
-      z-index: 1
-    }
-
-    .journal-newsletter h2 {
-      color: #fff;
-      font-size: clamp(22px, 3vw, 32px)
-    }
-
-    .journal-newsletter p {
-      color: rgba(255, 255, 255, 0.6);
-      max-width: 440px;
-      margin: 10px auto 24px;
-      font-size: 13px;
-      line-height: 1.7
-    }
-
-    .journal-newsletter form {
-      display: flex;
-      gap: 10px;
-      max-width: 420px;
-      margin: 0 auto;
-      flex-wrap: wrap;
-      justify-content: center
-    }
-
-    .journal-newsletter input {
-      flex: 1;
-      min-width: 220px;
-      padding: 13px 16px;
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
-      font-size: 13px
-    }
-
-    .journal-newsletter input::placeholder {
-      color: rgba(255, 255, 255, 0.4)
-    }
-
-    .journal-newsletter button {
-      padding: 13px 22px;
-      background: var(--color-accent);
-      border: none;
-      color: var(--color-text);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 700;
-      border-radius: 24px;
-      cursor: pointer;
-      transition: .25s
-    }
-
-    .journal-newsletter button:hover {
-      filter: brightness(1.08)
-    }
-
-    .journal-newsletter .note {
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.35);
-      margin-top: 14px
-    }
-
-    .suggest-card {
-      margin-top: 36px;
-      background: var(--color-bg-card);
-      border: 1px solid var(--color-border);
-      color: var(--color-text);
-      padding: 40px;
-      text-align: center;
-      border-radius: 16px;
-      position: relative;
-      z-index: 1
-    }
-
-    .suggest-card h2 {
-      color: var(--color-text)
-    }
-
-    .suggest-card p {
-      color: var(--color-text-muted);
-      margin-top: 8px
-    }
-
-    .suggest-card button {
-      margin-top: 16px;
-      padding: 12px 24px;
-      background: var(--color-text);
-      color: var(--color-bg-card);
-      border: none;
-      cursor: pointer;
-      border-radius: 20px;
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      transition: .25s
-    }
-
-    .suggest-card button:hover {
-      background: var(--color-accent);
-      color: var(--color-text)
-    }
-
-    @media(max-width:900px) {
-      .blog-grid {
-        grid-template-columns: 1fr 1fr
-      }
-
-      .featured-guide {
-        grid-template-columns: 1fr
-      }
-
-      .featured-img {
-        min-height: 200px
-      }
-
-      .featured-body {
-        padding: 28px
-      }
-
-      .journal-watermark {
-        font-size: 20vw
-      }
-    }
-
-    @media(max-width:600px) {
-      .blog-grid {
-        grid-template-columns: 1fr
-      }
-
-      .blog-card.expanded {
-        grid-column: span 1
-      }
-
-      .section {
-        padding: 100px 4vw 40px
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Journal — Perfume Guides — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
+<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
+<script src="/theme.js?v=4-crimson-3d"></script>
+<script src="/navbar.js"></script>
+<style>
+:root{/* THEME.CSS IS SOURCE OF TRUTH — removed hardcoded #FAF6F0 that blocked black bg */}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow-x:hidden; max-width:100vw}
+body{background:var(--color-bg)!important; color:var(--color-text); font-family:'Inter',sans-serif; overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',serif}
+.section{padding:120px 5vw 60px; max-width:100vw; overflow-x:hidden}
+.blog-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px}
+.blog-card{
+  background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:12px;
+  overflow:hidden; transition:all 0.4s cubic-bezier(0.4,0,0.2,1); cursor:pointer;
+  position:relative;
+}
+.blog-card:hover{transform:translateY(-6px); border-color:var(--color-accent); box-shadow:0 20px 40px var(--color-shadow, rgba(0,0,0,0.06))}
+.blog-card.expanded{grid-column:span 1; transform:none; box-shadow:0 24px 48px var(--color-shadow)}
+.blog-card.expanded .blog-img{height:260px}
+.blog-img{height:200px; background:linear-gradient(135deg, var(--color-bg-alt), var(--color-bg)); display:grid; place-items:center; overflow:hidden; transition:0.4s; position:relative}
+.blog-img img{height:80%; max-width:90%; object-fit:contain; transition:0.5s; filter:drop-shadow(0 10px 20px rgba(0,0,0,0.08))}
+.blog-card:hover .blog-img img{transform:scale(1.08) rotate(-2deg)}
+.blog-img::after{content:'Click to expand →'; position:absolute; bottom:10px; right:12px; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; background:var(--color-text); color:var(--color-bg-card); padding:5px 10px; border-radius:20px; opacity:0; transform:translateY(10px); transition:0.3s}
+.blog-card:hover .blog-img::after{opacity:1; transform:translateY(0)}
+.blog-card.expanded .blog-img::after{content:'Click to collapse ✕'}
+.blog-content{padding:20px}
+.blog-meta{font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--color-accent); margin-bottom:8px; font-weight:600}
+.blog-card h3{font-size:16px; color:var(--color-text); line-height:1.3; margin-bottom:8px}
+.blog-short{font-size:13px; color:var(--color-text-muted); line-height:1.6}
+.blog-full{display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--color-border); animation:fadeIn 0.4s ease}
+.blog-card.expanded .blog-full{display:block}
+.blog-full p{font-size:13px; line-height:1.8; color:var(--color-text); margin-bottom:12px}
+.blog-full ul{margin:12px 0 12px 18px; font-size:12px; line-height:1.8; color:var(--color-text-muted)}
+.blog-full .highlight{background:var(--color-bg-alt); border-left:3px solid var(--color-accent); padding:12px 14px; border-radius:0 8px 8px 0; margin:14px 0; font-size:12px; line-height:1.7}
+.blog-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:14px}
+.blog-tags span{font-size:9px; padding:4px 10px; background:var(--color-bg-alt); border:1px solid var(--color-border); border-radius:20px; color:var(--color-text-muted); letter-spacing:0.05em; text-transform:uppercase}
+@keyframes fadeIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
+@media(max-width:900px){.blog-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.blog-grid{grid-template-columns:1fr} .blog-card.expanded{grid-column:span 1}}
+</style>
 </head>
-
 <body>
+<nav>
+  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/shop">Shop</a></li>
+    <li><a href="/collection">Collections</a></li>
+    <li><a href="/story">Craft</a></li>
+    <li><a href="/quiz">Scent Quiz</a></li>
+    <li><a href="/journal" class="active">Journal</a></li>
+    <li><a href="/contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="icon-btn" onclick="location.href='/shop'">👜</button>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileSidebar()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
 
-  <div class="journal-watermark">JOURNAL</div>
-
-  <div class="section">
-    <div class="page-head reveal">
-      <div class="eyebrow">✦ Notes From The Atelier ✦</div>
-      <h1 style="font-size:clamp(32px,5vw,56px)">Journal —<br><span style="color:var(--color-accent)">Perfume
-          Guides</span></h1>
-      <p>Notes, longevity, application, layering — written by the LUXE NOIR perfumers. Click any card to expand, or
-        search for exactly what you need.</p>
-    </div>
-
-    <div class="journal-controls reveal" style="animation-delay:.1s">
-      <div class="journal-search">
-        <input type="text" id="journalSearch" placeholder="Search guides — oud, longevity, layering...">
+<div class="section">
+  <h1 style="font-size:clamp(32px,5vw,56px)">Journal —<br><span style="color:var(--color-accent)">Perfume Guides</span></h1>
+  <p style="color:var(--color-text-muted); margin-top:12px; max-width:600px">Learn about notes, longevity, how to apply, layering. Click any card to expand for full details — exclusive LUXE NOIR knowledge.</p>
+  
+  <div class="blog-grid" style="margin-top:50px" id="blogGrid">
+    <!-- Card 1 — FIXED: 8K UHD Oud with smoke dark bg image -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img" style="background:radial-gradient(circle at 50% 30%, #1A0A0A, #0A0A0A 70%); position:relative; overflow:hidden; height:220px">
+        <img src="/assets/oud-smoke-dark-8k.jpg" alt="Oud with smoke dark background 8K UHD" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.9) contrast(1.1)" onerror="this.src='/assets/bottle-black.png'">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%); pointer-events:none"></div>
+        <div style="position:absolute; top:12px; left:12px; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px); color:#C9A961; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:6px 10px; border-radius:20px; border:1px solid rgba(201,169,97,0.2)">8K UHD • Dark Oud • Smoke</div>
       </div>
-      <div class="filter-bar" id="journalFilters">
-        <button class="filter-btn active" data-filter="all">All Guides</button>
-        <button class="filter-btn" data-filter="guide">Fragrance Guide</button>
-        <button class="filter-btn" data-filter="tips">Application Tips</button>
-        <button class="filter-btn" data-filter="layering">Layering</button>
-        <button class="filter-btn" data-filter="science">Fragrance Science</button>
-        <button class="filter-btn" data-filter="pakistan">Pakistan Weather</button>
-        <button class="filter-btn" data-filter="gift">Gift Guide</button>
-      </div>
-    </div>
-
-    <!-- Featured / Editor's Pick -->
-    <div class="featured-guide reveal" style="animation-delay:.18s">
-      <div class="featured-img">
-        <span class="featured-badge">Editor's Pick</span>
-        <span>🖤</span>
-      </div>
-      <div class="featured-body">
-        <div class="blog-meta">Guide • 5 min read</div>
-        <h2>What is Oud? Why is it so expensive?</h2>
-        <p>Cambodian Oud costs $5,000/kg. Learn why it's called liquid gold and how we source it sustainably for every
-          LUXE NOIR bottle.</p>
-        <p><strong>Oud</strong> is the resinous heartwood of Aquilaria trees, formed when the tree is infected by a
-          specific mold — a defense mechanism that creates the dark, fragrant resin that is the most expensive wood in
-          the world.</p>
-        <div class="highlight"
-          style="background:var(--color-bg-alt); border-left:3px solid var(--color-accent); padding:12px 14px; border-radius:0 8px 8px 0; font-size:12px; line-height:1.7">
-          💡 <strong>Why $5,000/kg?</strong> Only 2% of wild Aquilaria trees produce oud, and it takes 20 years to
-          mature. Our LUXE NOIR oud is sustainably cultivated in Assam, India.</div>
-        <p style="margin-bottom:4px"><strong>Three grades we work with:</strong></p>
-        <ul style="margin:0 0 14px 18px; font-size:12px; line-height:1.8; color:var(--color-text-muted)">
-          <li><strong>Indian Oud</strong> — animalic, leathery, intense (used in Noir Eclipse)</li>
-          <li><strong>Cambodian Oud</strong> — sweet, fruity, honeyed</li>
-          <li><strong>Laotian Oud</strong> — smoky, woody, incense-like</li>
-        </ul>
-        <p>We macerate oud for 45 days in our parfum concentration (25% oils) to unlock its full complexity — one spray
-          evolves for 12+ hours.</p>
-        <div class="blog-tags"><span>Oud</span><span>Sustainable</span><span>Parfum</span><span>Noir Eclipse</span>
-        </div>
-        <div class="share-row">
-          <span class="label">Share</span>
-          <button class="share-btn" aria-label="Share on WhatsApp"
-            onclick="shareGuide('What is Oud? Why is it so expensive? — LUXE NOIR Journal')">💬</button>
-          <button class="share-btn" aria-label="Copy link" onclick="copyGuideLink('featured', this)">🔗</button>
+      <div class="blog-content">
+        <div class="blog-meta">Guide • 5 min read • Click to expand</div>
+        <h3>What is Oud? Why is it so expensive?</h3>
+        <p class="blog-short">Cambodian Oud costs $5000/kg. Learn why it's called liquid gold and how we source sustainable Oud...</p>
+        <div class="blog-full">
+          <p><strong>Oud</strong> is the resinous heartwood of Aquilaria trees, formed when the tree is infected by a specific mold. This defense mechanism creates the dark, fragrant resin that is the most expensive wood in the world.</p>
+          <div class="highlight">💡 <strong>Why $5000/kg?</strong> Only 2% of wild Aquilaria trees produce oud, and it takes 20 years to mature. Our LUXE NOIR oud is sustainably cultivated in Assam, India.</div>
+          <p>There are 3 grades:</p>
+          <ul>
+            <li><strong>Indian Oud</strong> — Animalic, leathery, intense (used in Noir Eclipse)</li>
+            <li><strong>Cambodian Oud</strong> — Sweet, fruity, honeyed</li>
+            <li><strong>Laotian Oud</strong> — Smoky, woody, incense-like</li>
+          </ul>
+          <p>At LUXE NOIR, we macerate oud for 45 days in our parfum concentration (25% oils) to unlock its full complexity. One spray evolves for 12+ hours.</p>
+          <div class="blog-tags"><span>Oud</span><span>Sustainable</span><span>Parfum</span><span>Noir Eclipse</span></div>
         </div>
       </div>
     </div>
 
-    <div class="blog-grid" id="blogGrid">
-      <!-- Card: Tips -->
-      <div class="blog-card" id="guide-longevity" data-category="tips" tabindex="0" role="button" aria-expanded="false"
-        onclick="toggleCard(this)" onkeydown="cardKeydown(event,this)">
-        <div class="popular-badge">Most Read</div>
-        <div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.style.display='none'">
-          <div style="position:absolute; font-size:60px">✨</div>
-        </div>
-        <div class="blog-content">
-          <div class="blog-meta">Tips • 3 min read</div>
-          <div class="blog-byline">By the LUXE NOIR Atelier · Grasse, France</div>
-          <h3>How to Make Perfume Last 18 Hours</h3>
-          <p class="blog-short">Pulse points, moisturize, don't rub. 5 tricks from our perfumer in Grasse...</p>
-          <span class="read-more-link">Read guide →</span>
-          <div class="blog-full">
-            <p>Most people apply perfume wrong. Here are <strong>5 pro tricks</strong> from our perfumer in Grasse,
-              France:</p>
-            <ul>
-              <li><strong>Moisturize first</strong> — Oils cling to hydrated skin. Use unscented lotion on pulse points
-              </li>
-              <li><strong>Pulse points only</strong> — Neck, wrists, behind ears, inner elbows. Warmth diffuses scent
-              </li>
-              <li><strong>Don't rub!</strong> — Rubbing breaks top notes. Spray and let dry</li>
-              <li><strong>Hair & clothes</strong> — 1 spray on hair (holds 2x longer), 1 on scarf</li>
-              <li><strong>Store dark & cool</strong> — Heat kills perfume. Keep in box, not bathroom</li>
-            </ul>
-            <div class="highlight">🔬 <strong>Science:</strong> LUXE NOIR uses 25% concentration (Parfum) vs typical 12%
-              (EDT). Our base notes (oud, sandalwood, amber) are heavy molecules that linger 18+ hours.</div>
-            <p>Try: Spray Noir Eclipse at 7am, still detectable at midnight.</p>
-            <div class="blog-tags"><span>Longevity</span><span>Tips</span><span>Grasse</span><span>18 Hours</span></div>
-            <div class="share-row">
-              <span class="label">Share</span>
-              <button class="share-btn" aria-label="Share on WhatsApp"
-                onclick="event.stopPropagation(); shareGuide('How to Make Perfume Last 18 Hours — LUXE NOIR Journal')">💬</button>
-              <button class="share-btn" aria-label="Copy link"
-                onclick="event.stopPropagation(); copyGuideLink('guide-longevity', this)">🔗</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card: Layering -->
-      <div class="blog-card" id="guide-layering" data-category="layering" tabindex="0" role="button"
-        aria-expanded="false" onclick="toggleCard(this)" onkeydown="cardKeydown(event,this)">
-        <div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.style.display='none'">
-          <div style="position:absolute; font-size:60px">🌹</div>
-        </div>
-        <div class="blog-content">
-          <div class="blog-meta">Layering • 4 min read</div>
-          <div class="blog-byline">By the LUXE NOIR Atelier</div>
-          <h3>Perfume Layering: Oud + Vanilla</h3>
-          <p class="blog-short">Combine Noir Eclipse + Velvet Vanilla for unique signature. Layering guide...</p>
-          <span class="read-more-link">Read guide →</span>
-          <div class="blog-full">
-            <p><strong>Layering</strong> is wearing 2 perfumes to create a 3rd, unique scent. Like fashion, but for
-              fragrance.</p>
-            <p><strong>LUXE NOIR Signature Combos:</strong></p>
-            <ul>
-              <li><strong>Noir Eclipse + Velvet Vanilla</strong> — Dark oud softened by sweet vanilla = mysterious date
-                night</li>
-              <li><strong>Golden Aura + Rose Elixir</strong> — Fresh citrus + rose = daytime elegance</li>
-              <li><strong>Midnight Oud + Amber Dusk</strong> — Double oud + amber = extreme longevity</li>
-            </ul>
-            <div class="highlight">⚗️ <strong>Rule:</strong> Spray heavier scent first (oud), lighter second (vanilla).
-              Wait 30 sec between. 2 sprays total max — you want intrigue, not cloud.</div>
-            <p>Pro tip: Layer on different pulse points — oud on neck, vanilla on wrists. As you move, they blend in the
-              air around you.</p>
-            <div class="blog-tags"><span>Layering</span><span>Oud</span><span>Vanilla</span><span>Signature</span></div>
-            <div class="share-row">
-              <span class="label">Share</span>
-              <button class="share-btn" aria-label="Share on WhatsApp"
-                onclick="event.stopPropagation(); shareGuide('Perfume Layering: Oud + Vanilla — LUXE NOIR Journal')">💬</button>
-              <button class="share-btn" aria-label="Copy link"
-                onclick="event.stopPropagation(); copyGuideLink('guide-layering', this)">🔗</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card: Science -->
-      <div class="blog-card" id="guide-science" data-category="science" tabindex="0" role="button" aria-expanded="false"
-        onclick="toggleCard(this)" onkeydown="cardKeydown(event,this)">
-        <div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.style.display='none'">
-          <div style="position:absolute; font-size:60px">🧪</div>
-        </div>
-        <div class="blog-content">
-          <div class="blog-meta">Science • 6 min read</div>
-          <div class="blog-byline">By the LUXE NOIR Atelier</div>
-          <h3>EDP vs Parfum vs EDT: Difference?</h3>
-          <p class="blog-short">Concentration matters. Parfum 20-30%, EDP 15-20%, EDT 5-15%. Which lasts longer...</p>
-          <span class="read-more-link">Read guide →</span>
-          <div class="blog-full">
-            <p>Not marketing — <strong>chemistry</strong>. Concentration = % of fragrance oils vs alcohol.</p>
-            <ul>
-              <li><strong>Parfum (20-30%)</strong> — 12-24h, richest, most complex. LUXE NOIR is 25% Parfum</li>
-              <li><strong>EDP (15-20%)</strong> — 8-12h, most common luxury</li>
-              <li><strong>EDT (5-15%)</strong> — 4-6h, fresh, lighter</li>
-              <li><strong>EDC (2-4%)</strong> — 2h, cologne, citrus</li>
-            </ul>
-            <div class="highlight">💰 <strong>Value:</strong> Our 50ml Parfum = 12.5ml pure oils. Typical 100ml EDT
-              (10%) = 10ml oils. You get more fragrance in half the bottle. Plus 45-day maceration.</div>
-            <p>We only make Parfum. Why sell watered-down scent? One spray of LUXE NOIR = 3 sprays of EDT.</p>
-            <div class="blog-tags"><span>Parfum</span><span>EDP</span><span>Concentration</span><span>Science</span>
-            </div>
-            <div class="share-row">
-              <span class="label">Share</span>
-              <button class="share-btn" aria-label="Share on WhatsApp"
-                onclick="event.stopPropagation(); shareGuide('EDP vs Parfum vs EDT: Difference? — LUXE NOIR Journal')">💬</button>
-              <button class="share-btn" aria-label="Copy link"
-                onclick="event.stopPropagation(); copyGuideLink('guide-science', this)">🔗</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card: Pakistan -->
-      <div class="blog-card" id="guide-pakistan" data-category="pakistan" tabindex="0" role="button"
-        aria-expanded="false" onclick="toggleCard(this)" onkeydown="cardKeydown(event,this)">
-        <div class="popular-badge">Most Read</div>
-        <div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.style.display='none'">
-          <div style="position:absolute; font-size:60px">🌤️</div>
-        </div>
-        <div class="blog-content">
-          <div class="blog-meta">Pakistan • 4 min read</div>
-          <div class="blog-byline">By the LUXE NOIR Atelier · Lahore</div>
-          <h3>Best Perfumes for Pakistani Weather</h3>
-          <p class="blog-short">Summer: fresh citrus. Winter: Oud, Amber. Monsoon: woody. Seasonal guide...</p>
-          <span class="read-more-link">Read guide →</span>
-          <div class="blog-full">
-            <p>Pakistan has 4 seasons in one country. Your perfume should adapt.</p>
-            <ul>
-              <li><strong>Summer (Apr-Sep, 35-48°C)</strong> — Fresh, citrus, aquatic. Avoid heavy oud (cloying). Try
-                Golden Aura — bergamot + vetiver</li>
-              <li><strong>Winter (Dec-Feb, 5-20°C)</strong> — Oud, amber, vanilla thrive in cold. Noir Eclipse is
-                perfect — projects without being overwhelming</li>
-              <li><strong>Monsoon (Jul-Aug, humid)</strong> — Woody, spicy. Humidity amplifies scent. Rose Elixir — rose
-                + oud + patchouli</li>
-              <li><strong>Spring (Mar)</strong> — Floral, green. Velvet Rose — rose + musk</li>
-            </ul>
-            <div class="highlight">🇵🇰 <strong>Lahore/Karachi tip:</strong> In 45°C, spray on clothes not skin — sweat
-              breaks perfume. 1 spray on cotton kurta lasts all day. COD available nationwide via Leopards.</div>
-            <div class="blog-tags"><span>Pakistan</span><span>Summer</span><span>Winter</span><span>Seasonal</span>
-            </div>
-            <div class="share-row">
-              <span class="label">Share</span>
-              <button class="share-btn" aria-label="Share on WhatsApp"
-                onclick="event.stopPropagation(); shareGuide('Best Perfumes for Pakistani Weather — LUXE NOIR Journal')">💬</button>
-              <button class="share-btn" aria-label="Copy link"
-                onclick="event.stopPropagation(); copyGuideLink('guide-pakistan', this)">🔗</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card: Gift Guide -->
-      <div class="blog-card" id="guide-gift" data-category="gift" tabindex="0" role="button" aria-expanded="false"
-        onclick="toggleCard(this)" onkeydown="cardKeydown(event,this)">
-        <div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.style.display='none'">
-          <div style="position:absolute; font-size:60px">🎁</div>
-        </div>
-        <div class="blog-content">
-          <div class="blog-meta">Gift Guide • 3 min read</div>
-          <div class="blog-byline">By the LUXE NOIR Atelier</div>
-          <h3>How to Gift Perfume: Discovery Set</h3>
-          <p class="blog-short">Not sure about scent? Gift discovery set 5×3ml with Rs. 500 voucher...</p>
-          <span class="read-more-link">Read guide →</span>
-          <div class="blog-full">
-            <p>Gifting perfume is risky — scent is personal. Solution: <strong>Discovery Set</strong>.</p>
-            <p><strong>LUXE NOIR Discovery Set — Rs. 1,499</strong></p>
-            <ul>
-              <li>5 × 3ml vials: Noir Eclipse, Golden Aura, Velvet Rose, Midnight Oud, Amber Dusk</li>
-              <li>Rs. 500 voucher toward full bottle</li>
-              <li>Luxury black box, gold foil, handwritten note</li>
-              <li>Free COD + free returns if they don't like</li>
-            </ul>
-            <div class="highlight">🎀 <strong>How it works:</strong> They try all 5 for a week, find signature, use
-              voucher to buy 50ml. If none suit, return set for full refund. Zero risk.</div>
-            <p>Perfect for birthdays, weddings, Eid. Add gift wrap + card at checkout. We also include a scent quiz
-              card.</p>
-            <div class="blog-tags"><span>Gift</span><span>Discovery Set</span><span>Eid</span><span>Wedding</span></div>
-            <div class="share-row">
-              <span class="label">Share</span>
-              <button class="share-btn" aria-label="Share on WhatsApp"
-                onclick="event.stopPropagation(); shareGuide('How to Gift Perfume: Discovery Set — LUXE NOIR Journal')">💬</button>
-              <button class="share-btn" aria-label="Copy link"
-                onclick="event.stopPropagation(); copyGuideLink('guide-gift', this)">🔗</button>
-            </div>
-          </div>
+    <!-- Card 2 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">✨</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Tips • 3 min read • Click to expand</div>
+        <h3>How to Make Perfume Last 18 Hours</h3>
+        <p class="blog-short">Pulse points, moisturize, don't rub. 5 tricks from our perfumer in Grasse...</p>
+        <div class="blog-full">
+          <p>Most people apply perfume wrong. Here are <strong>5 pro tricks</strong> from our perfumer in Grasse, France:</p>
+          <ul>
+            <li><strong>Moisturize first</strong> — Oils cling to hydrated skin. Use unscented lotion on pulse points</li>
+            <li><strong>Pulse points only</strong> — Neck, wrists, behind ears, inner elbows. Warmth diffuses scent</li>
+            <li><strong>Don't rub!</strong> — Rubbing breaks top notes. Spray and let dry</li>
+            <li><strong>Hair & clothes</strong> — 1 spray on hair (holds 2x longer), 1 on scarf</li>
+            <li><strong>Store dark & cool</strong> — Heat kills perfume. Keep in box, not bathroom</li>
+          </ul>
+          <div class="highlight">🔬 <strong>Science:</strong> LUXE NOIR uses 25% concentration (Parfum) vs typical 12% (EDT). Our base notes (oud, sandalwood, amber) are heavy molecules that linger 18+ hours.</div>
+          <p>Try: Spray Noir Eclipse at 7am, still detectable at midnight.</p>
+          <div class="blog-tags"><span>Longevity</span><span>Tips</span><span>Grasse</span><span>18 Hours</span></div>
         </div>
       </div>
     </div>
 
-    <div class="no-results" id="noResults">No guides match your search — try a different word, or clear the filter.
+    <!-- Card 3 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🌹</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Layering • 4 min read • Click to expand</div>
+        <h3>Perfume Layering: Oud + Vanilla</h3>
+        <p class="blog-short">Combine Noir Eclipse + Velvet Vanilla for unique signature. Layering guide...</p>
+        <div class="blog-full">
+          <p><strong>Layering</strong> is wearing 2 perfumes to create a 3rd, unique scent. Like fashion, but for fragrance.</p>
+          <p><strong>LUXE NOIR Signature Combos:</strong></p>
+          <ul>
+            <li><strong>Noir Eclipse + Velvet Vanilla</strong> — Dark oud softened by sweet vanilla = mysterious date night</li>
+            <li><strong>Golden Aura + Rose Elixir</strong> — Fresh citrus + rose = daytime elegance</li>
+            <li><strong>Midnight Oud + Amber Dusk</strong> — Double oud + amber = extreme longevity</li>
+          </ul>
+          <div class="highlight">⚗️ <strong>Rule:</strong> Spray heavier scent first (oud), lighter second (vanilla). Wait 30 sec between. 2 sprays total max — you want intrigue, not cloud.</div>
+          <p>Pro tip: Layer on different pulse points — oud on neck, vanilla on wrists. As you move, they blend in air around you.</p>
+          <div class="blog-tags"><span>Layering</span><span>Oud</span><span>Vanilla</span><span>Signature</span></div>
+        </div>
+      </div>
     </div>
 
-    <!-- Newsletter -->
-    <div class="journal-newsletter">
-      <span class="eyebrow"
-        style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:var(--color-accent)">LUXE
-        NOIR Insiders</span>
-      <h2 style="margin-top:14px">New Guides, Straight To Your Inbox</h2>
-      <p>One email a month — new perfumery guides, seasonal scent picks, and members-only offers. No spam.</p>
-      <form id="journalNewsletterForm">
-        <input type="email" id="journalEmail" placeholder="Your email address" required>
-        <button type="submit">Subscribe</button>
-      </form>
-      <div class="note" id="journalNewsletterNote">We'll only email when there's something worth reading.</div>
+    <!-- Card 4 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-black.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🧪</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Science • 6 min read • Click to expand</div>
+        <h3>EDP vs Parfum vs EDT: Difference?</h3>
+        <p class="blog-short">Concentration matters. Parfum 20-30%, EDP 15-20%, EDT 5-15%. Which lasts longer...</p>
+        <div class="blog-full">
+          <p>Not marketing — <strong>chemistry</strong>. Concentration = % of fragrance oils vs alcohol.</p>
+          <ul>
+            <li><strong>Parfum (20-30%)</strong> — 12-24h, richest, most complex. LUXE NOIR is 25% Parfum</li>
+            <li><strong>EDP (15-20%)</strong> — 8-12h, most common luxury</li>
+            <li><strong>EDT (5-15%)</strong> — 4-6h, fresh, lighter</li>
+            <li><strong>EDC (2-4%)</strong> — 2h, cologne, citrus</li>
+          </ul>
+          <div class="highlight">💰 <strong>Value:</strong> Our 50ml Parfum = 12.5ml pure oils. Typical 100ml EDT (10%) = 10ml oils. You get more fragrance in half the bottle. Plus 45-day maceration.</div>
+          <p>We only make Parfum. Why sell watered-down scent? One spray of LUXE NOIR = 3 sprays of EDT.</p>
+          <div class="blog-tags"><span>Parfum</span><span>EDP</span><span>Concentration</span><span>Science</span></div>
+        </div>
+      </div>
     </div>
 
-    <div class="suggest-card">
-      <h2>Want us to write about something?</h2>
-      <p>Comment on Instagram @luxenoir.pk — we write guides based on your questions</p>
-      <button onclick="location.href='/contact'">Contact Us →</button>
+    <!-- Card 5 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-gold.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🌤️</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Pakistan • 4 min read • Click to expand</div>
+        <h3>Best Perfumes for Pakistani Weather</h3>
+        <p class="blog-short">Summer: fresh citrus. Winter: Oud, Amber. Monsoon: woody. Seasonal guide...</p>
+        <div class="blog-full">
+          <p>Pakistan has 4 seasons in one country. Your perfume should adapt.</p>
+          <ul>
+            <li><strong>Summer (Apr-Sep, 35-48°C)</strong> — Fresh, citrus, aquatic. Avoid heavy oud (cloying). Try Golden Aura — bergamot + vetiver</li>
+            <li><strong>Winter (Dec-Feb, 5-20°C)</strong> — Oud, amber, vanilla thrive in cold. Noir Eclipse is perfect — projects without being overwhelming</li>
+            <li><strong>Monsoon (Jul-Aug, humid)</strong> — Woody, spicy. Humidity amplifies scent. Rose Elixir — rose + oud + patchouli</li>
+            <li><strong>Spring (Mar)</strong> — Floral, green. Velvet Rose — rose + musk</li>
+          </ul>
+          <div class="highlight">🇵🇰 <strong>Lahore/Karachi tip:</strong> In 45°C, spray on clothes not skin — sweat breaks perfume. 1 spray on cotton kurta lasts all day. COD available nationwide via Leopards.</div>
+          <div class="blog-tags"><span>Pakistan</span><span>Summer</span><span>Winter</span><span>Seasonal</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img"><img src="/assets/bottle-rose.png" alt="" onerror="this.style.display='none'"><div style="position:absolute; font-size:60px">🎁</div></div>
+      <div class="blog-content">
+        <div class="blog-meta">Gift Guide • 3 min read • Click to expand</div>
+        <h3>How to Gift Perfume: Discovery Set</h3>
+        <p class="blog-short">Not sure about scent? Gift discovery set 5×3ml with Rs. 500 voucher...</p>
+        <div class="blog-full">
+          <p>Gifting perfume is risky — scent is personal. Solution: <strong>Discovery Set</strong>.</p>
+          <p><strong>LUXE NOIR Discovery Set — Rs. 1,499</strong></p>
+          <ul>
+            <li>5 × 3ml vials: Noir Eclipse, Golden Aura, Velvet Rose, Midnight Oud, Amber Dusk</li>
+            <li>Rs. 500 voucher toward full bottle</li>
+            <li>Luxury black box, gold foil, handwritten note</li>
+            <li>Free COD + free returns if they don't like</li>
+          </ul>
+          <div class="highlight">🎀 <strong>How it works:</strong> They try all 5 for a week, find signature, use voucher to buy 50ml. If none suit, return set for full refund. Zero risk.</div>
+          <p>Perfect for birthdays, weddings, Eid. Add gift wrap + card at checkout. We also include scent quiz card.</p>
+          <div class="blog-tags"><span>Gift</span><span>Discovery Set</span><span>Eid</span><span>Wedding</span></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <script>
-    // ===== Expand / collapse with keyboard support and deep-link permalinks =====
-    function toggleCard(card) {
-      const isExpanded = card.classList.contains('expanded');
-      document.querySelectorAll('.blog-card.expanded').forEach(c => {
-        if (c !== card) { c.classList.remove('expanded'); c.setAttribute('aria-expanded', 'false'); }
-      });
-      if (isExpanded) {
-        card.classList.remove('expanded');
-        card.setAttribute('aria-expanded', 'false');
-      } else {
-        card.classList.add('expanded');
-        card.setAttribute('aria-expanded', 'true');
-        if (card.id) history.replaceState(null, '', '#' + card.id);
-        setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
-      }
-    }
-    function cardKeydown(e, card) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggleCard(card);
-      }
-    }
+  <div style="margin-top:60px; background:var(--color-bg-card); border:1px solid var(--color-border); color:var(--color-text); padding:40px; text-align:center; border-radius:12px">
+    <h2 style="color:var(--color-text)">Want us to write about something?</h2>
+    <p style="color:var(--color-text-muted); margin-top:8px">Comment on Instagram @luxenoir.pk — we write guides based on your questions</p>
+    <button onclick="location.href='/contact'" style="margin-top:16px; padding:12px 24px; background:var(--color-text); color:var(--color-bg-card); border:none; cursor:pointer; border-radius:20px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase">Contact Us →</button>
+  </div>
+</div>
 
-    // Open the guide named in the URL hash on load (from a shared link)
-    window.addEventListener('DOMContentLoaded', () => {
-      const hash = location.hash.replace('#', '');
-      if (!hash) return;
-      const target = document.getElementById(hash);
-      if (target && target.classList.contains('blog-card')) {
-        setTimeout(() => toggleCard(target), 300);
-      }
+<script>
+function toggleCard(card){
+  const isExpanded = card.classList.contains('expanded');
+  // Close all others
+  document.querySelectorAll('.blog-card.expanded').forEach(c=>{
+    if(c!==card) c.classList.remove('expanded');
+  });
+  // Toggle this
+  if(isExpanded){
+    card.classList.remove('expanded');
+  } else {
+    card.classList.add('expanded');
+    // Scroll into view slightly
+    setTimeout(()=>card.scrollIntoView({behavior:'smooth', block:'center'}), 100);
+  }
+}
+
+fetch('/api/settings').then(r=>r.json()).then(d=>{
+  const s=d.settings;
+  if(s?.branding?.logoUrl && s.branding.logoType!=='text'){
+    document.querySelectorAll('.logo').forEach(el=>{
+      if(s.branding.logoType==='image') el.innerHTML=`<img src="${s.branding.logoUrl}" style="max-width:${s.branding.logoWidth||140}px; max-height:40px; object-fit:contain">`;
+      else if(s.branding.logoType==='both') el.innerHTML=`<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--color-accent)">${s.branding.brandAccent}</span></span></span>`;
     });
-
-    // ===== Share =====
-    function shareGuide(title) {
-      const text = `${title}%0A${encodeURIComponent(location.href)}`;
-      window.open(`https://wa.me/?text=${text}`, '_blank');
-    }
-    function copyGuideLink(id, btn) {
-      const url = `${location.origin}${location.pathname}#${id}`;
-      navigator.clipboard?.writeText(url).then(() => {
-        const original = btn.textContent;
-        btn.textContent = '✓';
-        btn.classList.add('copied');
-        setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1500);
-      }).catch(() => {
-        prompt('Copy this link:', url);
-      });
-    }
-
-    // ===== Search + filter =====
-    const searchInput = document.getElementById('journalSearch');
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    let activeFilter = 'all';
-
-    function applyJournalFilters() {
-      const term = (searchInput?.value || '').trim().toLowerCase();
-      const cards = document.querySelectorAll('#blogGrid .blog-card');
-      let visibleCount = 0;
-      cards.forEach(card => {
-        const category = card.dataset.category || '';
-        const haystack = card.innerText.toLowerCase();
-        const matchesFilter = activeFilter === 'all' || category === activeFilter;
-        const matchesSearch = !term || haystack.includes(term);
-        const show = matchesFilter && matchesSearch;
-        card.classList.toggle('hidden-by-filter', !show);
-        if (show) visibleCount++;
-      });
-      document.getElementById('noResults').classList.toggle('show', visibleCount === 0);
-    }
-
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFilter = btn.dataset.filter;
-        applyJournalFilters();
-      });
-    });
-    searchInput?.addEventListener('input', applyJournalFilters);
-
-    // ===== Newsletter =====
-    document.getElementById('journalNewsletterForm')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('journalEmail').value.trim();
-      const note = document.getElementById('journalNewsletterNote');
-      if (!email) return;
-      const list = JSON.parse(localStorage.getItem('luxe_newsletter') || '[]');
-      if (!list.includes(email)) list.push(email);
-      localStorage.setItem('luxe_newsletter', JSON.stringify(list));
-      note.textContent = `Subscribed — we'll write to ${email} when there's a new guide.`;
-      note.style.color = 'var(--color-accent)';
-      document.getElementById('journalEmail').value = '';
-    });
-
-    fetch('/api/settings').then(r => r.json()).then(d => {
-      const s = d.settings;
-      if (s?.branding?.logoUrl && s.branding.logoType !== 'text') {
-        document.querySelectorAll('.logo').forEach(el => {
-          if (s.branding.logoType === 'image') el.innerHTML = `<img src="${s.branding.logoUrl}" style="max-width:${s.branding.logoWidth || 140}px; max-height:40px; object-fit:contain">`;
-          else if (s.branding.logoType === 'both') el.innerHTML = `<span style="display:flex; align-items:center; gap:8px"><img src="${s.branding.logoUrl}" style="max-width:40px; max-height:28px; object-fit:contain"><span>${s.branding.brandName}<span style="color:var(--color-accent)">${s.branding.brandAccent}</span></span></span>`;
-        });
-      }
-    });
-  </script>
-  <script src="/footer.js"></script>
+  }
+});
+</script>
+<script src="/footer.js"></script>
 </body>
-
 </html>

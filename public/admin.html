@@ -5,49 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Control Center - White Label</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css">
-<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
+<script src="/theme.js?v=4-crimson-3d"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{
-  /* FORCE DARK THEME FOR ADMIN */
-  --color-bg: #1a1a1a;
-  --color-text: #ffffff;
-  --color-bg-card: #2b2b2b;
-  --color-bg-alt: #333333;
-  --color-border: #444444;
-  --color-text-muted: #aaaaaa;
-
-  --black: var(--color-bg);
-  --gold: var(--color-accent);
-  --cream: var(--color-text);
-  --charcoal: var(--color-bg-card);
-  --gray: var(--color-text-muted);
-  --green: #4CAF50;
-  --red: var(--color-red);
+  --color-bg:#FAF6F0; --color-text:#2B2B2B; --color-accent:#C9A961; --color-secondary:#B8A48E; --color-bg-alt:#F2ECE2; --color-border:#E5DCCB; --color-text-muted:#6E6659;
+  --black:#0A0A0A; --gold:var(--color-accent); --cream:var(--color-bg-alt); --charcoal:var(--color-text); --gray:#8A8A8A; --green:#4CAF50; --red:#ff5252
 }
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--black);color:var(--cream);font-family:'Inter',sans-serif; overflow-x:hidden}
-h1,h2,h3{font-family:'Playfair Display',serif; color:var(--cream)}
+body{background:#0A0A0A;color:#F9F6F0;font-family:'Inter',sans-serif; overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',serif}
 input, textarea, select{font-family:'Inter',sans-serif}
 
 /* Login */
-#loginScreen{position:fixed; inset:0; background:var(--black); display:grid; place-items:center; z-index:100}
-.login-card{width:420px; background:var(--charcoal); border:1px solid rgba(255,255,255,0.1); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.5); border-radius:12px}
-.login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px; color:var(--gold)}
+#loginScreen{position:fixed; inset:0; background:radial-gradient(circle at 50% 0%, rgba(197,168,128,0.15), transparent 60%), #0A0A0A; display:grid; place-items:center; z-index:100}
+.login-card{width:420px; background:rgba(26,26,26,0.9); border:1px solid rgba(197,168,128,0.15); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.5)}
+.login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px}
 .login-card p{color:var(--gray); font-size:13px; margin-bottom:30px; line-height:1.6}
-.login-card input{width:100%; padding:16px; background:var(--black); border:1px solid rgba(255,255,255,0.2); color:var(--cream); outline:none; margin-bottom:16px; font-size:14px; border-radius:8px}
+.login-card input{width:100%; padding:16px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.2); color:var(--cream); outline:none; margin-bottom:16px; font-size:14px}
 .login-card input:focus{border-color:var(--gold)}
 .btn-gold{width:100%; padding:16px; background:var(--gold); color:var(--black); border:none; font-size:12px; letter-spacing:0.2em; text-transform:uppercase; font-weight:700; cursor:pointer; transition:0.3s}
 .btn-gold:hover{background:var(--cream)}
 
 /* Layout */
 #adminApp{display:none; min-height:100vh; grid-template-columns:280px 1fr}
-.sidebar{background:var(--charcoal); border-right:1px solid var(--color-border); padding:24px 16px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; overflow-y:auto; transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); z-index:150}
-.sidebar h2{font-size:18px; letter-spacing:0.2em; margin-bottom:8px; padding:0 12px; color:var(--color-text)}
+.sidebar{background:var(--charcoal); border-right:1px solid rgba(197,168,128,0.08); padding:24px 16px; position:sticky; top:0; height:100vh; display:flex; flex-direction:column; overflow-y:auto; transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); z-index:150}
+.sidebar h2{font-size:18px; letter-spacing:0.2em; margin-bottom:8px; padding:0 12px}
 .sidebar .brand-sub{font-size:10px; letter-spacing:0.2em; color:var(--gray); text-transform:uppercase; padding:0 12px; margin-bottom:32px}
-.mobile-admin-header{display:none; position:fixed; top:0; left:0; right:0; z-index:120; background:var(--charcoal); border-bottom:1px solid var(--color-border); padding:12px 16px; align-items:center; justify-content:space-between}
-.hamburger-admin{width:40px; height:40px; border:1px solid var(--color-border); border-radius:50%; background:transparent; display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; cursor:pointer}
+.mobile-admin-header{display:none; position:fixed; top:0; left:0; right:0; z-index:120; background:var(--charcoal); border-bottom:1px solid rgba(197,168,128,0.08); padding:12px 16px; align-items:center; justify-content:space-between}
+.hamburger-admin{width:40px; height:40px; border:1px solid rgba(197,168,128,0.2); border-radius:50%; background:transparent; display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; cursor:pointer}
 .hamburger-admin span{width:18px; height:1.5px; background:var(--cream); display:block; transition:0.3s}
 #adminSidebarOverlay{position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:140; display:none}
 #adminSidebarOverlay.open{display:block}
@@ -63,13 +50,13 @@ input, textarea, select{font-family:'Inter',sans-serif}
 .nav-group{margin-bottom:24px}
 .nav-group-title{font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); padding:8px 12px; opacity:0.7}
 .nav-item{padding:12px 12px; margin-bottom:4px; cursor:pointer; display:flex; align-items:center; gap:12px; font-size:13px; color:var(--gray); border-radius:8px; transition:0.2s; position:relative}
-.nav-item:hover{background:var(--color-bg-alt); color:var(--cream)}
-.nav-item.active{background:var(--color-bg-alt); color:var(--gold); border-left:2px solid var(--gold)}
+.nav-item:hover{background:rgba(197,168,128,0.06); color:var(--cream)}
+.nav-item.active{background:rgba(197,168,128,0.12); color:var(--gold); border-left:2px solid var(--gold)}
 .nav-item .dot{width:6px; height:6px; border-radius:50%; background:var(--gold); opacity:0; transition:0.2s}
 .nav-item.active .dot{opacity:1}
-.main{padding:32px; overflow-y:auto; max-height:100vh; background:var(--color-bg)}
+.main{padding:32px; overflow-y:auto; max-height:100vh; background:radial-gradient(circle at 20% 0%, rgba(197,168,128,0.05), transparent 40%), #0A0A0A}
 .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px}
-.stat-card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:20px; position:relative; overflow:hidden; border-radius:12px}
+.stat-card{background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); border:1px solid rgba(197,168,128,0.08); padding:20px; position:relative; overflow:hidden}
 .stat-card::before{content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--gold); opacity:0.5}
 .stat-card h4{font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray); margin-bottom:12px}
 .stat-card .value{font-family:'Playfair Display'; font-size:28px; color:var(--gold)}
@@ -77,42 +64,42 @@ input, textarea, select{font-family:'Inter',sans-serif}
 .section{display:none}
 .section.active{display:block; animation:fadeIn 0.4s ease}
 @keyframes fadeIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:translateY(0)}}
-.card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:24px; margin-bottom:20px; border-radius:12px; color:var(--color-text)}
-.card h3{font-size:18px; margin-bottom:6px; color:var(--color-text)}
+.card{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); padding:24px; margin-bottom:20px; backdrop-filter:blur(10px)}
+.card h3{font-size:18px; margin-bottom:6px}
 .card p{font-size:12px; color:var(--gray); line-height:1.6; margin-bottom:16px}
 .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px}
 .form-grid .full{grid-column:1/-1}
 .form-group{margin-bottom:16px}
 .form-group label{font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gray); margin-bottom:8px; display:block; font-weight:500}
-.form-group input, .form-group textarea, .form-group select{width:100%; padding:12px 14px; background:var(--color-bg-alt); border:1px solid var(--color-border); color:var(--color-text); outline:none; font-size:13px; transition:0.2s; border-radius:6px}
-.form-group input:focus, .form-group textarea:focus, .form-group select:focus{border-color:var(--gold); background:var(--color-bg)}
+.form-group input, .form-group textarea, .form-group select{width:100%; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.15); color:var(--cream); outline:none; font-size:13px; transition:0.2s; border-radius:6px}
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus{border-color:var(--gold); background:rgba(197,168,128,0.05)}
 /* FIX: Select dropdown text visibility */
-select{color:var(--color-text); background:var(--color-bg-alt)}
-select option{background:var(--color-bg-card); color:var(--color-text); padding:10px}
+select{color:var(--cream); background:rgba(26,26,26,0.9)}
+select option{background:#1A1A1A; color:var(--cream); padding:10px}
 select option:hover, select option:checked{background:var(--gold); color:var(--black)}
-.form-group select option{background:var(--color-bg-card); color:var(--color-text)}
-#adminApp select{background:var(--color-bg-alt); color:var(--color-text)}
-#adminApp select option{background:var(--color-bg-card); color:var(--color-text)}
+.form-group select option{background:#1A1A1A; color:#F9F6F0}
+#adminApp select{background:rgba(26,26,26,0.9); color:var(--cream)}
+#adminApp select option{background:#1A1A1A; color:var(--cream)}
 .color-row{display:flex; gap:12px; align-items:center}
 .color-preview{width:44px; height:44px; border-radius:8px; border:2px solid rgba(255,255,255,0.1); cursor:pointer; position:relative; overflow:hidden}
 .color-preview input[type="color"]{position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%}
 .theme-presets{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px}
-.preset{padding:16px; border:1px solid var(--color-border); cursor:pointer; transition:0.2s; text-align:center; border-radius:8px; background:var(--color-bg-alt); color:var(--color-text)}
+.preset{padding:16px; border:1px solid rgba(197,168,128,0.15); cursor:pointer; transition:0.2s; text-align:center; border-radius:8px; background:rgba(255,255,255,0.01)}
 .preset:hover{border-color:var(--gold); transform:translateY(-2px)}
-.preset.active{border-color:var(--gold); background:var(--color-bg)}
+.preset.active{border-color:var(--gold); background:rgba(197,168,128,0.1)}
 .preset-colors{display:flex; gap:4px; justify-content:center; margin-bottom:8px}
-.preset-colors span{width:20px; height:20px; border-radius:50%; display:inline-block; border:1px solid var(--color-border)}
+.preset-colors span{width:20px; height:20px; border-radius:50%; display:inline-block; border:1px solid rgba(255,255,255,0.1)}
 .preset-name{font-size:11px; letter-spacing:0.1em; text-transform:uppercase}
-.table-wrap{background:var(--color-bg-card); border:1px solid var(--color-border); overflow:hidden; border-radius:8px}
+.table-wrap{background:rgba(255,255,255,0.02); border:1px solid rgba(197,168,128,0.08); overflow:hidden; border-radius:8px}
 table{width:100%; border-collapse:collapse}
-th{padding:14px; text-align:left; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); border-bottom:1px solid var(--color-border); background:var(--color-bg-alt)}
-td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); color:var(--color-text)}
+th{padding:14px; text-align:left; font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray); border-bottom:1px solid rgba(197,168,128,0.1); background:rgba(255,255,255,0.02)}
+td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 .badge{padding:4px 10px; border-radius:20px; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; font-weight:600; display:inline-block}
 .badge-pending{background:rgba(255,193,7,0.15); color:#FFC107}
 .badge-paid{background:rgba(76,175,80,0.15); color:#4CAF50}
 .badge-confirmed{background:rgba(33,150,243,0.15); color:#2196F3}
 .badge-shipped{background:rgba(156,39,176,0.15); color:#9C27B0}
-.btn-sm{padding:8px 14px; border:1px solid var(--color-border); background:var(--color-bg-alt); color:var(--color-text); font-size:11px; cursor:pointer; transition:0.2s; border-radius:6px}
+.btn-sm{padding:8px 14px; border:1px solid rgba(197,168,128,0.2); background:transparent; color:var(--cream); font-size:11px; cursor:pointer; transition:0.2s; border-radius:6px}
 .btn-sm:hover{border-color:var(--gold); color:var(--gold)}
 .btn-danger{border-color:rgba(255,82,82,0.3); color:#ff8a80}
 .btn-danger:hover{border-color:#ff5252; color:#ff5252; background:rgba(255,82,82,0.1)}
@@ -126,7 +113,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); co
 .status-dot.red{background:var(--red)}
 .modal{position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(12px); display:none; place-items:center; z-index:200; padding:20px}
 .modal.open{display:grid}
-.modal-card{background:var(--color-bg-card); border:1px solid var(--color-border); padding:28px; width:520px; max-height:90vh; overflow-y:auto; border-radius:12px; color:var(--color-text)}
+.modal-card{background:var(--charcoal); border:1px solid rgba(197,168,128,0.15); padding:28px; width:520px; max-height:90vh; overflow-y:auto; border-radius:12px}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
 
 /* Toaster System */
@@ -140,10 +127,10 @@ td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); co
 @keyframes slideIn{from{transform:translateX(100%); opacity:0}to{transform:translateX(0); opacity:1}}
 @keyframes fadeOut{from{opacity:1; transform:translateX(0)}to{opacity:0; transform:translateX(100%)}}
 
-.live-preview{position:sticky; top:20px; background:var(--color-bg); border:1px solid var(--color-border); padding:20px; border-radius:12px; text-align:center}
+.live-preview{position:sticky; top:20px; background:var(--black); border:1px solid rgba(197,168,128,0.15); padding:20px; border-radius:12px; text-align:center}
 .live-preview h4{font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:16px}
-.preview-bottle{width:80px; height:120px; margin:0 auto 16px; background:linear-gradient(to bottom, var(--gold), var(--color-bg-card)); border-radius:0 0 20px 20px; border:2px solid var(--color-border); position:relative}
-.preview-text{font-family:var(--font-heading, 'Playfair Display'); font-size:18px; letter-spacing:0.1em; color:var(--color-text)}
+.preview-bottle{width:80px; height:120px; margin:0 auto 16px; background:linear-gradient(to bottom, var(--gold), var(--black)); border-radius:0 0 20px 20px; border:2px solid rgba(197,168,128,0.3); position:relative}
+.preview-text{font-family:'Playfair Display'; font-size:18px; letter-spacing:0.1em}
 @media(max-width:1100px){#adminApp{grid-template-columns:1fr} .sidebar{height:auto; position:relative} .stats{grid-template-columns:1fr 1fr} .form-grid{grid-template-columns:1fr} .theme-presets{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -238,7 +225,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); co
         <div class="status-indicator" style="margin-left:auto"><span class="status-dot green"></span><span id="roleBadge">Live</span></div>
       </div>
       <div id="superShield" style="display:none; background:linear-gradient(135deg, rgba(255,82,82,0.15), rgba(197,168,128,0.15)); border:1px solid rgba(255,82,82,0.3); padding:8px; border-radius:6px; text-align:center; margin-bottom:12px; font-size:10px; color:#FF8A80">🛡️ SUPER ADMIN • ELEVATED ACCESS • AUDIT LOGGED</div>
-      <button class="btn-sm" style="width:100%" onclick="localStorage.removeItem('luxe_token');localStorage.removeItem('luxe_role');localStorage.removeItem('luxe_user');window.location.href='/'">Logout</button>
+      <button class="btn-sm" style="width:100%" onclick="location.reload()">Logout</button>
       <div style="font-size:9px; color:var(--gray); text-align:center; margin-top:12px; letter-spacing:0.1em">v3.0 RBAC EDITION • <span id="currentRoleLabel">ADMIN</span></div>
     </div>
   </div>
@@ -412,7 +399,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); co
         <div>
           <div class="card">
             <h3>✦ Select Luxury Theme</h3>
-            <p style="margin-bottom:14px">7 handcrafted palettes — 4 Light (Ivory, Blush, Sage, Pearl) + 3 Dark (Noir Black #0A0A0A, Obsidian #1A1A1A, Midnight #0F1419). Black background now applies to ALL pages. Preview swatches + live update.</p>
+            <p style="margin-bottom:14px">9 handcrafted palettes — 4 Light (Ivory, Blush, Sage, Pearl) + 5 Dark (Noir Black #0A0A0A, Obsidian #1A1A1A, Midnight #0F1419, Crimson Red Rose #8B1A1A + Black, Rose Noir #C0392B). Black background now applies to ALL pages. Preview swatches + live update. NEW: Red Rose + Black theme.</p>
             
             <!-- Dropdown selector -->
             <div class="form-group" style="margin-bottom:18px">
@@ -425,6 +412,8 @@ td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); co
                 <option value="noir">Noir Obsidian — True Black #0A0A0A / Text #F9F6F0 / Gold #C9A961 (Dark — User Requested Black BG)</option>
                 <option value="obsidian">Obsidian Charcoal — Dark Charcoal #1A1A1A / Text #F9F6F0 (Dark)</option>
                 <option value="midnight">Midnight Blue — Dark Blue Black #0F1419 / Text #E8E6E1 (Dark)</option>
+                <option value="crimson">Crimson Noir — Red Rose #8B1A1A + True Black #0A0A0A (Dark — NEW Red Rose + Black Theme)</option>
+                <option value="roseNoir">Rose Noir — Deep Rose #C0392B + Black #0F0505 (Dark — Alternative Red)</option>
               </select>
               <div style="font-size:11px; color:var(--gray); margin-top:8px">💡 Theme saves to localStorage + backend /api/settings. Updates <code>document.documentElement.dataset.theme</code></div>
             </div>
@@ -1654,7 +1643,9 @@ const LUXURY_THEMES = {
   pearl: { name:'Pearl & Bronze', bg:'#F9F7F4', text:'#1A1A1A', accent:'#9C7A4A', secondary:'#D9D4CC', bgAlt:'#F0EDE6', border:'#E8E2D5', muted:'#6E6E6E', desc:'Pearl white with bronze metallic (Light)' },
   noir: { name:'Noir Obsidian — Black', bg:'#0A0A0A', text:'#F9F6F0', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#1A1A1A', border:'rgba(201,169,97,0.15)', muted:'#9A9A9A', desc:'True black luxury #0A0A0A — User requested black background (Dark) — Applies to ALL pages' },
   obsidian: { name:'Obsidian Charcoal', bg:'#1A1A1A', text:'#F9F6F0', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#2A2A2A', border:'rgba(201,169,97,0.12)', muted:'#8A8A8A', desc:'Dark charcoal #1A1A1A — soft black (Dark)' },
-  midnight: { name:'Midnight Blue', bg:'#0F1419', text:'#E8E6E1', accent:'#C9A961', secondary:'#8A9BA8', bgAlt:'#1A232E', border:'rgba(201,169,97,0.12)', muted:'#8A9BA8', desc:'Dark blue black #0F1419 — midnight luxury (Dark)' }
+  midnight: { name:'Midnight Blue', bg:'#0F1419', text:'#E8E6E1', accent:'#C9A961', secondary:'#8A9BA8', bgAlt:'#1A232E', border:'rgba(201,169,97,0.12)', muted:'#8A9BA8', desc:'Dark blue black #0F1419 — midnight luxury (Dark)' },
+  crimson: { name:'Crimson Noir — Red Rose + Black', bg:'#0A0A0A', text:'#F9F6F0', accent:'#8B1A1A', secondary:'#C9A961', bgAlt:'#1A0A0A', border:'rgba(139,26,26,0.18)', muted:'#9A8A8A', desc:'Red rose #8B1A1A + True black #0A0A0A — NEW Red Rose + Black Theme — User requested' },
+  roseNoir: { name:'Rose Noir — Deep Rose + Black', bg:'#0F0505', text:'#FDF0F0', accent:'#C0392B', secondary:'#C9A961', bgAlt:'#1E0A0A', border:'rgba(192,57,43,0.18)', muted:'#A88A8A', desc:'Deep rose red #C0392B + Black #0F0505 — Alternative red theme' }
 };
 
 function renderLuxuryThemeCards(){

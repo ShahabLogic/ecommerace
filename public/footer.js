@@ -1,7 +1,7 @@
 // LUXE NOIR — Unified Footer — Include in all pages
 (function(){
   const path = window.location.pathname;
-  if(path.startsWith('/admin') || path.includes('barcodes')){
+  if(path.startsWith('/admin') || path.includes('barcodes') || document.body.dataset.noUnifiedFooter === 'true'){
     return;
   }
 
@@ -16,10 +16,6 @@
 
   function createUnifiedFooter(){
     ensureComponentsCSS();
-
-    if(document.body && document.body.dataset.noUnifiedFooter === 'true'){
-      return;
-    }
 
     // Remove duplicate footers (keep only one)
     const allFooters = document.querySelectorAll('footer');

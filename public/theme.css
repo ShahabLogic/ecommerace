@@ -132,6 +132,40 @@ html[data-theme="midnight"] .section, html[data-theme="midnight"] .container, ht
   --bg:#0F1419 !important; --white:#1E2936 !important; --black:#E8E6E1 !important; --gold:#C9A961 !important; --cream:#0F1419 !important; --gray:#8A9BA8 !important;
 }
 
+
+/* CRIMSON NOIR — Red Rose + Black — NEW THEME — User Requested */
+:root[data-theme="crimson"], html[data-theme="crimson"], html[data-theme="crimson"] body, body[data-theme="crimson"],
+html[data-theme="crimson"] .section, html[data-theme="crimson"] .container, html[data-theme="crimson"] .hero, html[data-theme="crimson"] main, html[data-theme="crimson"] .page,
+html[data-theme="crimson"] .categories-section, html[data-theme="crimson"] .products-section, html[data-theme="crimson"] .related, html[data-theme="crimson"] .details-section{
+  --color-bg:#0A0A0A !important;
+  --color-text:#F9F6F0 !important;
+  --color-accent:#8B1A1A !important;
+  --color-secondary:#C9A961 !important;
+  --color-bg-alt:#1A0A0A !important;
+  --color-border:rgba(139,26,26,0.18) !important;
+  --color-text-muted:#9A8A8A !important;
+  --color-bg-card:#1E1212 !important;
+  --color-bg-nav:rgba(10,10,10,0.94) !important;
+  --color-bg-overlay:rgba(10,10,10,0.88) !important;
+  --color-accent-light:#C0392B !important;
+  --color-accent-dark:#5A1010 !important;
+  --color-red:#8B1A1A !important;
+  --color-red-soft:rgba(139,26,26,0.15) !important;
+  --color-shadow:rgba(139,26,26,0.18) !important;
+  --color-shadow-strong:rgba(0,0,0,0.5) !important;
+  --bg:#0A0A0A !important; --white:#1E1212 !important; --black:#F9F6F0 !important;
+  --gold:#8B1A1A !important; --cream:#0A0A0A !important; --charcoal:#1A0A0A !important; --gray:#9A8A8A !important; --border:rgba(139,26,26,0.18) !important;
+}
+
+/* ROSE NOIR — Alternative red rose theme */
+:root[data-theme="roseNoir"], html[data-theme="roseNoir"], html[data-theme="roseNoir"] body, body[data-theme="roseNoir"],
+html[data-theme="roseNoir"] .section, html[data-theme="roseNoir"] .container, html[data-theme="roseNoir"] .hero, html[data-theme="roseNoir"] main{
+  --color-bg:#0F0505 !important; --color-text:#FDF0F0 !important; --color-accent:#C0392B !important;
+  --color-secondary:#C9A961 !important; --color-bg-alt:#1E0A0A !important; --color-border:rgba(192,57,43,0.18) !important;
+  --color-text-muted:#A88A8A !important; --color-bg-card:#241414 !important; --color-bg-nav:rgba(15,5,5,0.94) !important;
+  --bg:#0F0505 !important; --white:#241414 !important; --black:#FDF0F0 !important; --gold:#C0392B !important; --cream:#0F0505 !important;
+}
+
 /* ===== GLOBAL — ALL PAGES FOLLOW DEFAULT SCHEME — PROPER CONTRAST ===== */
 *{box-sizing:border-box}
 html{

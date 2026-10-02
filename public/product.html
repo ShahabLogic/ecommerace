@@ -5,19 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Product — LUXE NOIR</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css">
-<link rel="stylesheet" href="/components.css">
-<script src="/theme.js"></script>
+<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
+<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
+<script src="/theme.js?v=4-crimson-3d"></script>
 <script src="/navbar.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
-:root{
-  --color-bg:#FAF6F0; --color-text:#2B2B2B; --color-accent:#C9A961; --color-secondary:#B8A48E; --color-bg-alt:#F2ECE2; --color-border:#E5DCCB; --color-text-muted:#6E6659;
-  --black:var(--color-text); --gold:var(--color-accent); --cream:var(--color-bg); --charcoal:var(--color-bg-alt); --gray:var(--color-text-muted);
-}
+:root{/* THEME.CSS IS SOURCE OF TRUTH — removed hardcoded #FAF6F0 that blocked black bg */}
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
-body{background:var(--color-bg); color:var(--color-text); font-family:'Inter',sans-serif; overflow-x:hidden}
+body{background:var(--color-bg)!important; color:var(--color-text); font-family:'Inter',sans-serif; overflow-x:hidden}
 h1,h2,h3,h4{font-family:'Playfair Display',serif; color:var(--color-text)}
 #sprayCanvas{position:fixed; inset:0; pointer-events:none; z-index:9999}
 .container{display:grid; grid-template-columns:1.1fr 0.9fr; min-height:100vh; padding-top:80px; max-width:100vw; overflow-x:hidden}
@@ -110,7 +107,14 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif; color:var(--color-text)}
 </head>
 <body>
 <canvas id="sprayCanvas"></canvas>
-
+<nav id="mainNavbar" class="unified-navbar">
+  <a href="/" style="text-decoration:none; color:inherit"><div class="logo">LUXE<span>NOIR</span></div></a>
+  <div style="display:flex; gap:12px; align-items:center">
+    <button onclick="history.back()" style="padding:10px 20px; background:transparent; border:1px solid var(--color-border); color:var(--color-text); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; border-radius:20px">← Back</button>
+    <button onclick="location.href='/checkout'" style="padding:10px 20px; background:var(--color-text); border:none; color:var(--color-bg-card); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; font-weight:700; border-radius:20px">Cart (<span id="cartCount">0</span>)</button>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
 
 <div class="container">
   <div class="viewer-section">
@@ -150,18 +154,18 @@ resize(); window.addEventListener('resize',resize);
 class Particle{
   constructor(x,y){
     this.x=x; this.y=y;
-    this.vx=(Math.random()-0.5)*18 + (Math.random()>0.5?8:-8);
-    this.vy=(Math.random()-0.5)*12 - Math.random()*6;
-    this.life=1; this.decay=Math.random()*0.008+0.005;
-    this.size=Math.random()*8+4;
-    this.color = Math.random()>0.5 ? '212,175,55' : '201,169,97';
+    this.vx=(Math.random()-0.5)*14 + (Math.random()>0.5?5:-5);
+    this.vy=(Math.random()-0.5)*10 - Math.random()*5;
+    this.life=1; this.decay=Math.random()*0.012+0.008;
+    this.size=Math.random()*5+2;
+    this.color = Math.random()>0.5 ? '201,169,97' : '184,164,142';
   }
   update(){this.x+=this.vx; this.y+=this.vy; this.vx*=0.97; this.vy+=0.06; this.life-=this.decay;}
   draw(){
-    ctx.globalAlpha=this.life;
+    ctx.globalAlpha=this.life*0.8;
     ctx.fillStyle=`rgba(${this.color},${this.life})`;
-    ctx.shadowColor=`rgba(${this.color},0.9)`;
-    ctx.shadowBlur=20;
+    ctx.shadowColor=`rgba(${this.color},0.5)`;
+    ctx.shadowBlur=8;
     ctx.beginPath(); ctx.arc(this.x,this.y,this.size*this.life,0,Math.PI*2); ctx.fill();
     ctx.shadowBlur=0;
   }

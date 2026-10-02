@@ -161,6 +161,26 @@
         "bgAlt": "#1A232E",
         "border": "rgba(201,169,97,0.12)",
         "textMuted": "#8A9BA8"
+      },
+      "crimson": {
+        "name": "Crimson Noir — Red Rose + Black",
+        "bg": "#0A0A0A",
+        "text": "#F9F6F0",
+        "accent": "#8B1A1A",
+        "secondary": "#C9A961",
+        "bgAlt": "#1A0A0A",
+        "border": "rgba(139,26,26,0.18)",
+        "textMuted": "#9A8A8A"
+      },
+      "roseNoir": {
+        "name": "Rose Noir — Deep Rose + Black",
+        "bg": "#0F0505",
+        "text": "#FDF0F0",
+        "accent": "#C0392B",
+        "secondary": "#C9A961",
+        "bgAlt": "#1E0A0A",
+        "border": "rgba(192,57,43,0.18)",
+        "textMuted": "#A88A8A"
       }
     },
     "colors": {
@@ -171,15 +191,7 @@
       "bgAlt": "#F2ECE2",
       "border": "#E5DCCB",
       "textMuted": "#6E6659"
-    },
-    "bg": "#FAF6F0",
-    "text": "#2B2B2B",
-    "accent": "#C9A961",
-    "secondary": "#B8A48E",
-    "bgAlt": "#F2ECE2",
-    "border": "#E5DCCB",
-    "textMuted": "#6E6659",
-    "luxury": true
+    }
   },
   "payments": {
     "cod": {
@@ -242,10 +254,10 @@
     "tcsApiKey": ""
   },
   "database": {
-    "type": "mongodb",
+    "type": "file",
     "mongoUri": "",
-    "connected": true,
-    "lastBackup": "2026-09-27T10:22:42.963Z"
+    "connected": false,
+    "lastBackup": "2026-10-02T20:43:25.309Z"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",
@@ -260,6 +272,5 @@
     "scentQuiz": true,
     "reviews": true,
     "wishlist": true
-  },
-  "content": {}
+  }
 }

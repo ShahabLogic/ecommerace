@@ -39,7 +39,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const uploadPath = path.join(__dirname, 'public/uploads');
-    try { if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true }); } catch(e) {}
+    if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true });
     cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
@@ -67,8 +67,8 @@ const upload = multer({
 
 // Ensure data directory
 const dataDir = path.join(__dirname, 'data');
-try { if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true }); } catch(e) {}
-try { if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true }); } catch(e) {}
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
 
 // Default Settings - White Label Control Center - Extended with Logo & Social
 const defaultSettings = {
@@ -154,35 +154,27 @@ function loadSettings() {
       };
     } catch(e) { return defaultSettings; }
   }
-  try { fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); } catch(e) {}
+  fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2));
   return defaultSettings;
 }
 function saveSettings(settings) {
   const settingsPath = path.join(dataDir, 'settings.json');
   settings.database.lastBackup = new Date().toISOString();
-  try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
-  if (global.isMongoConnected && global.Store) {
-    global.Store.updateOne({ key: 'settings' }, { data: settings }, { upsert: true }).catch(e => console.error('MongoDB save error (settings):', e));
-  }
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   return settings;
 }
 let settings = loadSettings();
-if (!settings.content) settings.content = {};
 
 function loadFileData(filename, defaultData) {
   const filePath = path.join(dataDir, filename);
   if (fs.existsSync(filePath)) {
     try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
   }
-  try { fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); } catch(e) {}
+  fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2));
   return defaultData;
 }
 function saveFileData(filename, data) {
-  try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
-  if (global.isMongoConnected && global.Store) {
-    const key = filename.replace('.json', '');
-    global.Store.updateOne({ key }, { data }, { upsert: true }).catch(e => console.error(`MongoDB save error (${key}):`, e));
-  }
+  fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2));
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
@@ -644,127 +636,165 @@ function updateCategoryCounts(){
 }
 updateCategoryCounts();
 
-// MongoDB Setup
-global.isMongoConnected = false;
-global.Store = null;
+// MongoDB Setup — FIXED: Universal persistence for Vercel + all settings for everyone
+let mongoose = null;
+let isMongoConnected = false;
+let mongoDb = null;
 
-async function syncFromMongo() {
-  if (!global.isMongoConnected || !global.Store) return;
-  const docs = await global.Store.find();
-  if (docs.length === 0) {
-    console.log("Uploading initial data to MongoDB...");
-    const initialData = [
-      { key: 'settings', data: settings },
-      { key: 'products', data: products },
-      { key: 'users', data: users },
-      { key: 'orders', data: orders },
-      { key: 'payments', data: payments },
-      { key: 'categories', data: categories },
-      { key: 'subscribers', data: subscribers },
-      { key: 'offers', data: offers },
-      { key: 'campaigns', data: emailCampaigns },
-      { key: 'integrations', data: integrations },
-      { key: 'system_settings', data: systemSettings },
-      { key: 'audit_logs', data: auditLogs },
-      { key: 'sessions', data: sessions }
-    ];
-    for (const item of initialData) {
-      await global.Store.updateOne({ key: item.key }, { data: item.data }, { upsert: true });
+async function getMongoCollection(name){
+  if(!isMongoConnected || !mongoose) return null;
+  try{
+    return mongoose.connection.db.collection(name);
+  }catch(e){ return null; }
+}
+
+async function saveToMongo(collectionName, id, data){
+  if(!isMongoConnected) return false;
+  try{
+    const col = await getMongoCollection(collectionName);
+    if(!col) return false;
+    await col.updateOne({ _id: id }, { $set: { data, updatedAt: new Date().toISOString() } }, { upsert: true });
+    return true;
+  }catch(e){
+    console.log(`Mongo save ${collectionName} failed:`, e.message);
+    return false;
+  }
+}
+
+async function loadFromMongo(collectionName, id){
+  if(!isMongoConnected) return null;
+  try{
+    const col = await getMongoCollection(collectionName);
+    if(!col) return null;
+    const doc = await col.findOne({ _id: id });
+    return doc ? doc.data : null;
+  }catch(e){
+    console.log(`Mongo load ${collectionName} failed:`, e.message);
+    return null;
+  }
+}
+
+async function loadAllFromMongo(){
+  if(!isMongoConnected) return;
+  console.log('📥 Loading all data from MongoDB for universal persistence...');
+  try{
+    // Settings
+    const mongoSettings = await loadFromMongo('app_data', 'settings');
+    if(mongoSettings){
+      console.log('✅ MongoDB settings loaded — overriding file for universal theme/branding');
+      settings = { ...defaultSettings, ...mongoSettings,
+        branding: { ...defaultSettings.branding, ...mongoSettings.branding },
+        socialMedia: { ...defaultSettings.socialMedia, ...mongoSettings.socialMedia, posts: mongoSettings.socialMedia?.posts || defaultSettings.socialMedia.posts },
+        theme: { ...defaultSettings.theme, ...mongoSettings.theme, luxurySystem: mongoSettings.theme?.luxurySystem || defaultSettings.theme.luxurySystem, colors: mongoSettings.theme?.colors || defaultSettings.theme.colors },
+        payments: { ...defaultSettings.payments, ...mongoSettings.payments },
+        contact: { ...defaultSettings.contact, ...mongoSettings.contact },
+        shipping: { ...defaultSettings.shipping, ...mongoSettings.shipping },
+        database: { ...defaultSettings.database, ...mongoSettings.database, connected: true, type: 'mongodb' }
+      };
+      // Save to file as backup
+      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
     }
-    console.log("✅ Uploaded initial data to MongoDB");
-  } else {
-    docs.forEach(doc => {
-      if (!doc.data) return;
-      if (doc.key === 'settings') { Object.assign(settings, doc.data); }
-      else if (doc.key === 'products') { products.splice(0, products.length, ...doc.data); }
-      else if (doc.key === 'users') { users.splice(0, users.length, ...doc.data); }
-      else if (doc.key === 'orders') { orders.splice(0, orders.length, ...doc.data); }
-      else if (doc.key === 'payments') { payments.splice(0, payments.length, ...doc.data); }
-      else if (doc.key === 'categories') { categories.splice(0, categories.length, ...doc.data); }
-      else if (doc.key === 'subscribers') { subscribers.splice(0, subscribers.length, ...doc.data); }
-      else if (doc.key === 'offers') { offers.splice(0, offers.length, ...doc.data); }
-      else if (doc.key === 'campaigns') { emailCampaigns.splice(0, emailCampaigns.length, ...doc.data); }
-      else if (doc.key === 'integrations') { integrations.splice(0, integrations.length, ...doc.data); }
-      else if (doc.key === 'system_settings') { Object.assign(systemSettings, doc.data); }
-      else if (doc.key === 'audit_logs') { auditLogs.splice(0, auditLogs.length, ...doc.data); }
-      else if (doc.key === 'sessions') { sessions.splice(0, sessions.length, ...doc.data); }
-    });
-    console.log("✅ Synced data from MongoDB");
+    // Products
+    const mongoProducts = await loadFromMongo('app_data', 'products');
+    if(mongoProducts && Array.isArray(mongoProducts) && mongoProducts.length>0){
+      console.log(`✅ MongoDB products loaded: ${mongoProducts.length} products`);
+      products = mongoProducts;
+      try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
+      updateCategoryCounts();
+    }
+    // Categories
+    const mongoCategories = await loadFromMongo('app_data', 'categories');
+    if(mongoCategories){ categories = mongoCategories; try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} }
+    // Orders, users, etc. can be loaded similarly if needed
+    const mongoOrders = await loadFromMongo('app_data', 'orders');
+    if(mongoOrders) { orders = mongoOrders; }
+    const mongoUsers = await loadFromMongo('app_data', 'users');
+    if(mongoUsers) { users = mongoUsers; }
+    
+    console.log('✅ All MongoDB data loaded — site now universal for all visitors');
+  }catch(e){
+    console.log('Mongo load all failed:', e.message);
   }
 }
 
 async function connectMongo(uri) {
   try {
     const mongooseLib = require('mongoose');
-    let mongoose = mongooseLib;
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
-    
-    if (!mongoose.models.Store) {
-      const StoreSchema = new mongoose.Schema({
-        key: { type: String, required: true, unique: true },
-        data: { type: mongoose.Schema.Types.Mixed }
-      }, { strict: false });
-      global.Store = mongoose.model('Store', StoreSchema);
-    } else {
-      global.Store = mongoose.models.Store;
-    }
-
-    global.isMongoConnected = true;
+    mongoose = mongooseLib;
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, dbName: process.env.MONGODB_DBNAME || undefined });
+    isMongoConnected = true;
+    mongoDb = mongoose.connection.db;
     settings.database.connected = true;
     settings.database.type = 'mongodb';
-    console.log('✅ MongoDB Connected');
-    await syncFromMongo();
+    settings.database.mongoUri = uri; // Save valid URI
+    // Save to file immediately
+    try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
+    console.log('✅ MongoDB Connected — Universal persistence enabled for Vercel');
+    // Load existing data from Mongo to override file (ensures universal theme/branding/products)
+    await loadAllFromMongo();
     return true;
   } catch(e) {
     console.log('❌ MongoDB connection failed:', e.message);
-    global.isMongoConnected = false;
+    isMongoConnected = false;
     settings.database.connected = false;
+    try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
     return false;
   }
 }
 
 function isValidMongoUri(uri){
   if(!uri) return false;
-  if(uri.includes('<db_username>') || uri.includes('<db_password>') || uri.includes('<password>')) return false;
+  if(uri.includes('<db_username>') || uri.includes('<db_password>') || uri.includes('<password>') || uri.includes('<username>')) return false;
   if(uri.length < 20) return false;
+  if(!uri.startsWith('mongodb')) return false;
   return true;
 }
 
-let dbInitPromise = null;
-if (process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)) {
-  console.log('🔌 Attempting MongoDB connection from .env...');
-  dbInitPromise = connectMongo(process.env.MONGODB_URI);
-} else if(process.env.MONGODB_URI) {
-  console.log('⚠️  MongoDB URI has placeholders - skipping. Update .env with real credentials');
-} else if (settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri) && settings.database.type === 'mongodb') {
-  dbInitPromise = connectMongo(settings.database.mongoUri);
-}
-
-// Ensure DB is synced before processing any request
-app.use(async (req, res, next) => {
-  if (dbInitPromise) {
-    try { await dbInitPromise; } catch(e) {}
+// Enhanced saveSettings — saves to both file AND MongoDB for universal persistence
+const originalSaveSettings = saveSettings;
+function saveSettingsEnhanced(newSettings){
+  newSettings.database.lastBackup = new Date().toISOString();
+  // File save
+  try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
+  // Mongo save for universal persistence
+  if(isMongoConnected){
+    saveToMongo('app_data', 'settings', newSettings).then(ok=>{
+      if(ok) console.log('✅ Settings saved to MongoDB — universal for all visitors');
+    });
   }
-  next();
-});
+  return newSettings;
+}
+// Override saveSettings
+saveSettings = saveSettingsEnhanced;
+
+const originalSaveFileData = saveFileData;
+function saveFileDataEnhanced(filename, data){
+  try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
+  // Mongo save
+  if(isMongoConnected){
+    const key = filename.replace('.json','');
+    saveToMongo('app_data', key, data).then(ok=>{
+      if(ok) console.log(`✅ ${filename} saved to MongoDB — universal`);
+    });
+  }
+}
+// Override
+saveFileData = saveFileDataEnhanced;
+
+if (process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)) {
+  console.log('🔌 Attempting MongoDB connection from .env (Vercel env var)...');
+  connectMongo(process.env.MONGODB_URI);
+} else if(process.env.MONGODB_URI) {
+  console.log('⚠️  MongoDB URI has placeholders - skipping. Update .env with real credentials or set in Vercel dashboard');
+}
+if (settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri) && settings.database.type === 'mongodb' && !isMongoConnected) {
+  console.log('🔌 Attempting MongoDB connection from saved settings...');
+  connectMongo(settings.database.mongoUri);
+}
 
 // API Routes
 app.get('/api/settings', (req, res) => {
   res.json({ success: true, settings });
-});
-
-// Public settings — safe for all visitors, no admin data
-app.get('/api/public-settings', (req, res) => {
-  res.json({
-    success: true,
-    branding: settings.branding,
-    theme: settings.theme,
-    contact: settings.contact,
-    socialMedia: { instagram: settings.socialMedia?.instagram, facebook: settings.socialMedia?.facebook, whatsapp: settings.contact?.whatsapp },
-    seo: settings.seo,
-    features: settings.features,
-    shipping: { freeAbove: settings.shipping?.freeAbove, defaultFee: settings.shipping?.defaultFee }
-  });
 });
 
 app.get('/api/products', (req, res) => {
@@ -1278,23 +1308,6 @@ app.put('/api/admin/settings', (req, res) => {
   }
   saveSettings(settings);
   res.json({ success: true, settings });
-});
-
-// Live Edit Content Saving
-app.post('/api/admin/content', (req, res) => {
-  const token = req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(401).json({ success: false, message: 'Unauthorized' });
-  const user = users.find(u => u.id === verifyToken(token)?.id);
-  if (!user || (user.role !== 'admin' && user.role !== 'super_admin')) return res.status(403).json({ success: false, message: 'Forbidden' });
-
-  const { key, value } = req.body;
-  if (!key) return res.status(400).json({ success: false });
-
-  if (!settings.content) settings.content = {};
-  settings.content[key] = value;
-  
-  saveSettings(settings);
-  res.json({ success: true, message: 'Content saved' });
 });
 
 app.put('/api/admin/settings/branding', (req, res) => {
