@@ -753,6 +753,20 @@ app.get('/api/settings', (req, res) => {
   res.json({ success: true, settings });
 });
 
+// Public settings — safe for all visitors, no admin data
+app.get('/api/public-settings', (req, res) => {
+  res.json({
+    success: true,
+    branding: settings.branding,
+    theme: settings.theme,
+    contact: settings.contact,
+    socialMedia: { instagram: settings.socialMedia?.instagram, facebook: settings.socialMedia?.facebook, whatsapp: settings.contact?.whatsapp },
+    seo: settings.seo,
+    features: settings.features,
+    shipping: { freeAbove: settings.shipping?.freeAbove, defaultFee: settings.shipping?.defaultFee }
+  });
+});
+
 app.get('/api/products', (req, res) => {
   res.json({ success: true, products, settings: { branding: settings.branding, theme: settings.theme } });
 });

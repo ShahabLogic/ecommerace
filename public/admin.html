@@ -238,7 +238,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid var(--color-border); co
         <div class="status-indicator" style="margin-left:auto"><span class="status-dot green"></span><span id="roleBadge">Live</span></div>
       </div>
       <div id="superShield" style="display:none; background:linear-gradient(135deg, rgba(255,82,82,0.15), rgba(197,168,128,0.15)); border:1px solid rgba(255,82,82,0.3); padding:8px; border-radius:6px; text-align:center; margin-bottom:12px; font-size:10px; color:#FF8A80">🛡️ SUPER ADMIN • ELEVATED ACCESS • AUDIT LOGGED</div>
-      <button class="btn-sm" style="width:100%" onclick="location.reload()">Logout</button>
+      <button class="btn-sm" style="width:100%" onclick="localStorage.removeItem('luxe_token');localStorage.removeItem('luxe_role');localStorage.removeItem('luxe_user');window.location.href='/'">Logout</button>
       <div style="font-size:9px; color:var(--gray); text-align:center; margin-top:12px; letter-spacing:0.1em">v3.0 RBAC EDITION • <span id="currentRoleLabel">ADMIN</span></div>
     </div>
   </div>

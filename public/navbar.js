@@ -62,13 +62,15 @@
     nav.id = nav.id || 'mainNavbar';
     nav.classList.add('unified-navbar');
 
-    // Preserve existing logo if branded
+    // Logo — starts with default, gets replaced by API branding
     let logoEl = nav.querySelector('.logo');
     let logoHTML = '';
     if(logoEl && logoEl.innerHTML.includes('img')){
-      logoHTML = logoEl.outerHTML; // Keep branded image logo
+      logoHTML = logoEl.outerHTML;
     } else {
-      logoHTML = `<div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>`;
+      const cachedBrand = window._luxeBranding;
+      const bn = cachedBrand && cachedBrand.fullName ? cachedBrand.fullName.split(' ') : ['LUXE','NOIR'];
+      logoHTML = `<div class="logo" id="navLogo" onclick="location.href='/'"><span id="navBrand1">${bn[0]}</span><span id="navBrand2">${bn.slice(1).join(' ')}</span></div>`;
     }
 
     // Build links with active state
@@ -114,11 +116,15 @@
     let overlay = document.getElementById('mobileSidebarOverlay');
 
     if(!sidebar){
+      const b = window._luxeBranding || {};
+      const bn = (b.fullName || 'LUXE NOIR').split(' ');
+      const addr = (b.footerText || (window._luxeContact && window._luxeContact.address) || 'Lahore, Pakistan');
+      const waNum = (window._luxeContact && window._luxeContact.whatsapp || '+923001234567').replace(/[^0-9]/g,'');
       sidebar = document.createElement('div');
       sidebar.id = 'mobileSidebar';
       sidebar.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center">
-          <div class="logo" style="font-size:20px">LUXE<span>NOIR</span></div>
+          <div class="logo" id="sidebarLogo" style="font-size:20px">${bn[0]}<span>${bn.slice(1).join(' ')}</span></div>
           <button onclick="closeMobileSidebar()" style="width:36px; height:36px; border-radius:50%; border:1px solid var(--color-border, #E5DCCB); background:var(--color-bg-card, #FFFFFF); color:var(--color-text, #2B2B2B); cursor:pointer; display:grid; place-items:center">✕</button>
         </div>
         <ul class="mobile-nav-links">
@@ -128,10 +134,10 @@
           <li><a href="/login">Login / Register <span>→</span></a></li>
         </ul>
         <div class="mobile-sidebar-footer">
-          <p>📍 Lahore, Pakistan — Luxury perfumes handcrafted with French oils. 45-day maceration. COD all Pakistan via Leopards & TCS.</p>
+          <p id="sidebarFooterText">📍 ${addr}</p>
           <div style="display:flex; gap:8px; margin-top:12px">
             <button onclick="location.href='/shop'" style="flex:1; padding:12px; background:var(--color-text, #2B2B2B); color:var(--color-bg-card, #FFFFFF); border:none; border-radius:6px; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; font-weight:600; cursor:pointer">Shop Now</button>
-            <button onclick="window.open('https://wa.me/923001234567','_blank')" style="flex:1; padding:12px; background:#25D366; color:white; border:none; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer">WhatsApp</button>
+            <button id="sidebarWaBtn" onclick="window.open('https://wa.me/${waNum}','_blank')" style="flex:1; padding:12px; background:#25D366; color:white; border:none; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer">WhatsApp</button>
           </div>
         </div>
       `;
@@ -358,8 +364,11 @@
     if (cart.length === 0) return window.showToast ? window.showToast('Cart empty — Add a perfume first', 'error') : alert('Cart empty — Add a perfume first');
     const itemsText = cart.map(i => `${i.name} (${i.size}) x${i.qty} = Rs. ${i.price * i.qty}`).join('%0A');
     const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-    const msg = `Hi LUXE NOIR! I want to order:%0A%0A${itemsText}%0A%0A*Total: Rs. ${total}*%0A%0APlease confirm my order.`;
-    window.open(`https://wa.me/923001234567?text=${msg}`, '_blank');
+    const brand = (window._luxeBranding && window._luxeBranding.fullName) || 'LUXE NOIR';
+    const waRaw = (window._luxeContact && window._luxeContact.whatsapp) || '+923001234567';
+    const waNum = waRaw.replace(/[^0-9]/g,'');
+    const msg = `Hi ${brand}! I want to order:%0A%0A${itemsText}%0A%0A*Total: Rs. ${total}*%0A%0APlease confirm my order.`;
+    window.open(`https://wa.me/${waNum}?text=${msg}`, '_blank');
   };
 
   window.openMobileSidebar = function(){
@@ -418,11 +427,77 @@
   };
 
   window.logoutUser = function() {
-    localStorage.removeItem('luxe_token'); 
-    localStorage.removeItem('luxe_role'); 
-    localStorage.removeItem('luxe_user'); 
-    location.reload();
+    localStorage.removeItem('luxe_token');
+    localStorage.removeItem('luxe_role');
+    localStorage.removeItem('luxe_user');
+    // Redirect to home — NOT reload so admin panel state clears properly
+    window.location.href = '/';
   };
+
+  // Fetch and apply global settings (branding, contact) for ALL visitors
+  function applyGlobalBrandingFromAPI(data) {
+    if (!data) return;
+    const b = data.branding || {};
+    const c = data.contact || {};
+
+    window._luxeBranding = b;
+    window._luxeContact  = c;
+
+    // -- Update nav logo --
+    const navLogo = document.getElementById('navLogo') || document.querySelector('nav .logo');
+    if (navLogo && !navLogo.querySelector('img') && b.fullName) {
+      const parts = b.fullName.split(' ');
+      navLogo.innerHTML = `<span>${parts[0]}</span><span>${parts.slice(1).join(' ')}</span>`;
+    }
+
+    // -- Update mobile sidebar logo --
+    const sidebarLogo = document.getElementById('sidebarLogo');
+    if (sidebarLogo && b.fullName) {
+      const parts = b.fullName.split(' ');
+      sidebarLogo.innerHTML = `${parts[0]}<span>${parts.slice(1).join(' ')}</span>`;
+    }
+
+    // -- Update mobile sidebar footer text --
+    const sidebarFooter = document.getElementById('sidebarFooterText');
+    if (sidebarFooter) {
+      const addr = b.footerText || c.address || '';
+      if (addr) sidebarFooter.textContent = '📍 ' + addr;
+    }
+
+    // -- Update WhatsApp buttons --
+    if (c.whatsapp) {
+      const waNum = c.whatsapp.replace(/[^0-9]/g,'');
+      document.querySelectorAll('[id*="WaBtn"], [onclick*="wa.me"]').forEach(btn => {
+        btn.onclick = () => window.open(`https://wa.me/${waNum}`, '_blank');
+      });
+    }
+
+    // -- Update welcome dropdown brand name --
+    document.querySelectorAll('[data-brand-name]').forEach(el => {
+      if (b.fullName) el.textContent = b.fullName;
+    });
+
+    // -- Update page title if it has old brand --
+    if (b.fullName && document.title.match(/LUXE NOIR/i)) {
+      document.title = document.title.replace(/LUXE NOIR/gi, b.fullName);
+    }
+
+    console.log('✅ Branding applied globally:', b.fullName || 'default');
+  }
+
+  // Load settings right away — no auth needed
+  fetch('/api/public-settings').then(r=>r.json()).then(data=>{
+    if (!data.success) return;
+    applyGlobalBrandingFromAPI(data);
+    // Rebuild nav with brand after fetch
+    const nav = document.querySelector('nav#mainNavbar');
+    if (nav) { nav.dataset.unified = 'false'; createUnifiedNavbar(); }
+  }).catch(()=>{});
+
+  // Also re-apply when theme.js fires luxeSettingsLoaded
+  window.addEventListener('luxeSettingsLoaded', e => {
+    applyGlobalBrandingFromAPI(e.detail);
+  });
 
   // Init
   if(document.readyState === 'loading'){
@@ -432,10 +507,10 @@
     window.updateGlobalCart();
   }
 
-  // Re-apply on theme change
+  // Re-apply on theme change (rebuild nav colors)
   window.addEventListener('themeChanged', ()=>{
     const nav = document.querySelector('nav#mainNavbar');
-    if(nav) nav.dataset.unified = 'false'; // Force re-check colors
+    if(nav) nav.dataset.unified = 'false';
   });
 })();
 
