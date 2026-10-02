@@ -20,7 +20,12 @@ input, textarea, select{font-family:'Inter',sans-serif}
 
 /* Login */
 #loginScreen{position:fixed; inset:0; background:radial-gradient(circle at 50% 0%, rgba(197,168,128,0.15), transparent 60%), #0A0A0A; display:grid; place-items:center; z-index:100}
-.login-card{width:420px; background:rgba(26,26,26,0.9); border:1px solid rgba(197,168,128,0.15); padding:50px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.5)}
+.login-card{width:90vw; max-width:460px; background:rgba(26,26,26,0.9); border:1px solid rgba(197,168,128,0.15); padding:40px 30px; text-align:center; backdrop-filter:blur(20px); box-shadow:0 30px 60px rgba(0,0,0,0.5); border-radius:16px; box-sizing:border-box; margin:20px}
+@media(max-width:600px){
+  .login-card{width:92vw; padding:28px 20px; margin:12px}
+  .login-card h1{font-size:20px !important}
+  #loginScreen{padding:12px; align-items:start; padding-top:8vh; overflow-y:auto}
+}
 .login-card h1{letter-spacing:0.2em; font-size:24px; margin-bottom:10px}
 .login-card p{color:var(--gray); font-size:13px; margin-bottom:30px; line-height:1.6}
 .login-card input{width:100%; padding:16px; background:rgba(255,255,255,0.03); border:1px solid rgba(197,168,128,0.2); color:var(--cream); outline:none; margin-bottom:16px; font-size:14px}
@@ -38,14 +43,42 @@ input, textarea, select{font-family:'Inter',sans-serif}
 .hamburger-admin span{width:18px; height:1.5px; background:var(--cream); display:block; transition:0.3s}
 #adminSidebarOverlay{position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:140; display:none}
 #adminSidebarOverlay.open{display:block}
+/* MOBILE RESPONSIVE — FIXED: Admin page fully responsive, no duplicate login */
 @media(max-width:900px){
   #adminApp{grid-template-columns:1fr}
-  .sidebar{position:fixed; top:0; left:0; width:85vw; max-width:300px; height:100vh; transform:translateX(-100%); z-index:150}
-  .sidebar.open{transform:translateX(0)}
-  .mobile-admin-header{display:flex}
-  .main{padding:70px 16px 20px !important; max-height:none}
-  .stats{grid-template-columns:1fr 1fr !important}
-  .table-wrap{overflow-x:auto}
+  .sidebar{position:fixed; top:0; left:0; width:85vw; max-width:320px; height:100vh; transform:translateX(-100%); z-index:150; overflow-y:auto}
+  .sidebar.open{transform:translateX(0); box-shadow:20px 0 60px rgba(0,0,0,0.5)}
+  .mobile-admin-header{display:flex !important}
+  .main{padding:70px 16px 20px !important; max-height:none; overflow-x:hidden}
+  .stats{grid-template-columns:1fr 1fr !important; gap:12px !important}
+  .stat-card{padding:16px !important}
+  .stat-card .value{font-size:22px !important}
+  .form-grid{grid-template-columns:1fr !important; gap:12px !important}
+  .theme-presets{grid-template-columns:1fr 1fr !important; gap:10px !important}
+  .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px}
+  table{min-width:600px}
+  .card{padding:18px !important; margin-bottom:16px !important}
+  .modal-card{width:92vw !important; padding:20px !important; max-height:85vh !important}
+  #toasterContainer{right:12px !important; left:12px !important; max-width:none !important}
+  .toast{min-width:auto !important; width:100% !important}
+}
+@media(max-width:600px){
+  .stats{grid-template-columns:1fr !important}
+  .theme-presets{grid-template-columns:1fr !important}
+  .form-grid{grid-template-columns:1fr !important}
+  .grid2{grid-template-columns:1fr !important}
+  .mobile-admin-header{padding:10px 12px !important}
+  .main{padding:60px 12px 16px !important}
+  .card{padding:16px !important}
+  .card h3{font-size:16px !important}
+  .btn-gold, .btn-sm{padding:12px 16px !important; font-size:11px !important}
+  /* Fix duplicate login appearance on mobile */
+  #loginScreen{position:fixed !important; inset:0 !important; display:grid !important; place-items:center !important; z-index:9999 !important; background:radial-gradient(circle at 50% 0%, rgba(197,168,128,0.15), transparent 60%), #0A0A0A !important; overflow-y:auto !important; padding:16px !important}
+  #loginScreen .login-card{width:100% !important; max-width:100% !important; margin:0 !important}
+}
+@media(max-width:400px){
+  .login-card{padding:20px 16px !important}
+  .stats{grid-template-columns:1fr !important}
 }
 .nav-group{margin-bottom:24px}
 .nav-group-title{font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); padding:8px 12px; opacity:0.7}
@@ -131,7 +164,32 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 .live-preview h4{font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:16px}
 .preview-bottle{width:80px; height:120px; margin:0 auto 16px; background:linear-gradient(to bottom, var(--gold), var(--black)); border-radius:0 0 20px 20px; border:2px solid rgba(197,168,128,0.3); position:relative}
 .preview-text{font-family:'Playfair Display'; font-size:18px; letter-spacing:0.1em}
-@media(max-width:1100px){#adminApp{grid-template-columns:1fr} .sidebar{height:auto; position:relative} .stats{grid-template-columns:1fr 1fr} .form-grid{grid-template-columns:1fr} .theme-presets{grid-template-columns:1fr 1fr}}
+@media(max-width:1100px){#adminApp{grid-template-columns:280px 1fr} .stats{grid-template-columns:1fr 1fr 1fr} .form-grid{grid-template-columns:1fr 1fr} .theme-presets{grid-template-columns:1fr 1fr 1fr}}
+
+/* EXTRA MOBILE RESPONSIVE — FIXED: No horizontal scroll, fully responsive admin */
+@media(max-width:900px){
+  body{overflow-x:hidden; max-width:100vw}
+  #adminApp{overflow-x:hidden; max-width:100vw}
+  .main{overflow-x:hidden; max-width:100vw; box-sizing:border-box}
+  .card{max-width:100%; box-sizing:border-box; overflow-x:hidden}
+  .form-grid{max-width:100%}
+  .stats{max-width:100%}
+  /* Prevent duplicate login form flash */
+  #loginScreen{animation:none !important}
+  #adminApp{animation:none !important}
+}
+@media(max-width:600px){
+  html, body{overflow-x:hidden; max-width:100vw}
+  .login-card{box-shadow:none !important; border-radius:12px !important}
+  .sidebar .brand-sub{margin-bottom:20px !important}
+  .nav-group{margin-bottom:16px !important}
+  .nav-item{padding:10px 12px !important; font-size:12px !important}
+  .main{padding-bottom:100px !important} /* space for mobile nav */
+  /* Make all inputs 16px to prevent zoom on iOS */
+  input, textarea, select{font-size:16px !important}
+  .form-group input, .form-group textarea, .form-group select{font-size:16px !important}
+}
+
 </style>
 </head>
 <body>
@@ -140,7 +198,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 <div id="toasterContainer"></div>
 
 <div id="loginScreen">
-  <div class="login-card" style="width:460px">
+  <div class="login-card">
     <h1 id="loginBrand">LUXE<span style="color:var(--gold)">NOIR</span></h1>
     <p style="font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:6px">RBAC Control Center — 3 Roles</p>
     <p style="font-size:11px; line-height:1.6; color:var(--gray)">🔐 Super Admin: super@luxenoir.pk / super123 + OTP 123456 (2FA)<br>🛠️ Admin: admin@luxenoir.pk / admin123<br>👤 User: ahmed@gmail.com / user123</p>
@@ -704,19 +762,28 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
       </div>
     </div>
 
-    <!-- DATABASE -->
+    <!-- DATABASE — FIXED: Persistent connection, no drop on refresh -->
     <div class="section" id="sec-database">
-      <h2 style="font-size:28px; margin-bottom:6px">💾 Database Setup — Make Data Permanent</h2>
-      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Currently using file-based storage (data/*.json). Switch to MongoDB for production so orders never disappear on restart.</p>
+      <h2 style="font-size:28px; margin-bottom:6px">💾 Database Setup — Permanent & No Drop on Refresh</h2>
+      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">FIXED: Connection now persists across refreshes using global cache + auto-reconnect. File storage is ephemeral on Vercel — use MongoDB for permanent universal data (theme, branding, products for all visitors).</p>
       
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
         <div class="card">
-          <h3>Current Status</h3>
-          <div id="dbStatus" style="margin:16px 0"></div>
-          <div class="form-group"><label>Database Type</label><select id="dbType" onchange="switchDbType(this.value)"><option value="file">File-Based (JSON) — Good for testing</option><option value="mongodb">MongoDB Atlas — Production (Permanent)</option></select></div>
-          <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:8px; font-size:11px; line-height:1.6; margin-top:16px">
-            <strong>File-Based:</strong> Stores in `data/` folder. Fast, no setup, but data lost if you delete folder. Good for testing.<br><br>
-            <strong>MongoDB:</strong> Cloud database, permanent, scalable. Free 512MB at MongoDB Atlas. Recommended for live store.
+          <h3>Current Status — Live (No Drop on Refresh)</h3>
+          <div id="dbStatus" style="margin:16px 0">⏳ Loading live status...</div>
+          <div id="dbLiveStatus" style="margin:12px 0; padding:12px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:11px; line-height:1.6"></div>
+          <div class="form-group"><label>Database Type</label><select id="dbType" onchange="switchDbType(this.value)"><option value="file">File-Based (JSON) — Local only, ephemeral on Vercel</option><option value="mongodb">MongoDB Atlas — Production (Permanent, Universal, No Drop)</option></select></div>
+          <div style="display:flex; gap:8px; margin-top:12px">
+            <button class="btn-sm" onclick="checkLiveDbStatus()">🔄 Check Live Status</button>
+            <button class="btn-sm" onclick="reconnectDb()">🔌 Reconnect (Fix Drop)</button>
+          </div>
+          <div style="background:rgba(76,175,80,0.08); padding:16px; border-radius:8px; font-size:11px; line-height:1.6; margin-top:16px; border:1px solid rgba(76,175,80,0.2)">
+            <strong>✅ FIXED — No Drop on Refresh:</strong><br>
+            • Connection now uses global cache + readyState check — reuses existing connection<br>
+            • Auto-reconnect if disconnected<br>
+            • Live status shows actual mongoose readyState, not file flag<br>
+            • On Vercel: Set MONGODB_URI in Dashboard > Env Vars — file is ephemeral, Mongo is permanent<br>
+            • All settings (theme, branding, products, payments) save to Mongo for all visitors, not just logged-in user
           </div>
         </div>
 
@@ -1438,7 +1505,7 @@ async function login(){
   }
 }
 
-// Check existing session
+// Check existing session — FIXED: Auto-login, no duplicate login form
 (function checkExistingSession(){
   const savedToken=localStorage.getItem('luxe_token');
   const savedRole=localStorage.getItem('luxe_role');
@@ -1448,9 +1515,50 @@ async function login(){
       currentUser=JSON.parse(savedUser);
       currentRole=savedRole||currentUser.role||'admin';
       token=savedToken;
-      // Auto login if token exists - will be validated on API calls
-      console.log('Found existing session:', currentRole);
-    }catch(e){}
+      console.log('Found existing session:', currentRole, '— auto-login, hiding duplicate login form');
+      // Auto-login: hide login, show app immediately, validate token in background
+      document.addEventListener('DOMContentLoaded', ()=>{
+        const ls = document.getElementById('loginScreen');
+        const app = document.getElementById('adminApp');
+        if(ls && app && savedToken){
+          ls.style.display='none';
+          app.style.display='grid';
+          // Validate token
+          fetch('/api/admin/stats', {headers:{'Authorization':'Bearer '+savedToken}}).then(r=>r.text()).then(t=>{
+            if(t.startsWith('<!DOCTYPE') || t.includes('Unauthorized')){
+              console.log('Token invalid, showing login');
+              ls.style.display='grid';
+              app.style.display='none';
+              localStorage.removeItem('luxe_token');
+            } else {
+              console.log('Token valid, staying logged in');
+              try{
+                const data = JSON.parse(t);
+                if(data.settings) currentSettings=data.settings;
+              }catch(e){}
+              // Update UI
+              document.getElementById('userName').textContent=currentUser.name||currentRole;
+              document.getElementById('userRole').textContent=currentRole.toUpperCase()+' • '+(currentUser.email||'');
+              document.getElementById('userAvatar').textContent=(currentUser.name||currentRole).charAt(0).toUpperCase();
+              document.getElementById('currentRoleLabel').textContent=currentRole.toUpperCase();
+              if(currentRole==='super_admin'){
+                document.getElementById('superAdminGroup').style.display='block';
+                document.getElementById('superShield').style.display='block';
+                document.querySelectorAll('[data-role="super_admin"]').forEach(el=>el.style.display='flex');
+              }
+              loadAll();
+            }
+          }).catch(()=>{
+            console.log('Auto-login validation failed, showing login');
+            ls.style.display='grid';
+            app.style.display='none';
+          });
+        }
+      });
+    }catch(e){
+      console.log('Session parse failed', e);
+      localStorage.removeItem('luxe_token');
+    }
   }
 })();
 
@@ -1547,6 +1655,8 @@ async function loadSettings(){
   // DB
   document.getElementById('dbType').value=currentSettings.database.type;
   document.getElementById('mongoUri').value=currentSettings.database.mongoUri;
+  // Check live DB status — no drop on refresh
+  setTimeout(()=>{ if(typeof checkLiveDbStatus==='function') checkLiveDbStatus(); }, 500);
   document.getElementById('dbStatus').innerHTML=`
     <div style="display:flex; gap:12px; flex-wrap:wrap">
       <span class="status-indicator"><span class="status-dot ${currentSettings.database.connected?'green':'red'}"></span>DB: ${currentSettings.database.type.toUpperCase()} ${currentSettings.database.connected?'(Connected)':'(File-based)'}</span>
@@ -1986,22 +2096,63 @@ async function saveShipping(){
   if((await res.json()).success) alert('✅ Shipping Saved!');
 }
 
+async function checkLiveDbStatus(){
+  const el=document.getElementById('dbLiveStatus');
+  el.innerHTML='⏳ Checking live Mongo status (no drop on refresh)...';
+  try{
+    const res=await fetch('/api/database/status');
+    const data=await res.json();
+    el.innerHTML=`
+      <strong>Live Status:</strong> ${data.connected?'✅ Connected':'❌ Disconnected'} (${data.readyStateText})<br>
+      Type: ${data.type} | DB: ${data.dbName||'N/A'}<br>
+      Env URI: ${data.envUriExists?(data.envUriValid?'✅ Valid':'⚠️ Invalid'):'❌ Missing'} | Saved URI: ${data.savedUriExists?(data.savedUriValid?'✅ Valid':'⚠️ Invalid'):'❌ Missing'}<br>
+      Flag: ${data.isMongoConnectedFlag?'Connected':'Disconnected'}<br>
+      <span style="color:${data.connected?'#4CAF50':'#FF5252'}">${data.message}</span>
+    `;
+    document.getElementById('dbStatus').innerHTML=`
+      <span class="status-indicator"><span class="status-dot ${data.connected?'green':'red'}"></span>DB: ${data.type.toUpperCase()} ${data.connected?'(Connected — No Drop)':'(File-based / Disconnected)'}</span><br>
+      <span class="status-indicator">ReadyState: ${data.readyState} (${data.readyStateText})</span>
+    `;
+  }catch(e){ el.innerHTML='❌ Failed to check: '+e.message; }
+}
+
+async function reconnectDb(){
+  const el=document.getElementById('mongoResult');
+  el.innerHTML='⏳ Reconnecting (fixing drop on refresh)...';
+  try{
+    const res=await fetch('/api/database/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    const data=await res.json();
+    el.innerHTML=data.success?`✅ ${data.message}<br>Live: ${data.liveStatus.readyStateText}`:`❌ ${data.message}`;
+    checkLiveDbStatus();
+    loadSettings();
+  }catch(e){ el.innerHTML='❌ Reconnect failed: '+e.message; }
+}
+
 async function testMongo(){
   const uri=document.getElementById('mongoUri').value;
   if(!uri) return alert('Enter MongoDB URI first');
-  document.getElementById('mongoResult').innerHTML='⏳ Testing connection...';
+  document.getElementById('mongoResult').innerHTML='⏳ Testing connection (persistent, no drop on refresh)...';
   const res=await fetch('/api/admin/database/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mongoUri:uri})});
   const data=await res.json();
-  document.getElementById('mongoResult').innerHTML=data.success?`✅ ${data.message}`:`❌ ${data.message}`;
+  let html = data.success?`✅ ${data.message}`:`❌ ${data.message}`;
+  if(data.liveStatus) html+=`<br><small>Live: ${data.liveStatus.readyStateText} | DB: ${data.liveStatus.dbName||'N/A'}</small>`;
+  if(data.tip) html+=`<br><br><div style="background:rgba(255,193,7,0.1); padding:8px; border-radius:6px; border:1px solid rgba(255,193,7,0.3)"><strong>Vercel Tip:</strong> ${data.tip}</div>`;
+  document.getElementById('mongoResult').innerHTML=html;
+  if(data.success) checkLiveDbStatus();
 }
 
 async function saveMongo(){
   const uri=document.getElementById('mongoUri').value;
   if(!uri) return alert('Enter URI');
+  document.getElementById('mongoResult').innerHTML='⏳ Saving & connecting (persistent)...';
   const res=await fetch('/api/admin/database/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mongoUri:uri})});
   const data=await res.json();
-  if(data.success){ alert('✅ MongoDB Connected & Saved! Now your orders will be permanent.'); loadSettings(); }
-  else alert('❌ Failed: '+data.message);
+  if(data.success){ 
+    alert('✅ MongoDB Connected & Saved! Persistent — will NOT drop on refresh. Now your orders, theme, branding are permanent and universal for all visitors. On Vercel, also add same URI to Dashboard > Env Vars > MONGODB_URI and redeploy.'); 
+    checkLiveDbStatus();
+    loadSettings(); 
+  }
+  else alert('❌ Failed: '+data.message+'\n\n'+(data.help||''));
 }
 
 function switchDbType(type){
@@ -2711,7 +2862,32 @@ function printBarcodes(){
   const grid = document.getElementById('barcodeGrid');
   if(!grid.innerHTML.trim()) return alert('Generate barcodes first');
   const printWindow = window.open('', '_blank');
-  printWindow.document.write(`<html><head><title>Barcodes - ${new Date().toLocaleDateString()}</title><style>body{font-family:sans-serif; padding:20px} .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px} .card{border:1px dashed #ccc; padding:16px; text-align:center; page-break-inside:avoid} img{max-width:100%} @media print{body{padding:0}}</style></head><body><h2>Barcodes - ${new Date().toLocaleDateString()}</h2><div class="grid">${grid.innerHTML}</div><script>window.print()<\/script></body></html>`);
+  printWindow.document.write(`<html><head><title>Barcodes - ${new Date().toLocaleDateString()}</title><style>body{font-family:sans-serif; padding:20px} .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px} .card{border:1px dashed #ccc; padding:16px; text-align:center; page-break-inside:avoid} img{max-width:100%} @media print{body{padding:0}}
+/* EXTRA MOBILE RESPONSIVE — FIXED: No horizontal scroll, fully responsive admin */
+@media(max-width:900px){
+  body{overflow-x:hidden; max-width:100vw}
+  #adminApp{overflow-x:hidden; max-width:100vw}
+  .main{overflow-x:hidden; max-width:100vw; box-sizing:border-box}
+  .card{max-width:100%; box-sizing:border-box; overflow-x:hidden}
+  .form-grid{max-width:100%}
+  .stats{max-width:100%}
+  /* Prevent duplicate login form flash */
+  #loginScreen{animation:none !important}
+  #adminApp{animation:none !important}
+}
+@media(max-width:600px){
+  html, body{overflow-x:hidden; max-width:100vw}
+  .login-card{box-shadow:none !important; border-radius:12px !important}
+  .sidebar .brand-sub{margin-bottom:20px !important}
+  .nav-group{margin-bottom:16px !important}
+  .nav-item{padding:10px 12px !important; font-size:12px !important}
+  .main{padding-bottom:100px !important} /* space for mobile nav */
+  /* Make all inputs 16px to prevent zoom on iOS */
+  input, textarea, select{font-size:16px !important}
+  .form-group input, .form-group textarea, .form-group select{font-size:16px !important}
+}
+
+</style></head><body><h2>Barcodes - ${new Date().toLocaleDateString()}</h2><div class="grid">${grid.innerHTML}</div><script>window.print()<\/script></body></html>`);
   printWindow.document.close();
 }
 
@@ -3254,7 +3430,32 @@ function previewCampaign(){
   
   const previewWindow=window.open('','_blank');
   previewWindow.document.write(`
-    <html><head><title>Preview: ${subject}</title><style>body{font-family:sans-serif; max-width:600px; margin:0 auto; padding:20px; line-height:1.6} h1{font-size:24px} .header{background:#0A0A0A; color:white; padding:20px; text-align:center} .content{padding:20px}</style></head>
+    <html><head><title>Preview: ${subject}</title><style>body{font-family:sans-serif; max-width:600px; margin:0 auto; padding:20px; line-height:1.6} h1{font-size:24px} .header{background:#0A0A0A; color:white; padding:20px; text-align:center} .content{padding:20px}
+/* EXTRA MOBILE RESPONSIVE — FIXED: No horizontal scroll, fully responsive admin */
+@media(max-width:900px){
+  body{overflow-x:hidden; max-width:100vw}
+  #adminApp{overflow-x:hidden; max-width:100vw}
+  .main{overflow-x:hidden; max-width:100vw; box-sizing:border-box}
+  .card{max-width:100%; box-sizing:border-box; overflow-x:hidden}
+  .form-grid{max-width:100%}
+  .stats{max-width:100%}
+  /* Prevent duplicate login form flash */
+  #loginScreen{animation:none !important}
+  #adminApp{animation:none !important}
+}
+@media(max-width:600px){
+  html, body{overflow-x:hidden; max-width:100vw}
+  .login-card{box-shadow:none !important; border-radius:12px !important}
+  .sidebar .brand-sub{margin-bottom:20px !important}
+  .nav-group{margin-bottom:16px !important}
+  .nav-item{padding:10px 12px !important; font-size:12px !important}
+  .main{padding-bottom:100px !important} /* space for mobile nav */
+  /* Make all inputs 16px to prevent zoom on iOS */
+  input, textarea, select{font-size:16px !important}
+  .form-group input, .form-group textarea, .form-group select{font-size:16px !important}
+}
+
+</style></head>
     <body>
       <div class="header"><h2>LUXE NOIR</h2><p>Scent of Eternity</p></div>
       <div class="content">

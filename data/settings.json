@@ -254,10 +254,10 @@
     "tcsApiKey": ""
   },
   "database": {
-    "type": "file",
-    "mongoUri": "",
+    "type": "mongodb",
+    "mongoUri": "mongodb+srv://shahabahhmed6_db_user:obWbfuJOjwYdkf4G@perfume.sn6194b.mongodb.net/perfume?appName=perfume&compressors=zlib&retryWrites=true&w=majority",
     "connected": false,
-    "lastBackup": "2026-10-02T20:43:25.309Z"
+    "lastBackup": "2026-10-02T21:05:45.174Z"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",

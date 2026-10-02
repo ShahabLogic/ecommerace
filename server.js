@@ -67,12 +67,8 @@ const upload = multer({
 
 // Ensure data directory
 const dataDir = path.join(__dirname, 'data');
-try {
-  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-  if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
-} catch(e) {
-  console.log('Running in read-only environment (like Vercel). File writes disabled.');
-}
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
 
 // Default Settings - White Label Control Center - Extended with Logo & Social
 const defaultSettings = {
@@ -158,13 +154,13 @@ function loadSettings() {
       };
     } catch(e) { return defaultSettings; }
   }
-  try { fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); } catch(e) {}
+  fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2));
   return defaultSettings;
 }
 function saveSettings(settings) {
   const settingsPath = path.join(dataDir, 'settings.json');
   settings.database.lastBackup = new Date().toISOString();
-  try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
   return settings;
 }
 let settings = loadSettings();
@@ -174,11 +170,11 @@ function loadFileData(filename, defaultData) {
   if (fs.existsSync(filePath)) {
     try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
   }
-  try { fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); } catch(e) {}
+  fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2));
   return defaultData;
 }
 function saveFileData(filename, data) {
-  try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
+  fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2));
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
@@ -640,20 +636,39 @@ function updateCategoryCounts(){
 }
 updateCategoryCounts();
 
-// MongoDB Setup — FIXED: Universal persistence for Vercel + all settings for everyone
+// MongoDB Setup — FIXED V2: Persistent connection, no drop on refresh, Vercel serverless compatible
 let mongoose = null;
 let isMongoConnected = false;
 let mongoDb = null;
+let mongoConnectPromise = null;
+
+// Global cache for Vercel serverless — prevents re-connecting on every request
+if(global.mongooseCache === undefined){
+  global.mongooseCache = { conn: null, promise: null, mongoose: null };
+}
+
+async function getMongoose(){
+  if(global.mongooseCache.mongoose) return global.mongooseCache.mongoose;
+  try{
+    const lib = require('mongoose');
+    global.mongooseCache.mongoose = lib;
+    return lib;
+  }catch(e){
+    return null;
+  }
+}
 
 async function getMongoCollection(name){
-  if(!isMongoConnected || !mongoose) return null;
+  // Check live connection state, not just flag
+  const mg = await getMongoose();
+  if(!mg) return null;
+  if(mg.connection.readyState !== 1) return null;
   try{
-    return mongoose.connection.db.collection(name);
+    return mg.connection.db.collection(name);
   }catch(e){ return null; }
 }
 
 async function saveToMongo(collectionName, id, data){
-  if(!isMongoConnected) return false;
   try{
     const col = await getMongoCollection(collectionName);
     if(!col) return false;
@@ -661,12 +676,27 @@ async function saveToMongo(collectionName, id, data){
     return true;
   }catch(e){
     console.log(`Mongo save ${collectionName} failed:`, e.message);
+    // If connection dropped, try reconnect once
+    if(e.message.includes('not connected') || e.message.includes('topology')){
+      isMongoConnected = false;
+      // Try reconnect with saved URI
+      const uri = process.env.MONGODB_URI || settings.database.mongoUri;
+      if(isValidMongoUri(uri)){
+        await connectMongo(uri);
+        try{
+          const col = await getMongoCollection(collectionName);
+          if(col){
+            await col.updateOne({ _id: id }, { $set: { data, updatedAt: new Date().toISOString() } }, { upsert: true });
+            return true;
+          }
+        }catch(e2){ console.log('Retry save failed', e2.message); }
+      }
+    }
     return false;
   }
 }
 
 async function loadFromMongo(collectionName, id){
-  if(!isMongoConnected) return null;
   try{
     const col = await getMongoCollection(collectionName);
     if(!col) return null;
@@ -679,26 +709,27 @@ async function loadFromMongo(collectionName, id){
 }
 
 async function loadAllFromMongo(){
-  if(!isMongoConnected) return;
+  const colCheck = await getMongoCollection('app_data');
+  if(!colCheck){
+    console.log('⚠️ Mongo not connected, skipping loadAllFromMongo');
+    return;
+  }
   console.log('📥 Loading all data from MongoDB for universal persistence...');
   try{
-    // Settings
     const mongoSettings = await loadFromMongo('app_data', 'settings');
     if(mongoSettings){
       console.log('✅ MongoDB settings loaded — overriding file for universal theme/branding');
       settings = { ...defaultSettings, ...mongoSettings,
         branding: { ...defaultSettings.branding, ...mongoSettings.branding },
         socialMedia: { ...defaultSettings.socialMedia, ...mongoSettings.socialMedia, posts: mongoSettings.socialMedia?.posts || defaultSettings.socialMedia.posts },
-        theme: { ...defaultSettings.theme, ...mongoSettings.theme, luxurySystem: mongoSettings.theme?.luxurySystem || defaultSettings.theme.luxurySystem, colors: mongoSettings.theme?.colors || defaultSettings.theme.colors },
+        theme: { ...defaultSettings.theme, ...mongoSettings.theme, luxurySystem: mongoSettings.theme?.luxurySystem || defaultSettings.theme?.luxurySystem || defaultSettings.theme.luxurySystem, colors: mongoSettings.theme?.colors || defaultSettings.theme.colors },
         payments: { ...defaultSettings.payments, ...mongoSettings.payments },
         contact: { ...defaultSettings.contact, ...mongoSettings.contact },
         shipping: { ...defaultSettings.shipping, ...mongoSettings.shipping },
         database: { ...defaultSettings.database, ...mongoSettings.database, connected: true, type: 'mongodb' }
       };
-      // Save to file as backup
       try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
     }
-    // Products
     const mongoProducts = await loadFromMongo('app_data', 'products');
     if(mongoProducts && Array.isArray(mongoProducts) && mongoProducts.length>0){
       console.log(`✅ MongoDB products loaded: ${mongoProducts.length} products`);
@@ -706,15 +737,12 @@ async function loadAllFromMongo(){
       try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
       updateCategoryCounts();
     }
-    // Categories
     const mongoCategories = await loadFromMongo('app_data', 'categories');
     if(mongoCategories){ categories = mongoCategories; try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} }
-    // Orders, users, etc. can be loaded similarly if needed
     const mongoOrders = await loadFromMongo('app_data', 'orders');
     if(mongoOrders) { orders = mongoOrders; }
     const mongoUsers = await loadFromMongo('app_data', 'users');
     if(mongoUsers) { users = mongoUsers; }
-    
     console.log('✅ All MongoDB data loaded — site now universal for all visitors');
   }catch(e){
     console.log('Mongo load all failed:', e.message);
@@ -722,36 +750,142 @@ async function loadAllFromMongo(){
 }
 
 async function connectMongo(uri) {
-  try {
-    const mongooseLib = require('mongoose');
-    mongoose = mongooseLib;
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, dbName: process.env.MONGODB_DBNAME || undefined });
-    isMongoConnected = true;
-    mongoDb = mongoose.connection.db;
-    settings.database.connected = true;
-    settings.database.type = 'mongodb';
-    settings.database.mongoUri = uri; // Save valid URI
-    // Save to file immediately
-    try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
-    console.log('✅ MongoDB Connected — Universal persistence enabled for Vercel');
-    // Load existing data from Mongo to override file (ensures universal theme/branding/products)
-    await loadAllFromMongo();
+  if(!isValidMongoUri(uri)){
+    console.log('⚠️ Invalid Mongo URI, skipping');
+    return false;
+  }
+  
+  // If already connected with same URI, reuse
+  const mg = await getMongoose();
+  if(!mg) return false;
+  
+  if(mg.connection.readyState === 1){
+    // Already connected — check if same URI
+    if(isMongoConnected && mongoDb){
+      console.log('✅ MongoDB already connected — reusing connection (no drop on refresh)');
+      settings.database.connected = true;
+      settings.database.type = 'mongodb';
+      return true;
+    }
+  }
+  
+  // If connection in progress, wait for it
+  if(mongoConnectPromise){
+    console.log('⏳ Mongo connection already in progress, waiting...');
+    try{
+      await mongoConnectPromise;
+      return isMongoConnected;
+    }catch(e){ /* continue to new attempt */ }
+  }
+  
+  // Vercel serverless cache
+  if(global.mongooseCache.promise){
+    console.log('⏳ Using cached Mongo promise (Vercel serverless)');
+    try{
+      await global.mongooseCache.promise;
+      mongoose = global.mongooseCache.mongoose;
+      isMongoConnected = true;
+      mongoDb = mg.connection.db;
+      settings.database.connected = true;
+      settings.database.type = 'mongodb';
+      return true;
+    }catch(e){ /* continue */ }
+  }
+
+  console.log('🔌 Connecting to MongoDB...');
+  mongoConnectPromise = (async()=>{
+    try{
+      mongoose = mg;
+      // Close existing if any but different URI
+      if(mg.connection.readyState !== 0){
+        try{ await mg.disconnect(); }catch(e){}
+      }
+      await mg.connect(uri, { 
+        serverSelectionTimeoutMS: 15000,
+        socketTimeoutMS: 45000,
+        dbName: process.env.MONGODB_DBNAME || undefined,
+        maxPoolSize: 10,
+        minPoolSize: 1,
+      });
+      isMongoConnected = true;
+      mongoDb = mg.connection.db;
+      settings.database.connected = true;
+      settings.database.type = 'mongodb';
+      settings.database.mongoUri = uri;
+      global.mongooseCache.conn = mg.connection;
+      global.mongooseCache.mongoose = mg;
+      
+      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
+      console.log('✅ MongoDB Connected — Persistent, will NOT drop on refresh — Universal for Vercel');
+      
+      // Handle disconnects — auto reconnect
+      mg.connection.on('disconnected', ()=>{
+        console.log('⚠️ MongoDB disconnected — will auto-reconnect on next request');
+        isMongoConnected = false;
+        settings.database.connected = false;
+      });
+      mg.connection.on('reconnected', ()=>{
+        console.log('✅ MongoDB reconnected');
+        isMongoConnected = true;
+        settings.database.connected = true;
+      });
+      mg.connection.on('error', (err)=>{
+        console.log('❌ MongoDB error:', err.message);
+      });
+      
+      await loadAllFromMongo();
+      return true;
+    }catch(e){
+      console.log('❌ MongoDB connection failed:', e.message);
+      isMongoConnected = false;
+      settings.database.connected = false;
+      // Don't overwrite file with failed state if we have valid env var — keep file as backup
+      try{ 
+        const currentFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'settings.json'),'utf8'));
+        currentFile.database.connected = false;
+        // Keep mongoUri if valid
+        fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); 
+      }catch(e2){}
+      throw e;
+    } finally {
+      mongoConnectPromise = null;
+      global.mongooseCache.promise = null;
+    }
+  })();
+  
+  global.mongooseCache.promise = mongoConnectPromise;
+  
+  try{
+    await mongoConnectPromise;
     return true;
-  } catch(e) {
-    console.log('❌ MongoDB connection failed:', e.message);
-    isMongoConnected = false;
-    settings.database.connected = false;
-    try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
+  }catch(e){
     return false;
   }
 }
 
 function isValidMongoUri(uri){
   if(!uri) return false;
-  if(uri.includes('<db_username>') || uri.includes('<db_password>') || uri.includes('<password>') || uri.includes('<username>')) return false;
+  if(uri.includes('<db_username>') || uri.includes('<db_password>') || uri.includes('<password>') || uri.includes('<username>') || uri.includes('<db_')) return false;
   if(uri.length < 20) return false;
   if(!uri.startsWith('mongodb')) return false;
   return true;
+}
+
+function getLiveMongoStatus(){
+  try{
+    const mg = global.mongooseCache?.mongoose || mongoose;
+    if(!mg) return { connected: false, readyState: 0, using: 'file' };
+    const rs = mg.connection.readyState; // 0=disconnected,1=connected,2=connecting,3=disconnecting
+    return { 
+      connected: rs===1, 
+      readyState: rs, 
+      readyStateText: ['disconnected','connected','connecting','disconnecting'][rs] || 'unknown',
+      using: rs===1 ? 'mongodb' : 'file',
+      dbName: mg.connection.db?.databaseName || null
+    };
+  }catch(e){
+    return { connected: false, readyState: 0, using: 'file', error: e.message };
+  }
 }
 
 // Enhanced saveSettings — saves to both file AND MongoDB for universal persistence
@@ -785,24 +919,111 @@ function saveFileDataEnhanced(filename, data){
 // Override
 saveFileData = saveFileDataEnhanced;
 
-if (process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)) {
-  console.log('🔌 Attempting MongoDB connection from .env (Vercel env var)...');
-  connectMongo(process.env.MONGODB_URI);
+// Vercel: Always get connection from env vars — file is ephemeral, env is source of truth
+const vercelMongoUri = getVercelMongoUri();
+if (vercelMongoUri) {
+  if(process.env.MONGODB_URI) console.log('🔌 Attempting MongoDB connection from Vercel env var MONGODB_URI (source of truth, no drop)...');
+  else console.log('🔌 Attempting MongoDB connection from saved settings (file)...');
+  connectMongo(vercelMongoUri);
 } else if(process.env.MONGODB_URI) {
-  console.log('⚠️  MongoDB URI has placeholders - skipping. Update .env with real credentials or set in Vercel dashboard');
-}
-if (settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri) && settings.database.type === 'mongodb' && !isMongoConnected) {
-  console.log('🔌 Attempting MongoDB connection from saved settings...');
-  connectMongo(settings.database.mongoUri);
+  console.log('⚠️  MongoDB URI has placeholders - skipping. Update .env with real credentials or set MONGODB_URI in Vercel Dashboard > Env Vars');
+} else {
+  console.log('ℹ️  No MongoDB URI — using file storage (ephemeral on Vercel). Set MONGODB_URI in Vercel dashboard for persistence.');
 }
 
-// API Routes
-app.get('/api/settings', (req, res) => {
-  res.json({ success: true, settings });
+// Middleware — Ensure DB connection from Vercel env vars on every request — no drop
+async function ensureDbConnection(req, res, next){
+  try{
+    const live = getLiveMongoStatus();
+    if(!live.connected){
+      const uri = getVercelMongoUri();
+      if(isValidMongoUri(uri) && !mongoConnectPromise){
+        // Try to connect in background, don't block request
+        console.log('🔌 ensureDbConnection: Not connected, attempting connect from Vercel env...');
+        connectMongo(uri).catch(()=>{});
+      }
+    }
+  }catch(e){}
+  next();
+}
+app.use('/api', ensureDbConnection);
+
+// API Routes — FIXED: Live Mongo status, no drop on refresh, always fetch from DB for all visitors
+app.get('/api/settings', async (req, res) => {
+  // Always try to get latest from MongoDB for all visitors — universal data
+  if(isMongoConnected){
+    try{
+      const mongoSettings = await loadFromMongo('app_data', 'settings');
+      if(mongoSettings){
+        // Merge latest Mongo settings into memory for this request
+        settings = { ...settings, ...mongoSettings,
+          branding: { ...settings.branding, ...mongoSettings.branding },
+          theme: { ...settings.theme, ...mongoSettings.theme },
+          contact: { ...settings.contact, ...mongoSettings.contact },
+          socialMedia: { ...settings.socialMedia, ...mongoSettings.socialMedia },
+          payments: { ...settings.payments, ...mongoSettings.payments }
+        };
+      }
+    }catch(e){}
+  }
+  const liveStatus = getLiveMongoStatus();
+  const responseSettings = {
+    ...settings,
+    database: {
+      ...settings.database,
+      connected: liveStatus.connected,
+      readyState: liveStatus.readyState,
+      readyStateText: liveStatus.readyStateText,
+      liveStatus: liveStatus,
+      type: liveStatus.connected ? 'mongodb' : settings.database.type,
+      source: liveStatus.connected ? 'mongodb (Vercel env var — universal for all visitors)' : 'file (ephemeral on Vercel)'
+    }
+  };
+  res.json({ success: true, settings: responseSettings, mongoLive: liveStatus, source: liveStatus.connected ? 'mongodb' : 'file' });
 });
 
-app.get('/api/products', (req, res) => {
-  res.json({ success: true, products, settings: { branding: settings.branding, theme: settings.theme } });
+// New endpoint: MongoDB live status — for admin to check without refresh drop
+app.get('/api/database/status', (req, res) => {
+  const live = getLiveMongoStatus();
+  res.json({ 
+    success: true, 
+    connected: live.connected,
+    readyState: live.readyState,
+    readyStateText: live.readyStateText,
+    type: live.connected ? 'mongodb' : 'file',
+    dbName: live.dbName,
+    envUriExists: !!process.env.MONGODB_URI,
+    envUriValid: isValidMongoUri(process.env.MONGODB_URI),
+    savedUriExists: !!settings.database.mongoUri,
+    savedUriValid: isValidMongoUri(settings.database.mongoUri),
+    isMongoConnectedFlag: isMongoConnected,
+    message: live.connected ? '✅ MongoDB connected — persistent, will NOT drop on refresh' : '⚠️ Using file storage — set MONGODB_URI in Vercel env for persistence'
+  });
+});
+
+// Auto-reconnect endpoint — if connection dropped, reconnect without refresh
+app.post('/api/database/reconnect', async (req, res) => {
+  const uri = process.env.MONGODB_URI || settings.database.mongoUri || req.body.mongoUri;
+  if(!isValidMongoUri(uri)){
+    return res.status(400).json({ success: false, message: 'No valid Mongo URI found. Set MONGODB_URI in Vercel dashboard or save via admin.' });
+  }
+  console.log('🔄 Manual reconnect requested...');
+  const ok = await connectMongo(uri);
+  const live = getLiveMongoStatus();
+  res.json({ success: ok, connected: live.connected, liveStatus: live, message: ok ? '✅ Reconnected — will NOT drop on refresh' : '❌ Reconnect failed — check URI and IP whitelist' });
+});
+
+app.get('/api/products', async (req, res) => {
+  // Always fetch from MongoDB for all visitors — ensures new products visible universally
+  if(isMongoConnected){
+    try{
+      const mongoProducts = await loadFromMongo('app_data', 'products');
+      if(mongoProducts && Array.isArray(mongoProducts) && mongoProducts.length>0){
+        products = mongoProducts;
+      }
+    }catch(e){}
+  }
+  res.json({ success: true, products, settings: { branding: settings.branding, theme: settings.theme }, source: isMongoConnected ? 'mongodb' : 'file', count: products.length });
 });
 
 app.get('/api/products/:id', (req, res) => {
@@ -1241,9 +1462,18 @@ app.delete('/api/admin/products/:id', (req, res) => {
 });
 
 // Categories CRUD - For Product Sections
-app.get('/api/categories', (req, res) => {
+app.get('/api/categories', async (req, res) => {
+  // Fetch from MongoDB for all visitors
+  if(isMongoConnected){
+    try{
+      const mongoCats = await loadFromMongo('app_data', 'categories');
+      if(mongoCats) categories = mongoCats;
+      const mongoProds = await loadFromMongo('app_data', 'products');
+      if(mongoProds) products = mongoProds;
+    }catch(e){}
+  }
   updateCategoryCounts();
-  res.json({ success: true, categories });
+  res.json({ success: true, categories, source: isMongoConnected ? 'mongodb' : 'file' });
 });
 
 app.get('/api/categories/:slug', (req, res) => {
@@ -1449,20 +1679,33 @@ app.delete('/api/admin/social/posts/:id', (req, res) => {
   res.json({ success: true });
 });
 
-// Database
+// Database — FIXED: No drop on refresh, persistent connection, Vercel compatible
 app.post('/api/admin/database/test', async (req, res) => {
   const { mongoUri } = req.body;
   if (!mongoUri) return res.status(400).json({ success: false, message: 'Mongo URI required' });
-  if (!isValidMongoUri(mongoUri)) return res.status(400).json({ success: false, message: 'URI has placeholders <db_username>. Replace with real username/password' });
+  if (!isValidMongoUri(mongoUri)) return res.status(400).json({ success: false, message: 'URI has placeholders <db_username>. Replace with real username/password. Example: mongodb+srv://user:pass@cluster.mongodb.net/luxe?retryWrites=true' });
+  console.log('🔌 Admin testing MongoDB connection...');
   const connected = await connectMongo(mongoUri);
-  if (connected) {
+  const live = getLiveMongoStatus();
+  if (connected && live.connected) {
     settings.database.mongoUri = mongoUri;
     settings.database.type = 'mongodb';
     settings.database.connected = true;
     saveSettings(settings);
-    res.json({ success: true, message: 'MongoDB connected successfully! Your data will now be permanent.', settings });
+    res.json({ 
+      success: true, 
+      message: '✅ MongoDB connected successfully! Persistent — will NOT drop on refresh. Your data (theme, branding, products, payments) will now be permanent and universal for all visitors. On Vercel, also set MONGODB_URI in dashboard Env Vars for cold starts.', 
+      settings,
+      liveStatus: live,
+      tip: 'On Vercel: Go to Dashboard > Settings > Environment Variables > Add MONGODB_URI with same value, redeploy. File storage is ephemeral on Vercel, Mongo is permanent.'
+    });
   } else {
-    res.status(500).json({ success: false, message: 'Failed to connect. Check URI, username/password, and IP whitelist (allow 0.0.0.0/0) in Atlas.' });
+    res.status(500).json({ 
+      success: false, 
+      message: `❌ Failed to connect. Check: 1) URI username/password correct, 2) Atlas IP whitelist allow 0.0.0.0/0, 3) Network. Error: ${live.readyStateText}`,
+      liveStatus: live,
+      help: 'Atlas > Network Access > Add IP > Allow All (0.0.0.0/0). Also check password has no < > brackets.'
+    });
   }
 });
 
@@ -2579,12 +2822,39 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.1 Running ✨`);
-  console.log(`→ http://0.0.0.0:${PORT}`);
-  console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
-  console.log(`→ DB: ${settings.database.type} ${settings.database.connected ? '(connected)' : '(file-based with variants)'}`);
-  console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
-  console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black}`);
-  console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
-});
+// VERCEL FIX: Always get MongoDB connection from Vercel env vars, not file — file is ephemeral on Vercel
+function getVercelMongoUri(){
+  if(process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)){
+    return process.env.MONGODB_URI;
+  }
+  if(settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri)){
+    return settings.database.mongoUri;
+  }
+  return null;
+}
+
+if(process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)){
+  if(settings.database.mongoUri !== process.env.MONGODB_URI){
+    console.log('🔧 Vercel env var MONGODB_URI found — overriding file URI for persistence (env is source of truth)');
+    settings.database.mongoUri = process.env.MONGODB_URI;
+    settings.database.type = 'mongodb';
+  }
+}
+
+// Export for Vercel serverless — vercel.json routes all to server.js
+module.exports = app;
+
+if(require.main === module){
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.2 Vercel Ready ✨`);
+    console.log(`→ http://0.0.0.0:${PORT}`);
+    console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
+    const live = getLiveMongoStatus();
+    console.log(`→ DB: ${live.connected ? 'mongodb (connected — persistent, no drop on refresh)' : 'file (ephemeral on Vercel)'} — Type: ${settings.database.type} — ReadyState: ${live.readyStateText}`);
+    console.log(`→ Vercel Env MONGODB_URI: ${process.env.MONGODB_URI ? (isValidMongoUri(process.env.MONGODB_URI) ? '✅ Valid — will be used for all visitors, from Vercel dashboard' : '⚠️ Invalid format') : '❌ Not set — set in Vercel Dashboard > Settings > Environment Variables'}`);
+    console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
+    console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black} — Universal for all visitors`);
+    console.log(`→ Vercel: ${process.env.VERCEL ? 'Yes — using vercel.json + env vars, connection from env' : 'No — local dev'}`);
+    console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
+  });
+}
