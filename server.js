@@ -161,6 +161,9 @@ function saveSettings(settings) {
   const settingsPath = path.join(dataDir, 'settings.json');
   settings.database.lastBackup = new Date().toISOString();
   try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
+  if (global.isMongoConnected && global.Store) {
+    global.Store.updateOne({ key: 'settings' }, { data: settings }, { upsert: true }).catch(e => console.error('MongoDB save error (settings):', e));
+  }
   return settings;
 }
 let settings = loadSettings();
@@ -176,6 +179,10 @@ function loadFileData(filename, defaultData) {
 }
 function saveFileData(filename, data) {
   try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
+  if (global.isMongoConnected && global.Store) {
+    const key = filename.replace('.json', '');
+    global.Store.updateOne({ key }, { data }, { upsert: true }).catch(e => console.error(`MongoDB save error (${key}):`, e));
+  }
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
@@ -638,25 +645,80 @@ function updateCategoryCounts(){
 updateCategoryCounts();
 
 // MongoDB Setup
-let mongoose = null;
-let isMongoConnected = false;
+global.isMongoConnected = false;
+global.Store = null;
+
+async function syncFromMongo() {
+  if (!global.isMongoConnected || !global.Store) return;
+  const docs = await global.Store.find();
+  if (docs.length === 0) {
+    console.log("Uploading initial data to MongoDB...");
+    const initialData = [
+      { key: 'settings', data: settings },
+      { key: 'products', data: products },
+      { key: 'users', data: users },
+      { key: 'orders', data: orders },
+      { key: 'payments', data: payments },
+      { key: 'categories', data: categories },
+      { key: 'subscribers', data: subscribers },
+      { key: 'offers', data: offers },
+      { key: 'campaigns', data: emailCampaigns },
+      { key: 'integrations', data: integrations },
+      { key: 'system_settings', data: systemSettings },
+      { key: 'audit_logs', data: auditLogs },
+      { key: 'sessions', data: sessions }
+    ];
+    for (const item of initialData) {
+      await global.Store.updateOne({ key: item.key }, { data: item.data }, { upsert: true });
+    }
+    console.log("✅ Uploaded initial data to MongoDB");
+  } else {
+    docs.forEach(doc => {
+      if (!doc.data) return;
+      if (doc.key === 'settings') { Object.assign(settings, doc.data); }
+      else if (doc.key === 'products') { products.splice(0, products.length, ...doc.data); }
+      else if (doc.key === 'users') { users.splice(0, users.length, ...doc.data); }
+      else if (doc.key === 'orders') { orders.splice(0, orders.length, ...doc.data); }
+      else if (doc.key === 'payments') { payments.splice(0, payments.length, ...doc.data); }
+      else if (doc.key === 'categories') { categories.splice(0, categories.length, ...doc.data); }
+      else if (doc.key === 'subscribers') { subscribers.splice(0, subscribers.length, ...doc.data); }
+      else if (doc.key === 'offers') { offers.splice(0, offers.length, ...doc.data); }
+      else if (doc.key === 'campaigns') { emailCampaigns.splice(0, emailCampaigns.length, ...doc.data); }
+      else if (doc.key === 'integrations') { integrations.splice(0, integrations.length, ...doc.data); }
+      else if (doc.key === 'system_settings') { Object.assign(systemSettings, doc.data); }
+      else if (doc.key === 'audit_logs') { auditLogs.splice(0, auditLogs.length, ...doc.data); }
+      else if (doc.key === 'sessions') { sessions.splice(0, sessions.length, ...doc.data); }
+    });
+    console.log("✅ Synced data from MongoDB");
+  }
+}
 
 async function connectMongo(uri) {
   try {
     const mongooseLib = require('mongoose');
-    mongoose = mongooseLib;
+    let mongoose = mongooseLib;
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
-    isMongoConnected = true;
+    
+    if (!mongoose.models.Store) {
+      const StoreSchema = new mongoose.Schema({
+        key: { type: String, required: true, unique: true },
+        data: { type: mongoose.Schema.Types.Mixed }
+      }, { strict: false });
+      global.Store = mongoose.model('Store', StoreSchema);
+    } else {
+      global.Store = mongoose.models.Store;
+    }
+
+    global.isMongoConnected = true;
     settings.database.connected = true;
     settings.database.type = 'mongodb';
-    saveSettings(settings);
     console.log('✅ MongoDB Connected');
+    await syncFromMongo();
     return true;
   } catch(e) {
     console.log('❌ MongoDB connection failed:', e.message);
-    isMongoConnected = false;
+    global.isMongoConnected = false;
     settings.database.connected = false;
-    saveSettings(settings);
     return false;
   }
 }
@@ -668,15 +730,23 @@ function isValidMongoUri(uri){
   return true;
 }
 
+let dbInitPromise = null;
 if (process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)) {
   console.log('🔌 Attempting MongoDB connection from .env...');
-  connectMongo(process.env.MONGODB_URI);
+  dbInitPromise = connectMongo(process.env.MONGODB_URI);
 } else if(process.env.MONGODB_URI) {
   console.log('⚠️  MongoDB URI has placeholders - skipping. Update .env with real credentials');
+} else if (settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri) && settings.database.type === 'mongodb') {
+  dbInitPromise = connectMongo(settings.database.mongoUri);
 }
-if (settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri) && settings.database.type === 'mongodb') {
-  connectMongo(settings.database.mongoUri);
-}
+
+// Ensure DB is synced before processing any request
+app.use(async (req, res, next) => {
+  if (dbInitPromise) {
+    try { await dbInitPromise; } catch(e) {}
+  }
+  next();
+});
 
 // API Routes
 app.get('/api/settings', (req, res) => {
