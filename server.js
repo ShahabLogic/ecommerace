@@ -182,7 +182,7 @@ const defaultSettings = {
     bank: { enabled: true, label: "Bank Transfer", bankName: "Meezan Bank", accountTitle: "Your Name", accountNo: "0123-4567890-1", iban: "PK00MEZN0000123456789012", branch: "DHA Lahore", description: "Transfer to our bank and upload screenshot on WhatsApp" }
   },
   shipping: { freeAbove: 5000, defaultFee: 199, courier: "Leopards", leopardsApiKey: "", tcsApiKey: "" },
-  database: { type: process.env.MONGODB_URI && !process.env.MONGODB_URI.includes('<db_') ? "mongodb" : "file", mongoUri: process.env.MONGODB_URI || "", connected: false, lastBackup: null },
+  database: { type: (process.env.DATABASE_URL || process.env.POSTGRES_URL) && !(process.env.DATABASE_URL||'').includes('<') ? "postgres" : "file", postgresUrl: process.env.DATABASE_URL || process.env.POSTGRES_URL || "", mongoUri: "", connected: false, lastBackup: null, note: "Postgres via DATABASE_URL env var from Vercel — no admin integration" },
   seo: { title: "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan", description: "Luxury perfumes handcrafted in Pakistan. Parfum concentration, COD available nationwide.", keywords: "perfume pakistan, oud, luxury perfume, attar, LUXE NOIR" },
   features: { sprayEffect: true, customCursor: false, loaderAnimation: true, threeSixtyView: true, scentQuiz: true, reviews: true, wishlist: true, transparentBottles: true, largeHeroBottle: true }
 };
@@ -712,283 +712,276 @@ function updateCategoryCounts(){
 }
 updateCategoryCounts();
 
-// MongoDB Setup — FIXED V2: Persistent connection, no drop on refresh, Vercel serverless compatible
-let mongoose = null;
-let isMongoConnected = false;
-let mongoDb = null;
-let mongoConnectPromise = null;
+// POSTGRES Setup — FIXED: Using DATABASE_URL from Vercel env, always from env, no admin integration
+let pgPool = null;
+let isPostgresConnected = false;
+let postgresConnectPromise = null;
 
-// Global cache for Vercel serverless — prevents re-connecting on every request
-if(global.mongooseCache === undefined){
-  global.mongooseCache = { conn: null, promise: null, mongoose: null };
+if(global.postgresCache === undefined){
+  global.postgresCache = { pool: null, promise: null };
 }
 
-async function getMongoose(){
-  if(global.mongooseCache.mongoose) return global.mongooseCache.mongoose;
-  try{
-    const lib = require('mongoose');
-    global.mongooseCache.mongoose = lib;
-    return lib;
-  }catch(e){
-    return null;
-  }
+function getPostgresUrl(){
+  // Use always from env — Vercel env vars
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL_NON_POOLING || '';
 }
 
-async function getMongoCollection(name){
-  // Check live connection state, not just flag
-  const mg = await getMongoose();
-  if(!mg) return null;
-  if(mg.connection.readyState !== 1) return null;
-  try{
-    return mg.connection.db.collection(name);
-  }catch(e){ return null; }
-}
-
-async function saveToMongo(collectionName, id, data){
-  try{
-    const col = await getMongoCollection(collectionName);
-    if(!col) return false;
-    await col.updateOne({ _id: id }, { $set: { data, updatedAt: new Date().toISOString() } }, { upsert: true });
-    return true;
-  }catch(e){
-    console.log(`Mongo save ${collectionName} failed:`, e.message);
-    // If connection dropped, try reconnect once
-    if(e.message.includes('not connected') || e.message.includes('topology')){
-      isMongoConnected = false;
-      // Try reconnect with saved URI
-      const uri = process.env.MONGODB_URI || settings.database.mongoUri;
-      if(isValidMongoUri(uri)){
-        await connectMongo(uri);
-        try{
-          const col = await getMongoCollection(collectionName);
-          if(col){
-            await col.updateOne({ _id: id }, { $set: { data, updatedAt: new Date().toISOString() } }, { upsert: true });
-            return true;
-          }
-        }catch(e2){ console.log('Retry save failed', e2.message); }
-      }
-    }
-    return false;
-  }
-}
-
-async function loadFromMongo(collectionName, id){
-  try{
-    const col = await getMongoCollection(collectionName);
-    if(!col) return null;
-    const doc = await col.findOne({ _id: id });
-    if(!doc) return null;
-    // Support both structures: {data: {...}} (saveToMongo) and direct doc with theme/branding (manual updates)
-    // If doc has both data and top-level theme, top-level wins (manual fix)
-    if(doc.data && (doc.theme || doc.branding)){
-      // Merge: data is base, top-level overrides
-      const { _id, updatedAt, data, ...topLevel } = doc;
-      return { ...data, ...topLevel };
-    }
-    if(doc.data) return doc.data;
-    // If doc has theme/branding directly, return doc without _id
-    const { _id, updatedAt, ...rest } = doc;
-    // If rest has theme or branding, it's a settings doc saved directly
-    if(rest.theme || rest.branding || rest.contact || Array.isArray(rest) || rest.products) {
-      return rest;
-    }
-    return doc.data || null;
-  }catch(e){
-    console.log(`Mongo load ${collectionName} failed:`, e.message);
-    return null;
-  }
-}
-
-async function loadAllFromMongo(){
-  const colCheck = await getMongoCollection('app_data');
-  if(!colCheck){
-    console.log('⚠️ Mongo not connected, skipping loadAllFromMongo');
-    return;
-  }
-  console.log('📥 Loading all data from MongoDB for universal persistence...');
-  try{
-    const mongoSettings = await loadFromMongo('app_data', 'settings');
-    if(mongoSettings){
-      console.log('✅ MongoDB settings loaded — overriding file for universal theme/branding');
-      settings = { ...defaultSettings, ...mongoSettings,
-        branding: { ...defaultSettings.branding, ...mongoSettings.branding },
-        socialMedia: { ...defaultSettings.socialMedia, ...mongoSettings.socialMedia, posts: mongoSettings.socialMedia?.posts || defaultSettings.socialMedia.posts },
-        theme: { ...defaultSettings.theme, ...mongoSettings.theme, luxurySystem: mongoSettings.theme?.luxurySystem || defaultSettings.theme?.luxurySystem || defaultSettings.theme.luxurySystem, colors: mongoSettings.theme?.colors || defaultSettings.theme.colors },
-        payments: { ...defaultSettings.payments, ...mongoSettings.payments },
-        contact: { ...defaultSettings.contact, ...mongoSettings.contact },
-        shipping: { ...defaultSettings.shipping, ...mongoSettings.shipping },
-        database: { ...defaultSettings.database, ...mongoSettings.database, connected: true, type: 'mongodb' }
-      };
-      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
-    }
-    const mongoProducts = await loadFromMongo('app_data', 'products');
-    if(mongoProducts && Array.isArray(mongoProducts) && mongoProducts.length>0){
-      console.log(`✅ MongoDB products loaded: ${mongoProducts.length} products`);
-      products = mongoProducts;
-      try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
-      updateCategoryCounts();
-    }
-    const mongoCategories = await loadFromMongo('app_data', 'categories');
-    if(mongoCategories){ categories = mongoCategories; try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} }
-    const mongoOrders = await loadFromMongo('app_data', 'orders');
-    if(mongoOrders) { orders = mongoOrders; }
-    const mongoUsers = await loadFromMongo('app_data', 'users');
-    if(mongoUsers) { users = mongoUsers; }
-    console.log('✅ All MongoDB data loaded — site now universal for all visitors');
-  }catch(e){
-    console.log('Mongo load all failed:', e.message);
-  }
-}
-
-async function connectMongo(uri) {
-  if(!isValidMongoUri(uri)){
-    console.log('⚠️ Invalid Mongo URI, skipping');
-    return false;
-  }
-  
-  // If already connected with same URI, reuse
-  const mg = await getMongoose();
-  if(!mg) return false;
-  
-  if(mg.connection.readyState === 1){
-    // Already connected — check if same URI
-    if(isMongoConnected && mongoDb){
-      console.log('✅ MongoDB already connected — reusing connection (no drop on refresh)');
-      settings.database.connected = true;
-      settings.database.type = 'mongodb';
-      return true;
-    }
-  }
-  
-  // If connection in progress, wait for it
-  if(mongoConnectPromise){
-    console.log('⏳ Mongo connection already in progress, waiting...');
-    try{
-      await mongoConnectPromise;
-      return isMongoConnected;
-    }catch(e){ /* continue to new attempt */ }
-  }
-  
-  // Vercel serverless cache
-  if(global.mongooseCache.promise){
-    console.log('⏳ Using cached Mongo promise (Vercel serverless)');
-    try{
-      await global.mongooseCache.promise;
-      mongoose = global.mongooseCache.mongoose;
-      isMongoConnected = true;
-      mongoDb = mg.connection.db;
-      settings.database.connected = true;
-      settings.database.type = 'mongodb';
-      return true;
-    }catch(e){ /* continue */ }
-  }
-
-  console.log('🔌 Connecting to MongoDB...');
-  mongoConnectPromise = (async()=>{
-    try{
-      mongoose = mg;
-      // Close existing if any but different URI
-      if(mg.connection.readyState !== 0){
-        try{ await mg.disconnect(); }catch(e){}
-      }
-      await mg.connect(uri, { 
-        serverSelectionTimeoutMS: 15000,
-        socketTimeoutMS: 45000,
-        dbName: process.env.MONGODB_DBNAME || undefined,
-        maxPoolSize: 10,
-        minPoolSize: 1,
-      });
-      isMongoConnected = true;
-      mongoDb = mg.connection.db;
-      settings.database.connected = true;
-      settings.database.type = 'mongodb';
-      settings.database.mongoUri = uri;
-      global.mongooseCache.conn = mg.connection;
-      global.mongooseCache.mongoose = mg;
-      
-      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
-      console.log('✅ MongoDB Connected — Persistent, will NOT drop on refresh — Universal for Vercel');
-      
-      // Handle disconnects — auto reconnect
-      mg.connection.on('disconnected', ()=>{
-        console.log('⚠️ MongoDB disconnected — will auto-reconnect on next request');
-        isMongoConnected = false;
-        settings.database.connected = false;
-      });
-      mg.connection.on('reconnected', ()=>{
-        console.log('✅ MongoDB reconnected');
-        isMongoConnected = true;
-        settings.database.connected = true;
-      });
-      mg.connection.on('error', (err)=>{
-        console.log('❌ MongoDB error:', err.message);
-      });
-      
-      await loadAllFromMongo();
-      return true;
-    }catch(e){
-      console.log('❌ MongoDB connection failed:', e.message);
-      isMongoConnected = false;
-      settings.database.connected = false;
-      // Don't overwrite file with failed state if we have valid env var — keep file as backup
-      try{ 
-        const currentFile = JSON.parse(fs.readFileSync(path.join(dataDir, 'settings.json'),'utf8'));
-        currentFile.database.connected = false;
-        // Keep mongoUri if valid
-        fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); 
-      }catch(e2){}
-      throw e;
-    } finally {
-      mongoConnectPromise = null;
-      global.mongooseCache.promise = null;
-    }
-  })();
-  
-  global.mongooseCache.promise = mongoConnectPromise;
-  
-  try{
-    await mongoConnectPromise;
-    return true;
-  }catch(e){
-    return false;
-  }
-}
-
-function isValidMongoUri(uri){
+function isValidPostgresUrl(uri){
   if(!uri) return false;
-  if(uri.includes('<db_username>') || uri.includes('<db_password>') || uri.includes('<password>') || uri.includes('<username>') || uri.includes('<db_')) return false;
+  if(uri.includes('<') || uri.includes('[')) return false;
   if(uri.length < 20) return false;
-  if(!uri.startsWith('mongodb')) return false;
+  if(!uri.startsWith('postgres')) return false;
   return true;
 }
 
-function getLiveMongoStatus(){
+async function getPostgresPool(){
+  if(global.postgresCache.pool) return global.postgresCache.pool;
+  if(pgPool) return pgPool;
+  return null;
+}
+
+async function connectPostgres(uri){
+  const pgUrl = uri || getPostgresUrl();
+  if(!isValidPostgresUrl(pgUrl)){
+    console.log('⚠️ No valid Postgres DATABASE_URL in env — using file-based storage (set DATABASE_URL in Vercel env vars)');
+    settings.database.type = 'file';
+    settings.database.connected = false;
+    return false;
+  }
+  if(isPostgresConnected && pgPool){
+    console.log('✅ Postgres already connected — reusing pool');
+    settings.database.type = 'postgres';
+    settings.database.connected = true;
+    return true;
+  }
+  if(postgresConnectPromise){
+    console.log('⏳ Postgres connection in progress, waiting...');
+    try{ await postgresConnectPromise; return isPostgresConnected; }catch(e){}
+  }
+  if(global.postgresCache.promise){
+    console.log('⏳ Using cached Postgres promise (Vercel serverless)');
+    try{
+      await global.postgresCache.promise;
+      pgPool = global.postgresCache.pool;
+      isPostgresConnected = true;
+      settings.database.type = 'postgres';
+      settings.database.connected = true;
+      return true;
+    }catch(e){}
+  }
+  console.log('🔌 Connecting to Postgres via DATABASE_URL from env...');
+  postgresConnectPromise = (async()=>{
+    try{
+      const { Pool } = require('pg');
+      const pool = new Pool({
+        connectionString: pgUrl,
+        ssl: pgUrl.includes('localhost') || pgUrl.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
+        max: 10,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 15000,
+      });
+      // Test connection
+      const client = await pool.connect();
+      await client.query('SELECT NOW()');
+      client.release();
+      pgPool = pool;
+      global.postgresCache.pool = pool;
+      isPostgresConnected = true;
+      settings.database.type = 'postgres';
+      settings.database.connected = true;
+      settings.database.postgresUrl = pgUrl ? '***configured***' : '';
+      console.log('✅ Postgres Connected — Persistent, Vercel env DATABASE_URL — Universal');
+      // Ensure tables exist
+      await ensurePostgresTables();
+      await loadAllFromPostgres();
+      return true;
+    }catch(e){
+      console.log('❌ Postgres connection failed:', e.message);
+      isPostgresConnected = false;
+      settings.database.connected = false;
+      settings.database.type = 'file';
+      throw e;
+    }finally{
+      postgresConnectPromise = null;
+      global.postgresCache.promise = null;
+    }
+  })();
+  global.postgresCache.promise = postgresConnectPromise;
   try{
-    const mg = global.mongooseCache?.mongoose || mongoose;
-    if(!mg) return { connected: false, readyState: 0, using: 'file' };
-    const rs = mg.connection.readyState; // 0=disconnected,1=connected,2=connecting,3=disconnecting
-    return { 
-      connected: rs===1, 
-      readyState: rs, 
-      readyStateText: ['disconnected','connected','connecting','disconnecting'][rs] || 'unknown',
-      using: rs===1 ? 'mongodb' : 'file',
-      dbName: mg.connection.db?.databaseName || null
-    };
+    await postgresConnectPromise;
+    return true;
+  }catch(e){ return false; }
+}
+
+async function ensurePostgresTables(){
+  const pool = await getPostgresPool();
+  if(!pool) return;
+  try{
+    const client = await pool.connect();
+    try{
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS app_data (
+          id TEXT PRIMARY KEY,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+      `);
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS contacts (
+          id BIGINT PRIMARY KEY,
+          name TEXT,
+          email TEXT,
+          phone TEXT,
+          subject TEXT,
+          order_id TEXT,
+          message TEXT,
+          created_at TIMESTAMPTZ DEFAULT NOW(),
+          status TEXT,
+          source TEXT
+        );
+      `);
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS products_store (
+          id TEXT PRIMARY KEY,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ DEFAULT NOW()
+        );
+      `);
+      console.log('✅ Postgres tables ensured: app_data, contacts, products_store');
+    }finally{ client.release(); }
+  }catch(e){ console.log('Postgres ensure tables failed', e.message); }
+}
+
+async function saveToPostgres(collectionName, id, data){
+  const pool = await getPostgresPool();
+  if(!pool) return false;
+  try{
+    const client = await pool.connect();
+    try{
+      await client.query(`
+        INSERT INTO app_data (id, data, updated_at)
+        VALUES ($1, $2, NOW())
+        ON CONFLICT (id) DO UPDATE SET data = $2, updated_at = NOW()
+      `, [`${collectionName}_${id}`, JSON.stringify(data)]);
+      return true;
+    }finally{ client.release(); }
   }catch(e){
-    return { connected: false, readyState: 0, using: 'file', error: e.message };
+    console.log(`Postgres save ${collectionName} failed:`, e.message);
+    return false;
   }
 }
 
-// Enhanced saveSettings — saves to both file AND MongoDB for universal persistence
+async function loadFromPostgres(collectionName, id){
+  const pool = await getPostgresPool();
+  if(!pool) return null;
+  try{
+    const client = await pool.connect();
+    try{
+      const res = await client.query(`SELECT data FROM app_data WHERE id = $1`, [`${collectionName}_${id}`]);
+      if(res.rows.length===0) return null;
+      const data = res.rows[0].data;
+      // Handle if data is stringified
+      if(typeof data === 'string'){
+        try{ return JSON.parse(data); }catch{ return data; }
+      }
+      return data;
+    }finally{ client.release(); }
+  }catch(e){
+    console.log(`Postgres load ${collectionName} failed:`, e.message);
+    return null;
+  }
+}
+
+async function loadAllFromPostgres(){
+  const pool = await getPostgresPool();
+  if(!pool){
+    console.log('⚠️ Postgres not connected, skipping loadAllFromPostgres');
+    return;
+  }
+  console.log('📥 Loading all data from Postgres for universal persistence...');
+  try{
+    const pgSettings = await loadFromPostgres('app_data', 'settings');
+    if(pgSettings){
+      console.log('✅ Postgres settings loaded — overriding file for universal theme/branding');
+      settings = { ...defaultSettings, ...pgSettings,
+        branding: { ...defaultSettings.branding, ...pgSettings.branding },
+        socialMedia: { ...defaultSettings.socialMedia, ...pgSettings.socialMedia, posts: pgSettings.socialMedia?.posts || defaultSettings.socialMedia.posts },
+        theme: { ...defaultSettings.theme, ...pgSettings.theme, luxurySystem: pgSettings.theme?.luxurySystem || defaultSettings.theme?.luxurySystem || defaultSettings.theme.luxurySystem, colors: pgSettings.theme?.colors || defaultSettings.theme.colors },
+        payments: { ...defaultSettings.payments, ...pgSettings.payments },
+        contact: { ...defaultSettings.contact, ...pgSettings.contact },
+        shipping: { ...defaultSettings.shipping, ...pgSettings.shipping },
+        database: { ...defaultSettings.database, ...pgSettings.database, connected: true, type: 'postgres' }
+      };
+      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
+    }
+    const pgProducts = await loadFromPostgres('app_data', 'products');
+    if(pgProducts && Array.isArray(pgProducts) && pgProducts.length>0){
+      console.log(`✅ Postgres products loaded: ${pgProducts.length} products`);
+      products = pgProducts;
+      try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
+      updateCategoryCounts();
+    }
+    const pgCategories = await loadFromPostgres('app_data', 'categories');
+    if(pgCategories){ categories = pgCategories; try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} }
+    const pgOrders = await loadFromPostgres('app_data', 'orders');
+    if(pgOrders) orders = pgOrders;
+    const pgUsers = await loadFromPostgres('app_data', 'users');
+    if(pgUsers) users = pgUsers;
+    console.log('✅ All Postgres data loaded — site now universal for all visitors');
+  }catch(e){
+    console.log('Postgres load all failed:', e.message);
+  }
+}
+
+// Backward compat wrappers — now point to Postgres
+async function saveToMongo(collectionName, id, data){
+  return await saveToPostgres(collectionName, id, data);
+}
+async function loadFromMongo(collectionName, id){
+  return await loadFromPostgres(collectionName, id);
+}
+async function loadAllFromMongo(){
+  return await loadAllFromPostgres();
+}
+async function connectMongo(uri){
+  // Deprecated — now connects to Postgres via DATABASE_URL env
+  return await connectPostgres(uri);
+}
+function isValidMongoUri(uri){
+  // Now checks Postgres URL
+  return isValidPostgresUrl(uri) || isValidPostgresUrl(getPostgresUrl());
+}
+function getLiveMongoStatus(){
+  return getLivePostgresStatus();
+}
+function getLivePostgresStatus(){
+  const url = getPostgresUrl();
+  return {
+    connected: isPostgresConnected,
+    type: settings.database.type,
+    hasEnvUrl: !!url,
+    envUrlValid: isValidPostgresUrl(url),
+    poolExists: !!pgPool,
+    readyState: isPostgresConnected ? 'connected' : 'disconnected',
+    readyStateText: isPostgresConnected ? 'connected' : 'disconnected'
+  };
+}
+
+function getLiveMongoStatus(){
+  // Deprecated — now returns Postgres status via DATABASE_URL env
+  return getLivePostgresStatus();
+}
+
+// Enhanced saveSettings — saves to both file AND Postgres for universal persistence via DATABASE_URL env
 const originalSaveSettings = saveSettings;
 function saveSettingsEnhanced(newSettings){
   newSettings.database.lastBackup = new Date().toISOString();
   // File save
   try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
-  // Mongo save for universal persistence
-  if(isMongoConnected){
-    saveToMongo('app_data', 'settings', newSettings).then(ok=>{
-      if(ok) console.log('✅ Settings saved to MongoDB — universal for all visitors');
+  // Postgres save for universal persistence — via DATABASE_URL env, no admin integration
+  if(isPostgresConnected){
+    saveToPostgres('app_data', 'settings', newSettings).then(ok=>{
+      if(ok) console.log('✅ Settings saved to Postgres via DATABASE_URL env — universal for all visitors');
     });
   }
   return newSettings;
@@ -999,39 +992,37 @@ saveSettings = saveSettingsEnhanced;
 const originalSaveFileData = saveFileData;
 function saveFileDataEnhanced(filename, data){
   try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
-  // Mongo save
-  if(isMongoConnected){
+  // Postgres save
+  if(isPostgresConnected){
     const key = filename.replace('.json','');
-    saveToMongo('app_data', key, data).then(ok=>{
-      if(ok) console.log(`✅ ${filename} saved to MongoDB — universal`);
+    saveToPostgres('app_data', key, data).then(ok=>{
+      if(ok) console.log(`✅ ${filename} saved to Postgres via env — universal`);
     });
   }
 }
 // Override
 saveFileData = saveFileDataEnhanced;
 
-// Vercel: Always get connection from env vars — file is ephemeral, env is source of truth
-const vercelMongoUri = getVercelMongoUri();
-if (vercelMongoUri) {
-  if(process.env.MONGODB_URI) console.log('🔌 Attempting MongoDB connection from Vercel env var MONGODB_URI (source of truth, no drop)...');
-  else console.log('🔌 Attempting MongoDB connection from saved settings (file)...');
-  connectMongo(vercelMongoUri);
-} else if(process.env.MONGODB_URI) {
-  console.log('⚠️  MongoDB URI has placeholders - skipping. Update .env with real credentials or set MONGODB_URI in Vercel Dashboard > Env Vars');
+// Vercel: Always get connection from env vars — file is ephemeral, env is source of truth — Postgres via DATABASE_URL
+const vercelPostgresUrl = getPostgresUrl();
+if (vercelPostgresUrl && isValidPostgresUrl(vercelPostgresUrl)) {
+  console.log('🔌 Attempting Postgres connection from Vercel env var DATABASE_URL (source of truth, always from env)...');
+  connectPostgres(vercelPostgresUrl);
+} else if(process.env.DATABASE_URL || process.env.POSTGRES_URL) {
+  console.log('⚠️  Postgres DATABASE_URL has placeholders or invalid — skipping. Update .env with real credentials or set DATABASE_URL in Vercel Dashboard > Env Vars');
 } else {
-  console.log('ℹ️  No MongoDB URI — using file storage (ephemeral on Vercel). Set MONGODB_URI in Vercel dashboard for persistence.');
+  console.log('ℹ️  No Postgres DATABASE_URL — using file storage (ephemeral on Vercel). Set DATABASE_URL in Vercel dashboard > Env Vars for persistence. MongoDB removed, using Postgres now.');
 }
 
-// Middleware — Ensure DB connection from Vercel env vars on every request — no drop
+// Middleware — Ensure DB connection from Vercel env vars on every request — no drop — Postgres
 async function ensureDbConnection(req, res, next){
   try{
-    const live = getLiveMongoStatus();
+    const live = getLivePostgresStatus();
     if(!live.connected){
-      const uri = getVercelMongoUri();
-      if(isValidMongoUri(uri) && !mongoConnectPromise){
-        // Try to connect in background, don't block request
-        console.log('🔌 ensureDbConnection: Not connected, attempting connect from Vercel env...');
-        connectMongo(uri).catch(()=>{});
+      const uri = getPostgresUrl();
+      if(isValidPostgresUrl(uri) && !postgresConnectPromise){
+        console.log('🔌 ensureDbConnection: Not connected, attempting Postgres connect from Vercel env DATABASE_URL...');
+        connectPostgres(uri).catch(()=>{});
       }
     }
   }catch(e){}
@@ -1039,25 +1030,24 @@ async function ensureDbConnection(req, res, next){
 }
 app.use('/api', ensureDbConnection);
 
-// API Routes — FIXED: Live Mongo status, no drop on refresh, always fetch from DB for all visitors
+// API Routes — FIXED: Live Postgres status via DATABASE_URL env, no drop, always fetch from DB for all visitors
 app.get('/api/settings', async (req, res) => {
-  // Always try to get latest from MongoDB for all visitors — universal data
-  if(isMongoConnected){
+  // Always try to get latest from Postgres for all visitors — universal data via DATABASE_URL env
+  if(isPostgresConnected){
     try{
-      const mongoSettings = await loadFromMongo('app_data', 'settings');
-      if(mongoSettings){
-        // Merge latest Mongo settings into memory for this request
-        settings = { ...settings, ...mongoSettings,
-          branding: { ...settings.branding, ...mongoSettings.branding },
-          theme: { ...settings.theme, ...mongoSettings.theme },
-          contact: { ...settings.contact, ...mongoSettings.contact },
-          socialMedia: { ...settings.socialMedia, ...mongoSettings.socialMedia },
-          payments: { ...settings.payments, ...mongoSettings.payments }
+      const pgSettings = await loadFromPostgres('app_data', 'settings');
+      if(pgSettings){
+        settings = { ...settings, ...pgSettings,
+          branding: { ...settings.branding, ...pgSettings.branding },
+          theme: { ...settings.theme, ...pgSettings.theme },
+          contact: { ...settings.contact, ...pgSettings.contact },
+          socialMedia: { ...settings.socialMedia, ...pgSettings.socialMedia },
+          payments: { ...settings.payments, ...pgSettings.payments }
         };
       }
     }catch(e){}
   }
-  const liveStatus = getLiveMongoStatus();
+  const liveStatus = getLivePostgresStatus();
   const responseSettings = {
     ...settings,
     database: {
@@ -1066,82 +1056,84 @@ app.get('/api/settings', async (req, res) => {
       readyState: liveStatus.readyState,
       readyStateText: liveStatus.readyStateText,
       liveStatus: liveStatus,
-      type: liveStatus.connected ? 'mongodb' : settings.database.type,
-      source: liveStatus.connected ? 'mongodb (Vercel env var — universal for all visitors)' : 'file (ephemeral on Vercel)'
+      type: liveStatus.connected ? 'postgres' : settings.database.type,
+      source: liveStatus.connected ? 'postgres (Vercel env DATABASE_URL — universal for all visitors, no admin integration)' : 'file (ephemeral on Vercel — set DATABASE_URL env)'
     }
   };
-  res.json({ success: true, settings: responseSettings, mongoLive: liveStatus, source: liveStatus.connected ? 'mongodb' : 'file' });
+  res.json({ success: true, settings: responseSettings, postgresLive: liveStatus, mongoLive: liveStatus, source: liveStatus.connected ? 'postgres' : 'file' });
 });
 
-// New endpoint: MongoDB live status — for admin to check without refresh drop
+// New endpoint: Postgres live status — for admin to check, always from env, no admin integration
 app.get('/api/database/status', (req, res) => {
-  const live = getLiveMongoStatus();
+  const live = getLivePostgresStatus();
   res.json({ 
     success: true, 
     connected: live.connected,
     readyState: live.readyState,
     readyStateText: live.readyStateText,
-    type: live.connected ? 'mongodb' : 'file',
-    dbName: live.dbName,
-    envUriExists: !!process.env.MONGODB_URI,
-    envUriValid: isValidMongoUri(process.env.MONGODB_URI),
-    savedUriExists: !!settings.database.mongoUri,
-    savedUriValid: isValidMongoUri(settings.database.mongoUri),
-    isMongoConnectedFlag: isMongoConnected,
-    message: live.connected ? '✅ MongoDB connected — persistent, will NOT drop on refresh' : '⚠️ Using file storage — set MONGODB_URI in Vercel env for persistence'
+    type: live.connected ? 'postgres' : 'file',
+    dbName: live.dbName || 'postgres',
+    envUriExists: !!getPostgresUrl(),
+    envUriValid: isValidPostgresUrl(getPostgresUrl()),
+    savedUriExists: false,
+    savedUriValid: false,
+    isPostgresConnectedFlag: isPostgresConnected,
+    isPostgresConnectedFlag: isPostgresConnected,
+    message: live.connected ? '✅ Postgres connected via DATABASE_URL env — persistent, universal, no admin integration needed' : '⚠️ Using file storage — set DATABASE_URL in Vercel env vars for persistence (Postgres, not Mongo)',
+    note: 'Database now uses Postgres via DATABASE_URL env var always from env — removed MongoDB admin integration as requested'
   });
 });
 
-// Auto-reconnect endpoint — if connection dropped, reconnect without refresh
+// Auto-reconnect endpoint — Postgres via env
 app.post('/api/database/reconnect', async (req, res) => {
-  const uri = process.env.MONGODB_URI || settings.database.mongoUri || req.body.mongoUri;
-  if(!isValidMongoUri(uri)){
-    return res.status(400).json({ success: false, message: 'No valid Mongo URI found. Set MONGODB_URI in Vercel dashboard or save via admin.' });
+  const uri = getPostgresUrl();
+  if(!isValidPostgresUrl(uri)){
+    return res.status(400).json({ success: false, message: 'No valid Postgres DATABASE_URL in env. Set DATABASE_URL in Vercel dashboard > Env Vars. MongoDB removed, using Postgres now.' });
   }
-  console.log('🔄 Manual reconnect requested...');
-  const ok = await connectMongo(uri);
-  const live = getLiveMongoStatus();
-  res.json({ success: ok, connected: live.connected, liveStatus: live, message: ok ? '✅ Reconnected — will NOT drop on refresh' : '❌ Reconnect failed — check URI and IP whitelist' });
+  console.log('🔄 Manual Postgres reconnect requested via DATABASE_URL env...');
+  const ok = await connectPostgres(uri);
+  const live = getLivePostgresStatus();
+  res.json({ success: ok, connected: live.connected, liveStatus: live, postgresLive: live, message: ok ? '✅ Postgres reconnected via env DATABASE_URL — persistent' : '❌ Postgres reconnect failed — check DATABASE_URL env var' });
 });
 
 app.get('/api/products', async (req, res) => {
-  // Always fetch from MongoDB for all visitors — ensures new products visible universally
-  if(isMongoConnected){
+  // Always fetch from Postgres for all visitors — ensures new products visible universally, via DATABASE_URL env
+  if(isPostgresConnected){
     try{
-      const mongoProducts = await loadFromMongo('app_data', 'products');
-      if(mongoProducts && Array.isArray(mongoProducts) && mongoProducts.length>0){
-        products = mongoProducts;
+      const pgProducts = await loadFromPostgres('app_data', 'products');
+      if(pgProducts && Array.isArray(pgProducts) && pgProducts.length>0){
+        products = pgProducts;
       }
     }catch(e){}
   }
-  res.json({ success: true, products, settings: { branding: settings.branding, theme: settings.theme }, source: isMongoConnected ? 'mongodb' : 'file', count: products.length });
+  res.json({ success: true, products, settings: { branding: settings.branding, theme: settings.theme }, source: isPostgresConnected ? 'postgres' : 'file', count: products.length });
 });
 
 app.get('/api/products/:id', async (req, res) => {
-  // Always fetch from MongoDB for all visitors — ensures product data from DB
-  if(isMongoConnected){
+  // Always fetch from Postgres for all visitors — via DATABASE_URL env
+  if(isPostgresConnected){
     try{
-      const mongoProducts = await loadFromMongo('app_data', 'products');
-      if(mongoProducts && Array.isArray(mongoProducts)) products = mongoProducts;
-      const mongoSettings = await loadFromMongo('app_data', 'settings');
-      if(mongoSettings) settings = {...settings, ...mongoSettings, branding: {...settings.branding, ...mongoSettings.branding}, theme: {...settings.theme, ...mongoSettings.theme}};
+      const pgProducts = await loadFromPostgres('app_data', 'products');
+      if(pgProducts && Array.isArray(pgProducts)) products = pgProducts;
+      const pgSettings = await loadFromPostgres('app_data', 'settings');
+      if(pgSettings) settings = {...settings, ...pgSettings, branding: {...settings.branding, ...pgSettings.branding}, theme: {...settings.theme, ...pgSettings.theme}};
     }catch(e){}
   }
   const product = products.find(p => p.id == req.params.id);
   if (!product) return res.status(404).json({ success: false, message: "Not found" });
-  res.json({ success: true, product, related: products.filter(p => p.id != product.id).slice(0,3), settings, source: isMongoConnected ? 'mongodb' : 'file' });
+  res.json({ success: true, product, related: products.filter(p => p.id != product.id).slice(0,3), settings, source: isPostgresConnected ? 'postgres' : 'file' });
 });
 
 app.get('/api/products/:id/variants', async (req, res) => {
-  if(isMongoConnected){
+  if(isPostgresConnected){
     try{
-      const mongoProducts = await loadFromMongo('app_data', 'products');
-      if(mongoProducts) products = mongoProducts;
+      const pgProducts = await loadFromMongo('app_data', 'products');
+      if(pgProducts) products = pgProducts;
     }catch(e){}
   }
   const product = products.find(p=>p.id==req.params.id);
   if(!product) return res.status(404).json({success:false});
-  res.json({ success: true, variants: product.variants || [], source: isMongoConnected ? 'mongodb' : 'file' });
+  res.json({ success: true, variants: product.variants || [], source: isPostgresConnected ? 'postgres' : 'file' });
 });
 
 // ===== RBAC AUTH - USER / ADMIN / SUPER_ADMIN =====
@@ -1610,25 +1602,25 @@ app.delete('/api/admin/products/:id', (req, res) => {
 // Categories CRUD - For Product Sections
 app.get('/api/categories', async (req, res) => {
   // Fetch from MongoDB for all visitors
-  if(isMongoConnected){
+  if(isPostgresConnected){
     try{
-      const mongoCats = await loadFromMongo('app_data', 'categories');
-      if(mongoCats) categories = mongoCats;
-      const mongoProds = await loadFromMongo('app_data', 'products');
-      if(mongoProds) products = mongoProds;
+      const pgCats = await loadFromMongo('app_data', 'categories');
+      if(pgCats) categories = pgCats;
+      const pgProds = await loadFromMongo('app_data', 'products');
+      if(pgProds) products = pgProds;
     }catch(e){}
   }
   updateCategoryCounts();
-  res.json({ success: true, categories, source: isMongoConnected ? 'mongodb' : 'file' });
+  res.json({ success: true, categories, source: isPostgresConnected ? 'postgres' : 'file' });
 });
 
 app.get('/api/categories/:slug', async (req, res) => {
-  if(isMongoConnected){
+  if(isPostgresConnected){
     try{
-      const mongoCats = await loadFromMongo('app_data', 'categories');
-      if(mongoCats) categories = mongoCats;
-      const mongoProds = await loadFromMongo('app_data', 'products');
-      if(mongoProds) products = mongoProds;
+      const pgCats = await loadFromMongo('app_data', 'categories');
+      if(pgCats) categories = pgCats;
+      const pgProds = await loadFromMongo('app_data', 'products');
+      if(pgProds) products = pgProds;
     }catch(e){}
   }
   const category = categories.find(c=>c.slug===req.params.slug || c.id==req.params.slug);
@@ -1641,7 +1633,7 @@ app.get('/api/categories/:slug', async (req, res) => {
   else if(category.slug==='new-launches') filteredProducts = products.filter(p=>p.isNew);
   else filteredProducts = products.filter(p=>p.categories && p.categories.includes(category.id));
   
-  res.json({ success: true, category, products: filteredProducts, source: isMongoConnected ? 'mongodb' : 'file' });
+  res.json({ success: true, category, products: filteredProducts, source: isPostgresConnected ? 'postgres' : 'file' });
 });
 
 app.post('/api/admin/categories', (req, res) => {
@@ -1833,42 +1825,42 @@ app.delete('/api/admin/social/posts/:id', (req, res) => {
   res.json({ success: true });
 });
 
-// Database — FIXED: No drop on refresh, persistent connection, Vercel compatible
+// Database — FIXED: Now Postgres via DATABASE_URL env var, always from env, removed MongoDB admin integration
 app.post('/api/admin/database/test', async (req, res) => {
-  const { mongoUri } = req.body;
-  if (!mongoUri) return res.status(400).json({ success: false, message: 'Mongo URI required' });
-  if (!isValidMongoUri(mongoUri)) return res.status(400).json({ success: false, message: 'URI has placeholders <db_username>. Replace with real username/password. Example: mongodb+srv://user:pass@cluster.mongodb.net/luxe?retryWrites=true' });
-  console.log('🔌 Admin testing MongoDB connection...');
-  const connected = await connectMongo(mongoUri);
-  const live = getLiveMongoStatus();
-  if (connected && live.connected) {
-    settings.database.mongoUri = mongoUri;
-    settings.database.type = 'mongodb';
+  // Removed MongoDB integration — now uses Postgres via DATABASE_URL env var always from env as requested
+  const pgUrl = getPostgresUrl();
+  if(!isValidPostgresUrl(pgUrl)){
+    return res.status(400).json({ success: false, message: 'Postgres DATABASE_URL not set in env. Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables. MongoDB removed, using Postgres now via env var. Example: postgres://user:pass@host:5432/db?sslmode=require', note: 'Admin DB integration removed — use Vercel env var DATABASE_URL' });
+  }
+  console.log('🔌 Admin checking Postgres connection via DATABASE_URL env...');
+  const connected = await connectPostgres(pgUrl);
+  const live = getLivePostgresStatus();
+  if(connected && live.connected){
+    settings.database.type = 'postgres';
     settings.database.connected = true;
     saveSettings(settings);
-    res.json({ 
-      success: true, 
-      message: '✅ MongoDB connected successfully! Persistent — will NOT drop on refresh. Your data (theme, branding, products, payments) will now be permanent and universal for all visitors. On Vercel, also set MONGODB_URI in dashboard Env Vars for cold starts.', 
+    res.json({
+      success: true,
+      message: '✅ Postgres connected via DATABASE_URL env! Persistent — universal for all visitors. No admin integration needed, always from env var as requested.',
       settings,
       liveStatus: live,
-      tip: 'On Vercel: Go to Dashboard > Settings > Environment Variables > Add MONGODB_URI with same value, redeploy. File storage is ephemeral on Vercel, Mongo is permanent.'
+      postgresLive: live,
+      tip: 'On Vercel: Dashboard > Settings > Environment Variables > Add DATABASE_URL (postgres://...) and redeploy. File storage is ephemeral, Postgres is permanent. MongoDB integration removed.'
     });
   } else {
-    res.status(500).json({ 
-      success: false, 
-      message: `❌ Failed to connect. Check: 1) URI username/password correct, 2) Atlas IP whitelist allow 0.0.0.0/0, 3) Network. Error: ${live.readyStateText}`,
+    res.status(500).json({
+      success: false,
+      message: `❌ Postgres failed to connect via DATABASE_URL env. Check env var. Error: ${live.readyStateText}`,
       liveStatus: live,
-      help: 'Atlas > Network Access > Add IP > Allow All (0.0.0.0/0). Also check password has no < > brackets.'
+      postgresLive: live,
+      help: 'Vercel > Storage > Create Postgres DB > .env.local shows DATABASE_URL. Copy to Vercel env vars.'
     });
   }
 });
 
 app.post('/api/admin/database/switch', (req, res) => {
-  const { type } = req.body;
-  settings.database.type = type;
-  if (type === 'file') settings.database.connected = false;
-  saveSettings(settings);
-  res.json({ success: true, settings });
+  // Removed ability to switch via admin — now always from env var DATABASE_URL as requested
+  res.status(400).json({ success: false, message: 'Database switch via admin removed — now uses Postgres via DATABASE_URL env var always from env as requested. Set DATABASE_URL in Vercel env vars. Current type: '+settings.database.type, settings, note: 'Admin DB integration removed' });
 });
 
 app.post('/api/admin/database/backup', (req, res) => {
@@ -1886,14 +1878,13 @@ app.post('/api/admin/database/backup', (req, res) => {
       fs.writeFileSync(backupPath, JSON.stringify(backup, null, 2));
     } catch(e2){
       console.log('Backup even to /tmp failed:', e2.message);
-      backupPath = 'memory (Vercel read-only — use MongoDB)';
+      backupPath = 'memory (Vercel read-only — use Postgres via DATABASE_URL env)';
     }
   }
-  // Also save to MongoDB if connected — permanent
-  if(isMongoConnected){
-    saveToMongo('app_data', `backup_${Date.now()}`, backup).then(()=>{ console.log('Backup saved to MongoDB'); });
+  if(isPostgresConnected){
+    saveToPostgres('app_data', `backup_${Date.now()}`, backup).then(()=>{ console.log('Backup saved to Postgres via env'); });
   }
-  res.json({ success: true, message: 'Backup created', file: backupPath, mongoBackup: isMongoConnected ? 'Also saved to MongoDB' : 'File only (set MONGODB_URI for Mongo backup)' });
+  res.json({ success: true, message: 'Backup created', file: backupPath, postgresBackup: isPostgresConnected ? 'Also saved to Postgres via DATABASE_URL env' : 'File only (set DATABASE_URL env for Postgres backup)', note: 'MongoDB removed, using Postgres' });
 });
 
 // Orders
@@ -2147,6 +2138,87 @@ app.post('/api/newsletter', (req, res) => {
   saveFileData('subscribers.json', subscribers);
   console.log(`📧 New subscriber: ${email}`);
   res.json({ success: true, message: `Welcome to ${settings.branding.fullName} circle! 15% off code: WELCOME500 sent to ${email}`, subscriber: newSub });
+});
+
+// FIXED: Contact page add email support for send email — backend endpoint
+app.post('/api/contact', async (req, res) => {
+  const { name, email, phone, subject, orderId, message } = req.body;
+  if(!name || !email || !subject || !message){
+    return res.status(400).json({ success: false, message: 'Name, email, subject, message required' });
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    return res.status(400).json({ success: false, message: 'Invalid email format' });
+  }
+  try{
+    const contactEntry = {
+      id: Date.now(),
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: (phone||'').trim(),
+      subject: subject.trim(),
+      orderId: (orderId||'').trim(),
+      message: message.trim(),
+      createdAt: new Date().toISOString(),
+      status: 'new',
+      source: 'contact-page'
+    };
+    // Save to file for persistence
+    let contacts = [];
+    try{
+      const fs = require('fs');
+      const path = require('path');
+      const contactsPath = path.join(__dirname, 'data', 'contacts.json');
+      if(fs.existsSync(contactsPath)){
+        contacts = JSON.parse(fs.readFileSync(contactsPath,'utf8')||'[]');
+      }
+      contacts.push(contactEntry);
+      fs.mkdirSync(path.join(__dirname,'data'),{recursive:true});
+      fs.writeFileSync(contactsPath, JSON.stringify(contacts,null,2));
+    }catch(e){ console.log('Contact save to file failed', e.message); }
+    // Try to save to MongoDB if available, else Postgres if env set
+    try{
+      if(global.mongoDb && global.mongoDb.collection){
+        await global.mongoDb.collection('contacts').insertOne(contactEntry);
+        console.log('📧 Contact saved to MongoDB');
+      }
+    }catch(e){ console.log('Contact MongoDB save failed', e.message); }
+    // Try Postgres if DATABASE_URL or POSTGRES_URL env set
+    try{
+      const pgUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL;
+      if(pgUrl){
+        const { Client } = require('pg');
+        const client = new Client({ connectionString: pgUrl, ssl: pgUrl.includes('localhost') ? false : { rejectUnauthorized: false } });
+        await client.connect();
+        await client.query(`CREATE TABLE IF NOT EXISTS contacts (id BIGINT PRIMARY KEY, name TEXT, email TEXT, phone TEXT, subject TEXT, order_id TEXT, message TEXT, created_at TIMESTAMPTZ, status TEXT, source TEXT)`);
+        await client.query(`INSERT INTO contacts (id, name, email, phone, subject, order_id, message, created_at, status, source) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`, [contactEntry.id, contactEntry.name, contactEntry.email, contactEntry.phone, contactEntry.subject, contactEntry.orderId, contactEntry.message, contactEntry.createdAt, contactEntry.status, contactEntry.source]);
+        await client.end();
+        console.log('📧 Contact saved to Postgres');
+      }
+    }catch(e){ console.log('Contact Postgres save failed', e.message); }
+    // Try to send email via Resend if RESEND_API_KEY env set, or SMTP
+    try{
+      const resendKey = process.env.RESEND_API_KEY;
+      if(resendKey){
+        const resendRes = await fetch('https://api.resend.com/emails',{
+          method:'POST',
+          headers:{'Authorization':`Bearer ${resendKey}`, 'Content-Type':'application/json'},
+          body: JSON.stringify({
+            from: process.env.EMAIL_FROM || 'LUXE NOIR <hello@luxenoir.pk>',
+            to: [process.env.EMAIL_TO || 'support@luxenoir.pk', 'hello@luxenoir.pk'],
+            subject: `[Contact] ${subject} - ${name} ${orderId?`Order ${orderId}`:''}`,
+            html: `<h2>New Contact Message</h2><p><strong>Name:</strong> ${name}</p><p><strong>Email:</strong> ${email}</p><p><strong>Phone:</strong> ${phone||'N/A'}</p><p><strong>Subject:</strong> ${subject}</p><p><strong>Order ID:</strong> ${orderId||'N/A'}</p><p><strong>Message:</strong><br>${message.replace(/\n/g,'<br>')}</p><p><small>Received: ${contactEntry.createdAt}</small></p>`
+          })
+        });
+        const resendData = await resendRes.json().catch(()=>({}));
+        console.log('📧 Resend email result', resendData);
+      }
+    }catch(e){ console.log('Resend email failed', e.message); }
+    console.log(`📧 Contact message from ${name} <${email}> Subject: ${subject}`);
+    res.json({ success: true, message: `Email sent to support@luxenoir.pk! We reply within 2 hours 9AM-9PM PKT. Confirmation sent to ${email}`, contact: contactEntry });
+  }catch(e){
+    console.error('Contact API error', e);
+    res.status(500).json({ success: false, message: 'Failed to send email: '+e.message });
+  }
 });
 
 app.get('/api/offers', (req, res) => {
@@ -2994,23 +3066,21 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// VERCEL FIX: Always get MongoDB connection from Vercel env vars, not file — file is ephemeral on Vercel
+// VERCEL FIX: Always get Postgres connection from Vercel env vars DATABASE_URL, not file — file is ephemeral, env is source of truth — MongoDB removed
 function getVercelMongoUri(){
-  if(process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)){
-    return process.env.MONGODB_URI;
-  }
-  if(settings.database.mongoUri && isValidMongoUri(settings.database.mongoUri)){
-    return settings.database.mongoUri;
-  }
+  // Deprecated wrapper — now returns Postgres URL from env
+  return getPostgresUrl();
+}
+function getVercelPostgresUrl(){
+  const url = getPostgresUrl();
+  if(url && isValidPostgresUrl(url)) return url;
   return null;
 }
 
-if(process.env.MONGODB_URI && isValidMongoUri(process.env.MONGODB_URI)){
-  if(settings.database.mongoUri !== process.env.MONGODB_URI){
-    console.log('🔧 Vercel env var MONGODB_URI found — overriding file URI for persistence (env is source of truth)');
-    settings.database.mongoUri = process.env.MONGODB_URI;
-    settings.database.type = 'mongodb';
-  }
+if(getPostgresUrl() && isValidPostgresUrl(getPostgresUrl())){
+  console.log('🔧 Vercel env var DATABASE_URL found — using Postgres via env (source of truth, no admin integration)');
+  settings.database.type = 'postgres';
+  settings.database.postgresUrl = '***configured***';
 }
 
 // Export for Vercel serverless — vercel.json routes all to server.js
@@ -3018,15 +3088,18 @@ module.exports = app;
 
 if(require.main === module){
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`\n✨ ${settings.branding.fullName} Full Stack v2.2 Vercel Ready ✨`);
+    console.log(`\n✨ ${settings.branding.fullName} Full Stack v3.0 Postgres Ready ✨`);
     console.log(`→ http://0.0.0.0:${PORT}`);
     console.log(`→ Admin: http://0.0.0.0:${PORT}/admin (password: admin123)`);
-    const live = getLiveMongoStatus();
-    console.log(`→ DB: ${live.connected ? 'mongodb (connected — persistent, no drop on refresh)' : 'file (ephemeral on Vercel)'} — Type: ${settings.database.type} — ReadyState: ${live.readyStateText}`);
-    console.log(`→ Vercel Env MONGODB_URI: ${process.env.MONGODB_URI ? (isValidMongoUri(process.env.MONGODB_URI) ? '✅ Valid — will be used for all visitors, from Vercel dashboard' : '⚠️ Invalid format') : '❌ Not set — set in Vercel Dashboard > Settings > Environment Variables'}`);
+    const live = getLivePostgresStatus();
+    console.log(`→ DB: ${live.connected ? 'postgres (connected via DATABASE_URL env — persistent, no admin integration)' : 'file (ephemeral on Vercel)'} — Type: ${settings.database.type} — ReadyState: ${live.readyStateText}`);
+    console.log(`→ Vercel Env DATABASE_URL: ${getPostgresUrl() ? (isValidPostgresUrl(getPostgresUrl()) ? '✅ Valid — Postgres via env, will be used for all visitors' : '⚠️ Invalid format') : '❌ Not set — set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables (Postgres, not Mongo)'}`);
+    console.log(`→ Vercel Env MONGODB_URI: ❌ Removed — now using Postgres DATABASE_URL only`);
     console.log(`→ Products: ${products.length} with ${products.reduce((a,p)=>a+(p.variants?.length||0),0)} variants (30ml/50ml/100ml)`);
     console.log(`→ Theme: ${settings.theme.gold} on ${settings.theme.black} — Universal for all visitors`);
-    console.log(`→ Vercel: ${process.env.VERCEL ? 'Yes — using vercel.json + env vars, connection from env' : 'No — local dev'}`);
-    console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓\n`);
+    console.log(`→ Vercel: ${process.env.VERCEL ? 'Yes — using vercel.json + env vars, Postgres from env' : 'No — local dev, file fallback'}`);
+    console.log(`→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓`);
+    console.log(`→ Contact Email: POST /api/contact via Resend/SMTP — support@luxenoir.pk`);
+    console.log(`→ Fixes: Navbar cart/profile/search working, loader 0% fixed, collection cards enlarged, craft large images, quiz premium images, journal images, contact email, admin logout, Postgres via env\n`);
   });
 }

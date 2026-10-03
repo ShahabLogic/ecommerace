@@ -679,15 +679,19 @@ let progress=0;
 const loaderProgressEl=document.getElementById('loaderProgress');
 const bottleLiquid=document.getElementById('bottleLiquid');
 const liquidShine=document.getElementById('liquidShine');
+/* FIXED: Loader stuck at 0% - syntax error with extra },80) breaking JS, now clean interval + fallback */
 const loaderInterval=setInterval(()=>{
-  progress+=Math.random()*15+5;
+  progress+=Math.random()*15+8;
   if(progress>=100){
     progress=100;
     clearInterval(loaderInterval);
     function hideLoader(){
       const loaderEl=document.getElementById('loader');
-      if(loaderEl){ loaderEl.style.opacity='0'; setTimeout(()=>{loaderEl.style.display='none';},600); }
-      // Hero animations - try gsap, fallback to CSS
+      if(loaderEl){
+        loaderEl.style.transition='opacity 0.6s ease';
+        loaderEl.style.opacity='0';
+        setTimeout(()=>{loaderEl.style.display='none'; loaderEl.style.visibility='hidden';},600);
+      }
       try{
         if(window.gsap){
           gsap.to('.hero-content h1 span i',{y:'0%', duration:1, stagger:0.15, ease:'power4.out'});
@@ -698,7 +702,10 @@ const loaderInterval=setInterval(()=>{
         } else {
           document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
         }
-      }catch(e){ console.log('GSAP fallback', e); document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)'); }
+      }catch(e){
+        console.log('GSAP fallback', e);
+        document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
+      }
     }
     try{
       if(window.gsap){
@@ -719,19 +726,22 @@ const loaderInterval=setInterval(()=>{
     liquidShine.setAttribute('cy', bottom - h);
     liquidShine.style.opacity=progress>10?0.7:0;
   }
-});
-// Fallback: hide loader after 3s even if GSAP fails or progress stuck — fixes navbar hidden behind loader
+  if(progress%20<2){
+    try{ spray(window.innerWidth/2, window.innerHeight/2, 10); }catch(e){}
+  }
+}, 80);
+// Fallback: hide loader after 3.5s even if GSAP fails or progress stuck
 setTimeout(()=>{
   const loaderEl=document.getElementById('loader');
-  if(loaderEl && loaderEl.style.display!=='none'){
-    console.log('Fallback hide loader - fixing navbar visibility');
+  if(loaderEl && loaderEl.style.display!=='none' && getComputedStyle(loaderEl).display!=='none'){
+    console.log('Fallback hide loader - fixing 0% stuck');
+    loaderEl.style.transition='opacity 0.6s ease';
     loaderEl.style.opacity='0';
-    setTimeout(()=>{loaderEl.style.display='none';},600);
+    setTimeout(()=>{loaderEl.style.display='none'; loaderEl.style.visibility='hidden';},600);
     document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
+    try{ clearInterval(loaderInterval); }catch(e){}
   }
-}, 3000);
-  if(progress%20<2) spray(window.innerWidth/2, window.innerHeight/2, 10);
-}, 80);
+}, 3500);
 
 // Mobile Sidebar
 function toggleMobileSidebar(){

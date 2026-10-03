@@ -70,10 +70,10 @@
       ${logoHTML}
       <ul class="nav-links">${links}</ul>
       <div class="nav-actions">
-        <button class="icon-btn" onclick="location.href='/shop'" title="Search" aria-label="Search">⌕</button>
-        <button class="icon-btn" id="cartBtn" onclick="location.href='/checkout'" title="Cart" aria-label="Cart">◫ <span class="cart-count" id="cartCount" style="${cartCount>0?'':'display:none'}">${cartCount}</span></button>
+        <button class="icon-btn" id="searchBtn" onclick="window.LUXE_NAV.openSearch()" title="Search products" aria-label="Search">⌕</button>
+        <button class="icon-btn" id="cartBtn" onclick="window.LUXE_NAV.openCart()" title="Cart" aria-label="Cart">👜 <span class="cart-count" id="cartCount" style="${cartCount>0?'':'display:none'}">${cartCount}</span></button>
         <div style="position:relative">
-          <button class="icon-btn" id="profileIcon" onclick="window.LUXE_NAV.handleProfile()" title="Profile" aria-label="Profile">👤</button>
+          <button class="icon-btn" id="profileIcon" onclick="window.LUXE_NAV.toggleProfile()" title="Profile" aria-label="Profile">👤</button>
           <span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:var(--color-red,#8B1A1A); color:white; font-size:9px; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--color-bg-card,#FFF); z-index:101">0</span>
         </div>
         <button class="hamburger" id="hamburger" onclick="window.LUXE_NAV.toggle()" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -256,9 +256,311 @@
       if(h) h.classList.add('active');
       document.body.style.overflow='hidden';
     },
+    // FIXED: Cart sidebar not working — now opens cart drawer, not just redirect
+    openCart: function(){
+      // Try to use existing cartDrawer from index.html
+      let drawer=document.getElementById('cartDrawer');
+      if(drawer){
+        drawer.classList.add('open');
+        document.body.style.overflow='hidden';
+        // Trigger update if function exists
+        if(window.updateCartUI) window.updateCartUI();
+        if(window.loadCart) window.loadCart();
+        console.log('✅ Cart drawer opened');
+        return;
+      }
+      // Universal cart drawer fallback for pages without it (shop, product, etc)
+      let universalDrawer=document.getElementById('universalCartDrawer');
+      if(!universalDrawer){
+        universalDrawer=document.createElement('div');
+        universalDrawer.id='universalCartDrawer';
+        universalDrawer.style.cssText='position:fixed; top:0; right:-100%; width:420px; max-width:90vw; height:100vh; background:var(--color-bg-card,#FFF); z-index:9999; transition:right 0.4s cubic-bezier(0.4,0,0.2,1); box-shadow:-20px 0 60px rgba(0,0,0,0.12); display:flex; flex-direction:column; border-left:1.5px solid var(--color-border,#E5DCCB)';
+        universalDrawer.innerHTML=`
+          <div style="padding:20px; border-bottom:1.5px solid var(--color-border); display:flex; justify-content:space-between; align-items:center; background:var(--color-bg,#FAF6F0)">
+            <h3 style="font-family:'Playfair Display'; margin:0">Your Cart — <span id="universalCartCount">0</span> items</h3>
+            <button onclick="window.LUXE_NAV.closeCart()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--color-border); background:var(--color-bg-card); cursor:pointer">✕</button>
+          </div>
+          <div id="universalCartItems" style="flex:1; overflow-y:auto; padding:20px"></div>
+          <div style="padding:20px; border-top:1.5px solid var(--color-border); background:var(--color-bg)">
+            <div style="display:flex; justify-content:space-between; margin-bottom:16px"><span>Subtotal</span><strong id="universalCartSubtotal">Rs. 0</strong></div>
+            <button onclick="location.href='/checkout'" style="width:100%; padding:14px; background:var(--color-text,#2B2B2B); color:var(--color-bg-card,#FFF); border:none; border-radius:8px; font-weight:700; cursor:pointer; margin-bottom:10px">Checkout →</button>
+            <button onclick="window.LUXE_NAV.closeCart()" style="width:100%; padding:12px; background:transparent; border:1.5px solid var(--color-border); border-radius:8px; cursor:pointer">Continue Shopping</button>
+          </div>
+        `;
+        document.body.appendChild(universalDrawer);
+        let overlay=document.getElementById('universalCartOverlay');
+        if(!overlay){
+          overlay=document.createElement('div');
+          overlay.id='universalCartOverlay';
+          overlay.style.cssText='position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(4px); z-index:9998; display:none';
+          overlay.onclick=()=>window.LUXE_NAV.closeCart();
+          document.body.appendChild(overlay);
+        }
+      }
+      // Render cart items
+      try{
+        const cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+        const count=cart.reduce((a,b)=>a+(b.qty||1),0);
+        const total=cart.reduce((a,b)=>a+(b.price||0)*(b.qty||1),0);
+        document.getElementById('universalCartCount').textContent=count;
+        document.getElementById('universalCartSubtotal').textContent='Rs. '+total.toLocaleString();
+        const itemsEl=document.getElementById('universalCartItems');
+        if(cart.length===0){
+          itemsEl.innerHTML='<p style="text-align:center; color:var(--color-text-muted); margin-top:60px">Your bottle awaits...<br><span style="font-size:11px">Add a scent to begin</span><br><br><button onclick="location.href=\'/shop\'" style="padding:10px 20px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; cursor:pointer">Shop Now →</button></p>';
+        } else {
+          itemsEl.innerHTML=cart.map(item=>`
+            <div style="display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--color-border)">
+              <img src="${item.image||'/assets/bottle-black.png'}" style="width:60px; height:60px; object-fit:contain; background:var(--color-bg-alt); border-radius:8px" onerror="this.src='/assets/bottle-black.png'">
+              <div style="flex:1">
+                <div style="font-size:13px; font-weight:600">${item.name||'Perfume'}</div>
+                <div style="font-size:11px; color:var(--color-text-muted)">${item.selectedSize||item.size||'50ml'} • Qty: ${item.qty||1}</div>
+                <div style="font-weight:700; color:var(--color-accent); margin-top:4px">Rs. ${((item.price||0)*(item.qty||1)).toLocaleString()}</div>
+              </div>
+              <button onclick="window.LUXE_NAV.removeFromCart('${item.id||item.cartId}')" style="width:28px; height:28px; border-radius:50%; border:1px solid var(--color-border); background:transparent; cursor:pointer">✕</button>
+            </div>
+          `).join('');
+        }
+      }catch(e){ console.error('Cart render failed',e); }
+      universalDrawer.style.right='0';
+      document.getElementById('universalCartOverlay').style.display='block';
+      document.body.style.overflow='hidden';
+      console.log('✅ Universal cart drawer opened');
+    },
+    closeCart: function(){
+      let drawer=document.getElementById('cartDrawer');
+      if(drawer) drawer.classList.remove('open');
+      let uni=document.getElementById('universalCartDrawer');
+      if(uni) uni.style.right='-100%';
+      let overlay=document.getElementById('universalCartOverlay');
+      if(overlay) overlay.style.display='none';
+      document.body.style.overflow='';
+    },
+    removeFromCart: function(id){
+      try{
+        let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+        cart=cart.filter(c=>String(c.id)!==String(id) && String(c.cartId)!==String(id));
+        localStorage.setItem('luxe_cart', JSON.stringify(cart));
+        updateCartCount();
+        this.openCart(); // re-render
+        if(window.updateCartUI) window.updateCartUI();
+      }catch(e){ console.error('Remove from cart failed',e); }
+    },
+    // FIXED: User profile dropdown not working — now toggles dropdown with proper content
+    toggleProfile: function(){
+      // Try existing profileDropdown from index.html
+      let dropdown=document.getElementById('profileDropdown');
+      if(dropdown){
+        const isVisible=dropdown.style.display==='block';
+        if(isVisible){
+          dropdown.style.display='none';
+          return;
+        }
+        // If index.html has handleProfileClick function, call it to populate
+        if(window.handleProfileClick && typeof window.handleProfileClick==='function'){
+          try{ window.handleProfileClick(); return; }catch(e){}
+        }
+        // Fallback populate ourselves
+        const token=localStorage.getItem('luxe_token')||localStorage.getItem('luxe_user_token');
+        if(!token){
+          dropdown.style.display='block';
+          const content=document.getElementById('profileDropdownContent');
+          if(content) content.innerHTML=`
+            <div style="text-align:center; padding:12px">
+              <div style="font-size:14px; font-weight:700; margin-bottom:8px; color:var(--color-text)">Welcome to LUXE NOIR</div>
+              <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:12px">Login to view orders, wallet, returns</div>
+              <button onclick="location.href='/login'" style="width:100%; padding:12px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:8px; font-weight:600; cursor:pointer; margin-bottom:8px">Login</button>
+              <button onclick="location.href='/register'" style="width:100%; padding:12px; background:var(--color-bg-card); border:1.5px solid var(--color-border); color:var(--color-text); border-radius:8px; cursor:pointer">Register as Buyer</button>
+            </div>`;
+          return;
+        }
+        // Logged in — show profile menu
+        dropdown.style.display='block';
+        try{
+          const user=JSON.parse(localStorage.getItem('luxe_user')||'{}');
+          const role=localStorage.getItem('luxe_role')||user.role||'user';
+          const content=document.getElementById('profileDropdownContent');
+          if(content) content.innerHTML=`
+            <div style="padding:8px">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px">
+                <div style="width:40px; height:40px; border-radius:50%; background:var(--color-text); display:grid; place-items:center; color:var(--color-bg-card); font-weight:700">${(user.name||'U').charAt(0)}</div>
+                <div><div style="font-size:14px; font-weight:600">${user.name||'User'}</div><div style="font-size:11px; color:var(--color-accent)">${role.toUpperCase()}</div></div>
+              </div>
+              <div style="display:grid; gap:6px">
+                <button onclick="location.href='/profile'" style="padding:12px; background:var(--color-bg); border:1.5px solid var(--color-border); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">👤 My Profile & Orders</button>
+                <button onclick="location.href='/profile#wallet'" style="padding:12px; background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">💳 Wallet</button>
+                <button onclick="location.href='/profile#orders'" style="padding:12px; background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">📦 Orders</button>
+                ${role==='admin'||role==='super_admin'?`<button onclick="location.href='/admin'" style="padding:12px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:8px; text-align:left; cursor:pointer; font-size:12px">🛠️ Admin Dashboard</button>`:''}
+                <button onclick="window.LUXE_NAV.logout()" style="padding:12px; background:var(--color-bg-card); border:1.5px solid var(--color-border); color:var(--color-text-muted); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">🚪 Logout</button>
+              </div>
+            </div>`;
+        }catch(e){ console.error('Profile dropdown failed',e); }
+        return;
+      }
+      // Universal profile dropdown fallback
+      let universalDropdown=document.getElementById('universalProfileDropdown');
+      if(!universalDropdown){
+        universalDropdown=document.createElement('div');
+        universalDropdown.id='universalProfileDropdown';
+        universalDropdown.style.cssText='position:fixed; top:70px; right:20px; background:var(--color-bg-card,#FFF); border:1.5px solid var(--color-border,#E5DCCB); border-radius:16px; padding:16px; width:300px; z-index:9999; box-shadow:0 20px 60px rgba(0,0,0,0.12); display:none';
+        document.body.appendChild(universalDropdown);
+        // Close on outside click
+        document.addEventListener('click', (e)=>{
+          const dd=document.getElementById('universalProfileDropdown');
+          const icon=document.getElementById('profileIcon');
+          if(dd && dd.style.display==='block' && !dd.contains(e.target) && !icon.contains(e.target)){
+            dd.style.display='none';
+          }
+        });
+      }
+      const isVisible=universalDropdown.style.display==='block';
+      if(isVisible){
+        universalDropdown.style.display='none';
+        return;
+      }
+      const token=localStorage.getItem('luxe_token')||localStorage.getItem('luxe_user_token');
+      if(!token){
+        universalDropdown.innerHTML=`
+          <div style="text-align:center; padding:12px">
+            <div style="font-size:14px; font-weight:700; margin-bottom:8px">Welcome to LUXE NOIR</div>
+            <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:12px">Login to view orders, wallet, returns</div>
+            <button onclick="location.href='/login'" style="width:100%; padding:12px; background:var(--color-text,#2B2B2B); color:var(--color-bg-card,#FFF); border:none; border-radius:8px; font-weight:600; cursor:pointer; margin-bottom:8px">Login</button>
+            <button onclick="location.href='/register'" style="width:100%; padding:12px; background:var(--color-bg-card,#FFF); border:1.5px solid var(--color-border); color:var(--color-text); border-radius:8px; cursor:pointer">Register</button>
+          </div>`;
+      } else {
+        try{
+          const user=JSON.parse(localStorage.getItem('luxe_user')||'{}');
+          const role=localStorage.getItem('luxe_role')||user.role||'user';
+          universalDropdown.innerHTML=`
+            <div style="padding:8px">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px">
+                <div style="width:40px; height:40px; border-radius:50%; background:var(--color-text,#2B2B2B); display:grid; place-items:center; color:var(--color-bg-card,#FFF); font-weight:700">${(user.name||'U').charAt(0)}</div>
+                <div><div style="font-size:14px; font-weight:600">${user.name||'User'}</div><div style="font-size:11px; color:var(--color-accent)">${role.toUpperCase()}</div></div>
+              </div>
+              <div style="display:grid; gap:6px">
+                <button onclick="location.href='/profile'" style="padding:12px; background:var(--color-bg,#FAF6F0); border:1.5px solid var(--color-border); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">👤 My Profile & Orders</button>
+                <button onclick="location.href='/profile#wallet'" style="padding:12px; background:var(--color-bg-card,#FFF); border:1.5px solid var(--color-border); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">💳 Wallet</button>
+                <button onclick="location.href='/profile#orders'" style="padding:12px; background:var(--color-bg-card,#FFF); border:1.5px solid var(--color-border); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">📦 Orders</button>
+                ${role==='admin'||role==='super_admin'?`<button onclick="location.href='/admin'" style="padding:12px; background:var(--color-text,#2B2B2B); color:var(--color-bg-card,#FFF); border:none; border-radius:8px; text-align:left; cursor:pointer; font-size:12px">🛠️ Admin Dashboard</button>`:''}
+                <button onclick="window.LUXE_NAV.logout()" style="padding:12px; background:var(--color-bg-card,#FFF); border:1.5px solid var(--color-border); color:var(--color-text-muted); border-radius:8px; text-align:left; cursor:pointer; font-size:12px">🚪 Logout</button>
+              </div>
+            </div>`;
+        }catch(e){ universalDropdown.innerHTML='<div style="padding:12px"><button onclick="location.href=\'/login\'" style="width:100%; padding:12px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:8px; cursor:pointer">Login</button></div>'; }
+      }
+      universalDropdown.style.display='block';
+      console.log('✅ Profile dropdown toggled');
+    },
+    // FIXED: Search not working — now opens search overlay with product search
+    openSearch: function(){
+      let searchOverlay=document.getElementById('universalSearchOverlay');
+      if(!searchOverlay){
+        searchOverlay=document.createElement('div');
+        searchOverlay.id='universalSearchOverlay';
+        searchOverlay.style.cssText='position:fixed; inset:0; background:rgba(250,246,240,0.96); backdrop-filter:blur(12px); z-index:10000; display:none; flex-direction:column; padding:20px; overflow-y:auto';
+        searchOverlay.innerHTML=`
+          <div style="max-width:800px; width:100%; margin:0 auto; padding-top:80px">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px">
+              <h2 style="font-family:'Playfair Display'; font-size:28px; margin:0">Search Perfumes</h2>
+              <button onclick="window.LUXE_NAV.closeSearch()" style="width:40px; height:40px; border-radius:50%; border:1.5px solid var(--color-border); background:var(--color-bg-card); cursor:pointer; font-size:18px">✕</button>
+            </div>
+            <div style="position:relative; margin-bottom:24px">
+              <input id="universalSearchInput" type="text" placeholder="Search by name, brand, notes... e.g. Oud, Rose, Noir Eclipse" style="width:100%; padding:18px 50px 18px 20px; border:2px solid var(--color-border); border-radius:12px; font-size:16px; outline:none; background:var(--color-bg-card)" autofocus>
+              <span style="position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:20px">⌕</span>
+            </div>
+            <div id="universalSearchResults" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px"></div>
+            <div id="universalSearchEmpty" style="text-align:center; padding:40px; color:var(--color-text-muted); display:none">
+              <div style="font-size:48px; margin-bottom:16px">🔍</div>
+              <div>No perfumes found — try Oud, Rose, Vanilla, Fresh</div>
+              <button onclick="location.href='/shop'" style="margin-top:16px; padding:10px 20px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; cursor:pointer">Browse All →</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(searchOverlay);
+        // Search input handler
+        searchOverlay.querySelector('#universalSearchInput').addEventListener('input', (e)=>{
+          window.LUXE_NAV.doSearch(e.target.value);
+        });
+        // Close on Esc
+        document.addEventListener('keydown', (e)=>{
+          if(e.key==='Escape'){
+            const overlay=document.getElementById('universalSearchOverlay');
+            if(overlay && overlay.style.display!=='none') window.LUXE_NAV.closeSearch();
+          }
+        });
+      }
+      searchOverlay.style.display='flex';
+      document.body.style.overflow='hidden';
+      setTimeout(()=>{ const inp=document.getElementById('universalSearchInput'); if(inp) inp.focus(); },100);
+      // Load all products initially
+      this.doSearch('');
+      console.log('✅ Search overlay opened');
+    },
+    closeSearch: function(){
+      let overlay=document.getElementById('universalSearchOverlay');
+      if(overlay) overlay.style.display='none';
+      document.body.style.overflow='';
+    },
+    doSearch: async function(query){
+      const resultsEl=document.getElementById('universalSearchResults');
+      const emptyEl=document.getElementById('universalSearchEmpty');
+      if(!resultsEl) return;
+      const q=query.trim().toLowerCase();
+      try{
+        // Try to get from global allProducts if exists (index.html)
+        let products=window.allProducts||[];
+        if(products.length===0){
+          const res=await fetch('/api/products',{cache:'no-store'});
+          if(!res.ok) throw new Error('Products API failed');
+          const data=await res.json();
+          products=data.products||[];
+          window.allProducts=products;
+        }
+        let filtered=products;
+        if(q){
+          filtered=products.filter(p=>{
+            const searchable=`${p.name||''} ${p.brand||''} ${(p.topNotes||[]).join(' ')} ${(p.heartNotes||[]).join(' ')} ${(p.baseNotes||[]).join(' ')} ${p.concentration||''} ${p.gender||''}`.toLowerCase();
+            return searchable.includes(q);
+          });
+        }
+        if(filtered.length===0){
+          resultsEl.innerHTML='';
+          if(emptyEl) emptyEl.style.display='block';
+        } else {
+          if(emptyEl) emptyEl.style.display='none';
+          resultsEl.innerHTML=filtered.slice(0,12).map(p=>`
+            <div onclick="location.href='/product?id=${p.id}'" style="background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:12px; padding:16px; cursor:pointer; transition:all 0.3s" onmouseover="this.style.borderColor='var(--color-accent)'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='var(--color-border)'; this.style.transform='none'">
+              <img src="${p.image||'/assets/bottle-black.png'}" alt="${p.name}" style="width:100%; height:140px; object-fit:contain; background:radial-gradient(circle at 50% 50%, var(--color-bg-alt), transparent 70%); border-radius:8px; margin-bottom:12px" onerror="this.src='/assets/bottle-black.png'">
+              <div style="font-size:13px; font-weight:600; color:var(--color-text)">${p.name}</div>
+              <div style="font-size:11px; color:var(--color-text-muted); margin-top:4px">${p.brand||'LUXE NOIR'} • ${p.concentration||'Eau de Parfum'}</div>
+              <div style="font-size:12px; font-weight:700; color:var(--color-accent); margin-top:6px">Rs. ${(p.price||0).toLocaleString()}</div>
+              <div style="display:flex; gap:6px; margin-top:10px">
+                <button onclick="event.stopPropagation(); window.LUXE_NAV.quickAddToCart(${p.id})" style="flex:1; padding:8px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; font-size:10px; cursor:pointer">+ Cart</button>
+                <button onclick="event.stopPropagation(); location.href='/product?id=${p.id}'" style="flex:1; padding:8px; background:transparent; border:1px solid var(--color-border); border-radius:20px; font-size:10px; cursor:pointer">View →</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }catch(e){
+        console.error('Search failed',e);
+        resultsEl.innerHTML=`<div style="grid-column:1/-1; padding:20px; text-align:center; color:var(--color-red)">⚠️ Search failed: ${e.message}<br><button onclick="location.href='/shop'" style="margin-top:12px; padding:8px 16px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; cursor:pointer">Browse Shop →</button></div>`;
+      }
+    },
+    quickAddToCart: function(id){
+      fetch('/api/products/'+id).then(r=>r.json()).then(d=>{
+        const p=d.product;
+        if(!p) throw new Error('Product not found');
+        let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+        const existing=cart.find(c=>String(c.id)===String(id));
+        if(existing) existing.qty=(existing.qty||1)+1;
+        else cart.push({...p, qty:1, selectedSize:'50ml'});
+        localStorage.setItem('luxe_cart', JSON.stringify(cart));
+        updateCartCount();
+        if(window.updateCartUI) window.updateCartUI();
+        alert(`Added ${p.name} to cart! 👜`);
+      }).catch(e=>{ console.error('Quick add failed',e); alert('Failed to add to cart: '+e.message); });
+    },
     handleProfile: function(){
-      const token=localStorage.getItem('token')||localStorage.getItem('luxe_token')||localStorage.getItem('luxe_user_token');
-      if(token) location.href='/profile'; else location.href='/login';
+      // Legacy - now calls toggleProfile
+      this.toggleProfile();
     },
     logout: function(){
       localStorage.removeItem('luxe_token');
@@ -266,6 +568,8 @@
       localStorage.removeItem('luxe_role');
       localStorage.removeItem('luxe_user');
       localStorage.removeItem('token');
+      localStorage.removeItem('luxe_cart');
+      localStorage.removeItem('cartCount');
       sessionStorage.clear();
       console.log('✅ LUXE_NAV logout - all tokens cleared');
       location.href='/login';

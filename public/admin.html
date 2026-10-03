@@ -283,7 +283,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
         <div class="status-indicator" style="margin-left:auto"><span class="status-dot green"></span><span id="roleBadge">Live</span></div>
       </div>
       <div id="superShield" style="display:none; background:linear-gradient(135deg, rgba(255,82,82,0.15), rgba(197,168,128,0.15)); border:1px solid rgba(255,82,82,0.3); padding:8px; border-radius:6px; text-align:center; margin-bottom:12px; font-size:10px; color:#FF8A80">🛡️ SUPER ADMIN • ELEVATED ACCESS • AUDIT LOGGED</div>
-      <button class="btn-sm" style="width:100%" onclick="location.reload()">Logout</button>
+      <button class="btn-sm" style="width:100%; background:linear-gradient(135deg, #3a1a1a, #2f0f0f); border:1px solid rgba(239,68,68,0.3); color:#FF8A80" onclick="adminLogout()">🚪 Logout — Clear All & Go to Login</button>
       <div style="font-size:9px; color:var(--gray); text-align:center; margin-top:12px; letter-spacing:0.1em">v3.0 RBAC EDITION • <span id="currentRoleLabel">ADMIN</span></div>
     </div>
   </div>
@@ -800,58 +800,68 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
       </div>
     </div>
 
-    <!-- DATABASE — FIXED: Persistent connection, no drop on refresh -->
+    <!-- DATABASE — FIXED: Now Postgres via DATABASE_URL env, always from env, MongoDB admin integration removed -->
     <div class="section" id="sec-database">
-      <h2 style="font-size:28px; margin-bottom:6px">💾 Database Setup — Permanent & No Drop on Refresh</h2>
-      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">FIXED: Connection now persists across refreshes using global cache + auto-reconnect. File storage is ephemeral on Vercel — use MongoDB for permanent universal data (theme, branding, products for all visitors).</p>
+      <h2 style="font-size:28px; margin-bottom:6px">💾 Database Setup — Postgres via Vercel Env (No Admin Integration)</h2>
+      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">FIXED: Now uses Postgres via DATABASE_URL env var always from env as requested. MongoDB integration removed from admin. Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables. File storage is ephemeral on Vercel, Postgres is permanent.</p>
       
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
-        <div class="card">
-          <h3>Current Status — Live (No Drop on Refresh)</h3>
-          <div id="dbStatus" style="margin:16px 0">⏳ Loading live status...</div>
+        <div class="card" style="border-color:rgba(76,175,80,0.2)">
+          <h3>Current Status — Postgres via Env (No Admin Integration)</h3>
+          <div id="dbStatus" style="margin:16px 0">⏳ Loading Postgres live status via DATABASE_URL env...</div>
           <div id="dbLiveStatus" style="margin:12px 0; padding:12px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:11px; line-height:1.6"></div>
-          <div class="form-group"><label>Database Type</label><select id="dbType" onchange="switchDbType(this.value)"><option value="file">File-Based (JSON) — Local only, ephemeral on Vercel</option><option value="mongodb">MongoDB Atlas — Production (Permanent, Universal, No Drop)</option></select></div>
-          <div style="display:flex; gap:8px; margin-top:12px">
-            <button class="btn-sm" onclick="checkLiveDbStatus()">🔄 Check Live Status</button>
-            <button class="btn-sm" onclick="reconnectDb()">🔌 Reconnect (Fix Drop)</button>
-          </div>
           <div style="background:rgba(76,175,80,0.08); padding:16px; border-radius:8px; font-size:11px; line-height:1.6; margin-top:16px; border:1px solid rgba(76,175,80,0.2)">
-            <strong>✅ FIXED — No Drop on Refresh:</strong><br>
-            • Connection now uses global cache + readyState check — reuses existing connection<br>
-            • Auto-reconnect if disconnected<br>
-            • Live status shows actual mongoose readyState, not file flag<br>
-            • On Vercel: Set MONGODB_URI in Dashboard > Env Vars — file is ephemeral, Mongo is permanent<br>
-            • All settings (theme, branding, products, payments) save to Mongo for all visitors, not just logged-in user
+            <strong>✅ FIXED — Postgres via Env, No Admin Integration:</strong><br>
+            • Now uses Postgres via DATABASE_URL env var always from env as requested<br>
+            • MongoDB admin integration removed — no URI input, no switch via admin<br>
+            • Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables<br>
+            • Example: postgres://user:pass@host:5432/db?sslmode=require or Vercel Postgres URL<br>
+            • File storage is ephemeral on Vercel, Postgres is permanent, universal for all visitors<br>
+            • All settings (theme, branding, products, payments, contacts) save to Postgres app_data table<br>
+            • Connection uses global cache + pool — persistent, no drop on refresh<br>
+            • To create Postgres: Vercel Dashboard > Storage > Create Postgres DB > copy DATABASE_URL to Env Vars
           </div>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+            <button class="btn-sm" onclick="checkLiveDbStatus()">🔄 Check Postgres Status (Env)</button>
+            <button class="btn-sm" onclick="reconnectDb()">🔌 Reconnect Postgres via Env</button>
+            <button class="btn-sm" onclick="location.href='/api/database/status'">📄 View Status JSON</button>
+          </div>
+          <div id="mongoResult" style="margin-top:16px; font-size:12px"></div>
         </div>
 
-        <div class="card" style="border-color:rgba(76,175,80,0.2)">
-          <h3>🍃 Connect MongoDB Atlas (Free)</h3>
-          <p>5-minute setup for permanent storage.</p>
-          <div class="form-group"><label>MongoDB Connection URI</label><textarea id="mongoUri" rows="3" placeholder="mongodb+srv://username:password@cluster.mongodb.net/luxenoir?retryWrites=true&w=majority"></textarea></div>
-          <button class="btn-gold" onclick="testMongo()">🧪 Test Connection</button>
-          <button class="btn-sm" style="margin-left:8px" onclick="saveMongo()">💾 Save & Switch to MongoDB</button>
-          <div id="mongoResult" style="margin-top:16px; font-size:12px"></div>
-          
-          <div style="margin-top:20px; padding:16px; background:rgba(76,175,80,0.08); border-radius:8px">
-            <h4 style="font-size:12px; color:var(--green); margin-bottom:8px">How to get FREE MongoDB URI:</h4>
-            <ol style="font-size:11px; line-height:1.8; color:var(--gray); padding-left:16px">
-              <li>Go to mongodb.com/atlas → Sign Up Free</li>
-              <li>Create Cluster (Free M0, 512MB)</li>
-              <li>Database Access → Create user (username/password)</li>
-              <li>Network Access → Allow All (0.0.0.0/0)</li>
-              <li>Database → Connect → Drivers → Copy URI</li>
-              <li>Paste URI here, replace &lt;password&gt; with your password</li>
+        <div class="card" style="border-color:rgba(59,130,246,0.2)">
+          <h3>🐘 Connect Postgres (Vercel Postgres — Free)</h3>
+          <p>Postgres via DATABASE_URL env var — always from env, no admin integration as requested.</p>
+          <div style="background:rgba(59,130,246,0.08); padding:16px; border-radius:8px; font-size:11px; line-height:1.6; margin-top:12px; border:1px solid rgba(59,130,246,0.2)">
+            <strong>How to get FREE Postgres DATABASE_URL:</strong><br>
+            <ol style="font-size:11px; line-height:1.8; color:var(--gray); padding-left:16px; margin-top:8px">
+              <li>Vercel Dashboard > Your Project > Storage tab</li>
+              <li>Create Database > Postgres (Hobby free)</li>
+              <li>Copy DATABASE_URL from .env.local</li>
+              <li>Go to Settings > Environment Variables</li>
+              <li>Add DATABASE_URL = postgres://... (from step 3)</li>
+              <li>Also add POSTGRES_URL same value</li>
+              <li>Redeploy — Postgres will connect automatically via env</li>
+              <li>Tables auto-created: app_data (id TEXT, data JSONB), contacts, products_store</li>
             </ol>
+          </div>
+          <div style="margin-top:16px; padding:12px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:10px; line-height:1.6; color:var(--gray)">
+            <strong>Env Vars to set in Vercel:</strong><br>
+            DATABASE_URL=postgres://user:pass@host:5432/db?sslmode=require<br>
+            POSTGRES_URL=same as DATABASE_URL<br>
+            RESEND_API_KEY=re_xxx (for contact email)<br>
+            EMAIL_FROM=LUXE NOIR &lt;hello@luxenoir.pk&gt;<br>
+            EMAIL_TO=support@luxenoir.pk
           </div>
         </div>
 
         <div class="card" style="grid-column:1/-1">
-          <h3>Backup & Restore</h3>
-          <p>Backup your store data anytime.</p>
+          <h3>Backup & Restore — Postgres via Env</h3>
+          <p>Backup your store data anytime — saves to file + Postgres app_data table via DATABASE_URL env.</p>
           <div style="display:flex; gap:12px; flex-wrap:wrap">
-            <button class="btn-sm" onclick="backupData()">💾 Create Backup Now</button>
+            <button class="btn-sm" onclick="backupData()">💾 Create Backup Now (File + Postgres)</button>
             <button class="btn-sm" onclick="location.href='/api/settings'">📄 View Settings JSON</button>
+            <button class="btn-sm" onclick="location.href='/api/database/status'">📊 Postgres Status JSON</button>
             <button class="btn-sm" onclick="if(confirm('Reset to defaults? This will erase custom branding!')) resetSettings()">⚠️ Reset to Defaults</button>
           </div>
           <div id="backupList" style="margin-top:16px; font-size:11px; color:var(--gray)"></div>
@@ -1600,6 +1610,28 @@ async function login(){
   }
 })();
 
+// FIXED: Admin page logout button never logging out admin or super admin — was location.reload() only
+function adminLogout(){
+  console.log('🚪 Admin logout — clearing all auth keys');
+  // Clear ALL auth keys - universal logout
+  localStorage.removeItem('luxe_token');
+  localStorage.removeItem('luxe_user_token');
+  localStorage.removeItem('luxe_role');
+  localStorage.removeItem('luxe_user');
+  localStorage.removeItem('token');
+  localStorage.removeItem('luxe_cart');
+  localStorage.removeItem('cartCount');
+  localStorage.removeItem('luxe_theme');
+  localStorage.removeItem('luxe_branding_updated');
+  sessionStorage.clear();
+  // Show toast
+  if(window.showToast) showToast('Logged out — redirecting to login', 'success');
+  // Redirect to login after short delay
+  setTimeout(()=>{
+    location.href='/login';
+  }, 800);
+}
+
 function switchTab(tab){
   document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
   document.querySelector(`[data-tab="${tab}"]`)?.classList.add('active');
@@ -2189,71 +2221,72 @@ async function saveShipping(){
 
 async function checkLiveDbStatus(){
   const el=document.getElementById('dbLiveStatus');
-  el.innerHTML='⏳ Checking live Mongo status (no drop on refresh)...';
+  el.innerHTML='⏳ Checking live Postgres status via DATABASE_URL env (no admin integration)...';
   try{
     const res=await fetch('/api/database/status');
     const data=await res.json();
     el.innerHTML=`
       <strong>Live Status:</strong> ${data.connected?'✅ Connected':'❌ Disconnected'} (${data.readyStateText})<br>
-      Type: ${data.type} | DB: ${data.dbName||'N/A'}<br>
-      Env URI: ${data.envUriExists?(data.envUriValid?'✅ Valid':'⚠️ Invalid'):'❌ Missing'} | Saved URI: ${data.savedUriExists?(data.savedUriValid?'✅ Valid':'⚠️ Invalid'):'❌ Missing'}<br>
-      Flag: ${data.isMongoConnectedFlag?'Connected':'Disconnected'}<br>
-      <span style="color:${data.connected?'#4CAF50':'#FF5252'}">${data.message}</span>
+      Type: ${data.type} | DB: ${data.dbName||'postgres'}<br>
+      Env DATABASE_URL: ${data.envUriExists?(data.envUriValid?'✅ Valid — from env':'⚠️ Invalid'):'❌ Missing — set in Vercel env'}<br>
+      Flag: ${data.isPostgresConnectedFlag?'Connected':'Disconnected'}<br>
+      <span style="color:${data.connected?'#4CAF50':'#FF5252'}">${data.message}</span><br>
+      <small style="color:var(--gray)">${data.note||'Postgres via DATABASE_URL env, always from env, no admin integration'}</small>
     `;
     document.getElementById('dbStatus').innerHTML=`
-      <span class="status-indicator"><span class="status-dot ${data.connected?'green':'red'}"></span>DB: ${data.type.toUpperCase()} ${data.connected?'(Connected — No Drop)':'(File-based / Disconnected)'}</span><br>
-      <span class="status-indicator">ReadyState: ${data.readyState} (${data.readyStateText})</span>
+      <span class="status-indicator"><span class="status-dot ${data.connected?'green':'red'}"></span>DB: ${data.type.toUpperCase()} ${data.connected?'(Connected via DATABASE_URL env — No Drop)':'(File-based / Disconnected — set DATABASE_URL env)'}</span><br>
+      <span class="status-indicator">ReadyState: ${data.readyState} (${data.readyStateText}) | Source: ${data.type==='postgres'?'Postgres env':'File'}</span>
     `;
   }catch(e){ el.innerHTML='❌ Failed to check: '+e.message; }
 }
 
 async function reconnectDb(){
   const el=document.getElementById('mongoResult');
-  el.innerHTML='⏳ Reconnecting (fixing drop on refresh)...';
+  el.innerHTML='⏳ Reconnecting Postgres via DATABASE_URL env...';
   try{
     const res=await fetch('/api/database/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
     const data=await res.json();
-    el.innerHTML=data.success?`✅ ${data.message}<br>Live: ${data.liveStatus.readyStateText}`:`❌ ${data.message}`;
+    el.innerHTML=data.success?`✅ ${data.message}<br>Live: ${data.liveStatus.readyStateText} | Type: ${data.liveStatus.type||'postgres'}`:`❌ ${data.message}`;
     checkLiveDbStatus();
     loadSettings();
   }catch(e){ el.innerHTML='❌ Reconnect failed: '+e.message; }
 }
 
 async function testMongo(){
-  const uri=document.getElementById('mongoUri').value;
-  if(!uri) return alert('Enter MongoDB URI first');
-  document.getElementById('mongoResult').innerHTML='⏳ Testing connection (persistent, no drop on refresh)...';
-  const res=await fetch('/api/admin/database/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mongoUri:uri})});
-  const data=await res.json();
-  let html = data.success?`✅ ${data.message}`:`❌ ${data.message}`;
-  if(data.liveStatus) html+=`<br><small>Live: ${data.liveStatus.readyStateText} | DB: ${data.liveStatus.dbName||'N/A'}</small>`;
-  if(data.tip) html+=`<br><br><div style="background:rgba(255,193,7,0.1); padding:8px; border-radius:6px; border:1px solid rgba(255,193,7,0.3)"><strong>Vercel Tip:</strong> ${data.tip}</div>`;
-  document.getElementById('mongoResult').innerHTML=html;
-  if(data.success) checkLiveDbStatus();
+  // FIXED: MongoDB removed, now Postgres via env — admin integration removed
+  const el=document.getElementById('mongoResult');
+  el.innerHTML='⏳ Checking Postgres via DATABASE_URL env (MongoDB removed)...';
+  try{
+    const res=await fetch('/api/admin/database/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+    const data=await res.json();
+    let html = data.success?`✅ ${data.message}`:`❌ ${data.message}`;
+    if(data.liveStatus) html+=`<br><small>Live: ${data.liveStatus.readyStateText} | Type: ${data.liveStatus.type||'postgres'}</small>`;
+    if(data.tip) html+=`<br><br><div style="background:rgba(59,130,246,0.1); padding:8px; border-radius:6px; border:1px solid rgba(59,130,246,0.3)"><strong>Vercel Postgres Tip:</strong> ${data.tip}</div>`;
+    el.innerHTML=html;
+    if(data.success) checkLiveDbStatus();
+  }catch(e){ el.innerHTML='❌ Check failed: '+e.message; }
 }
 
 async function saveMongo(){
-  const uri=document.getElementById('mongoUri').value;
-  if(!uri) return alert('Enter URI');
-  document.getElementById('mongoResult').innerHTML='⏳ Saving & connecting (persistent)...';
-  const res=await fetch('/api/admin/database/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mongoUri:uri})});
-  const data=await res.json();
-  if(data.success){ 
-    alert('✅ MongoDB Connected & Saved! Persistent — will NOT drop on refresh. Now your orders, theme, branding are permanent and universal for all visitors. On Vercel, also add same URI to Dashboard > Env Vars > MONGODB_URI and redeploy.'); 
-    checkLiveDbStatus();
-    loadSettings(); 
-  }
-  else alert('❌ Failed: '+data.message+'\n\n'+(data.help||''));
+  // FIXED: MongoDB save removed — now Postgres via env only
+  const el=document.getElementById('mongoResult');
+  el.innerHTML='⚠️ MongoDB save removed — now uses Postgres via DATABASE_URL env var always from env as requested.<br>Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables.<br>Example: postgres://user:pass@host:5432/db?sslmode=require';
+  alert('ℹ️ MongoDB integration removed as requested. Now uses Postgres via DATABASE_URL env var always from env. Set DATABASE_URL in Vercel env vars, redeploy. No admin integration needed.');
+  checkLiveDbStatus();
 }
 
 function switchDbType(type){
-  fetch('/api/admin/database/switch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type})}).then(r=>r.json()).then(d=>{ if(d.success) alert(`Switched to ${type.toUpperCase()} mode`); });
+  // FIXED: Switch removed — always Postgres via env
+  alert('⚠️ Database switch via admin removed as requested. Now always uses Postgres via DATABASE_URL env var from Vercel. Set DATABASE_URL in Vercel env vars. Current: '+ (currentSettings?.database?.type||'file'));
 }
 
 async function backupData(){
-  const res=await fetch('/api/admin/database/backup',{method:'POST'});
-  const data=await res.json();
-  if(data.success) alert('✅ Backup created: '+data.file);
+  try{
+    const res=await fetch('/api/admin/database/backup',{method:'POST'});
+    const data=await res.json();
+    if(data.success) alert('✅ Backup created: '+data.file+'\n'+(data.postgresBackup||data.mongoBackup||'')+'\nNote: '+(data.note||'Postgres via env'));
+    else alert('❌ Backup failed: '+(data.message||'unknown'));
+  }catch(e){ alert('❌ Backup failed: '+e.message); }
 }
 
 async function resetSettings(){

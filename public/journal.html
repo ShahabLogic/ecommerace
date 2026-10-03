@@ -195,10 +195,106 @@ h1,h2,h3{font-family:'Playfair Display',serif}
     </div>
   </div>
 
-  <div style="margin-top:60px; background:var(--color-bg-card); border:1px solid var(--color-border); color:var(--color-text); padding:40px; text-align:center; border-radius:12px">
-    <h2 style="color:var(--color-text)">Want us to write about something?</h2>
-    <p style="color:var(--color-text-muted); margin-top:8px">Comment on Instagram @luxenoir.pk — we write guides based on your questions</p>
-    <button onclick="location.href='/contact'" style="margin-top:16px; padding:12px 24px; background:var(--color-text); color:var(--color-bg-card); border:none; cursor:pointer; border-radius:20px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase">Contact Us →</button>
+    <!-- Card 7 - NEW: Premium luxury with large image -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img" style="background:radial-gradient(circle at 50% 30%, #0A0A0A, #1A1A1A 70%); position:relative; overflow:hidden; height:240px">
+        <img src="/assets/bottle-black.png" alt="French oak barrels in Grasse" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.8) contrast(1.2)" onerror="this.src='/assets/bottle-black.png'">
+        <div style="position:absolute; inset:0; background:linear-gradient(135deg, rgba(201,169,97,0.15), transparent 50%, rgba(0,0,0,0.4) 100%)"></div>
+        <div style="position:absolute; top:12px; left:12px; background:rgba(201,169,97,0.9); color:white; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:6px 12px; border-radius:20px; font-weight:700">PREMIUM • French Oak</div>
+      </div>
+      <div class="blog-content">
+        <div class="blog-meta">Craft • 7 min read • Premium Luxury</div>
+        <h3>Inside Our French Oak Barrels: 45 Days of Alchemy</h3>
+        <p class="blog-short">Why oak, not steel? How cognac casks add vanilla, depth, signature...</p>
+        <div class="blog-full">
+          <img src="/assets/bottle-gold.png" alt="Oak barrel detail" style="width:100%; height:200px; object-fit:contain; background:var(--color-bg-alt); border-radius:12px; margin-bottom:16px; padding:20px" onerror="this.style.display='none'">
+          <p>We use <strong>French oak barrels</strong> that previously held cognac for 10 years. Steel is neutral, oak is active — it breathes, adds tannins, vanilla, spice.</p>
+          <div class="highlight">🪵 <strong>Why 45 days?</strong> Day 1-15: harsh alcohol notes evaporate. Day 15-30: oils marry, top notes soften. Day 30-45: oak adds depth, vanilla, roundness. Day 46: we bottle. Not 44, not 46 — 45 is LUXE NOIR signature.</div>
+          <p><strong>Barrel specs:</strong></p>
+          <ul>
+            <li>Origin: Limousin forest, France — 100-year old oak</li>
+            <li>Previous: Cognac Hennessy XO casks, 10-year use</li>
+            <li>Size: 225L barrique, holds 4500 × 50ml bottles worth</li>
+            <li>Toast: Medium toast — adds caramel, not smoke</li>
+          </ul>
+          <p>Each barrel costs Rs. 85,000 and is used only 3 times, then retired as furniture in our DHA studio. Sustainable luxury.</p>
+          <div class="blog-tags"><span>French Oak</span><span>Maceration</span><span>45 Days</span><span>Cognac Cask</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 8 - NEW: Sourcing with large image -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img" style="background:linear-gradient(135deg, #1A0A0A, #2D1B0E); position:relative; overflow:hidden; height:240px">
+        <img src="/assets/bottle-rose.png" alt="Rose fields Turkey" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.9)" onerror="this.src='/assets/bottle-black.png'">
+        <div style="position:absolute; inset:0; background:radial-gradient(circle at 30% 20%, rgba(201,169,97,0.2), transparent 60%)"></div>
+        <div style="position:absolute; top:12px; left:12px; background:rgba(139,26,26,0.9); color:white; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:6px 12px; border-radius:20px; font-weight:700">🌹 Turkey • 4AM Harvest</div>
+      </div>
+      <div class="blog-content">
+        <div class="blog-meta">Sourcing • 6 min read • Hand-picked</div>
+        <h3>4AM in Isparta: Why Rose Must Be Picked Before Dawn</h3>
+        <p class="blog-short">Turkish rose loses 30% oil after sunrise. Our farmers pick at 4AM...</p>
+        <div class="blog-full">
+          <img src="/assets/bottle-rose.png" alt="Turkish rose" style="width:100%; height:180px; object-fit:contain; background:radial-gradient(circle at 50% 50%, #FDF2F8, transparent 70%); border-radius:12px; margin-bottom:16px; padding:16px" onerror="this.style.display='none'">
+          <p>Rose oil is volatile — sun evaporates it. In Isparta, Turkey (70% of world's rose), pickers start at <strong>4AM with headlamps</strong>, finish by 9AM before sun is high.</p>
+          <div class="highlight">🌹 <strong>Numbers:</strong> 4 tons of roses = 1kg oil. 1kg oil = Rs. 1,200,000. 1 bottle Noir Eclipse uses 0.3g rose oil = Rs. 360 just in rose. That's why luxury costs.</div>
+          <p><strong>Our process:</strong></p>
+          <ul>
+            <li>4AM pick, 6AM distill — steam distillation within 2 hours, not 24</li>
+            <li>First distillation only — second is weaker, we don't use</li>
+            <li>Direct farmer relationship — Ahmet family, 3rd generation, 40 acres</li>
+            <li>Organic certified, no pesticides — bees love it, we love bees</li>
+          </ul>
+          <p>Result: Turkish rose that smells like fresh rose, not jam. Bright, dewy, alive.</p>
+          <div class="blog-tags"><span>Turkey</span><span>Rose</span><span>4AM</span><span>Organic</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 9 - NEW: Concentration with image -->
+    <div class="blog-card" onclick="toggleCard(this)">
+      <div class="blog-img" style="background:linear-gradient(135deg, #0F1419, #1A1A1A); position:relative; overflow:hidden; height:240px">
+        <img src="/assets/bottle-gold.png" alt="25% Parfum concentration" style="width:100%; height:100%; object-fit:cover; filter:brightness(0.85)" onerror="this.src='/assets/bottle-black.png'">
+        <div style="position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.7), transparent 60%)"></div>
+        <div style="position:absolute; bottom:12px; left:12px; right:12px; background:rgba(0,0,0,0.6); backdrop-filter:blur(12px); border:1px solid rgba(201,169,97,0.2); padding:12px; border-radius:12px; display:flex; justify-content:space-between; text-align:center">
+          <div><div style="font-size:18px; font-weight:700; color:#C9A961">25%</div><div style="font-size:8px; letter-spacing:0.1em; text-transform:uppercase; color:#E8D5B7">Parfum</div></div>
+          <div><div style="font-size:18px; font-weight:700; color:#E8D5B7">12%</div><div style="font-size:8px; letter-spacing:0.1em; text-transform:uppercase; color:var(--color-text-muted)">EDT Typical</div></div>
+          <div><div style="font-size:18px; font-weight:700; color:#C9A961">3x</div><div style="font-size:8px; letter-spacing:0.1em; text-transform:uppercase; color:#E8D5B7">Stronger</div></div>
+        </div>
+      </div>
+      <div class="blog-content">
+        <div class="blog-meta">Science • 5 min read • 25% Parfum</div>
+        <h3>Why 25% Parfum? The Math of Luxury</h3>
+        <p class="blog-short">One spray of LUXE NOIR = 3 sprays of designer. The concentration math...</p>
+        <div class="blog-full">
+          <img src="/assets/bottle-black.png" alt="Concentration comparison" style="width:100%; height:160px; object-fit:contain; background:var(--color-bg-alt); border-radius:12px; margin-bottom:16px; padding:20px" onerror="this.style.display='none'">
+          <p><strong>Concentration = % of pure fragrance oils vs alcohol + water.</strong></p>
+          <div class="highlight">📊 <strong>Math:</strong> 50ml LUXE NOIR at 25% = 12.5ml pure oils. 100ml designer EDT at 12% = 12ml oils. You get MORE fragrance in HALF the bottle. Plus 45-day maceration, French oak, Grasse oils.</div>
+          <p><strong>Longevity test:</strong></p>
+          <ul>
+            <li>7AM: 1 spray Noir Eclipse on neck</li>
+            <li>12PM: Still projecting, colleagues compliment</li>
+            <li>7PM: Still detectable, close to skin</li>
+            <li>12AM: Faint but there, on clothes next morning</li>
+          </ul>
+          <p>EDT lasts 3-4 hours, we last 12-18. That's 3x. One bottle lasts 3x longer. Value.</p>
+          <div class="blog-tags"><span>25% Parfum</span><span>Longevity</span><span>Value</span><span>Science</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:60px; background:var(--color-bg-card); border:1.5px solid var(--color-border); color:var(--color-text); padding:40px; text-align:center; border-radius:24px; position:relative; overflow:hidden">
+    <div style="position:absolute; inset:0; background:radial-gradient(circle at 50% 0%, rgba(201,169,97,0.08), transparent 70%); pointer-events:none"></div>
+    <div style="position:relative">
+      <div style="font-size:11px; letter-spacing:0.2em; text-transform:uppercase; color:var(--color-accent); margin-bottom:12px">Premium Luxury Journal</div>
+      <h2 style="color:var(--color-text); font-size:28px">Want us to write about something?</h2>
+      <p style="color:var(--color-text-muted); margin-top:8px; max-width:500px; margin-left:auto; margin-right:auto; line-height:1.6">Comment on Instagram @luxenoir.pk — we write guides based on your questions. From oud sourcing to layering, from Pakistani weather to gifting.</p>
+      <div style="margin-top:20px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap">
+        <button onclick="location.href='/contact'" style="padding:12px 24px; background:var(--color-text); color:var(--color-bg-card); border:none; cursor:pointer; border-radius:20px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; font-weight:600">Contact Us →</button>
+        <button onclick="location.href='/shop'" style="padding:12px 24px; background:transparent; border:1.5px solid var(--color-border); color:var(--color-text); border-radius:20px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer">Shop Perfumes →</button>
+      </div>
+    </div>
   </div>
 </div>
 
