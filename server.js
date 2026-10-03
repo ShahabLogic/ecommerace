@@ -3,10 +3,16 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
-const XLSX = require('xlsx');
-const bwipjs = require('bwip-js');
-const QRCode = require('qrcode');
 require('dotenv').config();
+
+// Lazy requires for heavy packages — prevents Vercel cold-start timeout
+let _XLSX = null;
+let _bwipjs = null;
+let _QRCode = null;
+const getXLSX = () => { if(!_XLSX) _XLSX = require('xlsx'); return _XLSX; };
+const getBwipjs = () => { if(!_bwipjs) _bwipjs = require('bwip-js'); return _bwipjs; };
+const getQRCode = () => { if(!_QRCode) _QRCode = require('qrcode'); return _QRCode; };
+
 
 // Cloudinary optional
 let cloudinary = null;
@@ -1667,10 +1673,10 @@ app.post('/api/admin/upload/multiple', uploadMemory.array('images', 10), async (
 app.post('/api/admin/products/import/excel', uploadMemory.single('excel'), async (req, res) => {
   if(!req.file) return res.status(400).json({ success: false, message: 'No Excel file uploaded' });
   try{
-    const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
+    const workbook = getXLSX().read(req.file.buffer, { type: 'buffer' });
     const sheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json(sheet);
+    const rows = getXLSX().utils.sheet_to_json(sheet);
     
     console.log(`📊 Excel import: ${rows.length} rows from ${sheetName}`);
     
@@ -1759,10 +1765,10 @@ app.get('/api/admin/products/template/excel', (req, res) => {
     { Name: "NOIR ECLIPSE", Price: 7499, OriginalPrice: 9500, Gender: "Unisex", Size: "100ml", Stock: 102, Concentration: "Eau de Parfum", TopNotes: "Bergamot, Black Pepper, Saffron", HeartNotes: "Oud, Rose, Jasmine", BaseNotes: "Amber, Musk, Vanilla", Description: "Mysterious Oud wrapped in saffron", Image: "/assets/bottle-black.png", Longevity: 90, Sillage: 85, Bestseller: "TRUE" },
     { Name: "GOLDEN AURA", Price: 8299, OriginalPrice: 10500, Gender: "For Him", Size: "100ml", Stock: 98, Concentration: "Parfum", TopNotes: "Citrus, Cardamom, Lavender", HeartNotes: "Cedarwood, Tobacco, Cinnamon", BaseNotes: "Oud, Leather, Ambergris", Description: "Liquid confidence", Image: "/assets/bottle-gold.png", Longevity: 95, Sillage: 90, Bestseller: "TRUE" }
   ];
-  const ws = XLSX.utils.json_to_sheet(templateData);
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Products");
-  const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  const ws = getXLSX().utils.json_to_sheet(templateData);
+  const wb = getXLSX().utils.book_new();
+  getXLSX().utils.book_append_sheet(wb, ws, "Products");
+  const buffer = getXLSX().write(wb, { type: 'buffer', bookType: 'xlsx' });
   res.setHeader('Content-Disposition', 'attachment; filename="perfume-import-template.xlsx"');
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   res.send(buffer);
@@ -1774,11 +1780,11 @@ app.get('/api/barcode/:sku', async (req, res) => {
   const type = req.query.type || 'code128'; // code128, qrcode
   try{
     if(type==='qrcode'){
-      const qr = await QRCode.toBuffer(sku, { width: 300, margin: 2 });
+      const qr = await getQRCode().toBuffer(sku, { width: 300, margin: 2 });
       res.setHeader('Content-Type', 'image/png');
       res.send(qr);
     } else {
-      const png = await bwipjs.toBuffer({
+      const png = await getBwipjs().toBuffer({
         bcid: 'code128',
         text: sku,
         scale: 3,
@@ -1805,11 +1811,11 @@ app.get('/api/products/:id/barcode', async (req, res) => {
   try{
     if(type==='qrcode'){
       const qrData = JSON.stringify({ sku, name: product.name, size: variantSize, price: variant?variant.price:product.price });
-      const qr = await QRCode.toBuffer(qrData, { width: 300 });
+      const qr = await getQRCode().toBuffer(qrData, { width: 300 });
       res.setHeader('Content-Type', 'image/png');
       res.send(qr);
     } else {
-      const png = await bwipjs.toBuffer({
+      const png = await getBwipjs().toBuffer({
         bcid: 'code128',
         text: sku,
         scale: 3,

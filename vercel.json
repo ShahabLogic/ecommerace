@@ -5,10 +5,17 @@
       "src": "server.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["public/**", "data/**", "api/**"]
+        "includeFiles": ["public/**", "data/**", "api/**"],
+        "maxLambdaSize": "50mb"
       }
     }
   ],
+  "functions": {
+    "server.js": {
+      "maxDuration": 30,
+      "memory": 1024
+    }
+  },
   "routes": [
     {
       "src": "/uploads/(.*)",
