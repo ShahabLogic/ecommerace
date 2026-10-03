@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Control Center - White Label</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
-<script src="/theme.js?v=4-crimson-3d"></script>
+<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
+<script src="/theme.js?v=6-peach-teal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{
@@ -1952,7 +1952,19 @@ async function saveBranding(){
   };
   try{
     const data=await safeFetch('/api/admin/settings/branding',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(data.success){ showToast(`Brand Identity + Logo Saved! Type: ${payload.logoType} — Refresh homepage to see changes`, 'success'); currentSettings=data.settings; loadSettings(); }
+    if(data.success){
+      showToast(`Brand Identity + Logo Saved! Type: ${payload.logoType} — Universal for all visitors!`, 'success');
+      currentSettings=data.settings;
+      loadSettings();
+      // Trigger universal navbar/footer update for all tabs + same tab
+      localStorage.setItem('luxe_branding_updated', Date.now().toString());
+      window.dispatchEvent(new CustomEvent('luxeBrandingUpdated',{detail: data.settings.branding}));
+      // Also update admin sidebar brand immediately
+      if(data.settings.branding){
+        const b=data.settings.branding;
+        document.querySelectorAll('.logo').forEach(el=>{ el.innerHTML=`${b.brandName}<span style="color:var(--gold)">${b.brandAccent}</span>`; });
+      }
+    }
   }catch(e){ showToast('Failed to save branding: '+e.message, 'error'); }
 }
 

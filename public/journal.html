@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Journal — Perfume Guides — LUXE NOIR</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
-<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
-<script src="/theme.js?v=4-crimson-3d"></script>
-<script src="/navbar.js"></script>
+<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
+<link rel="stylesheet" href="/components.css?v=6-peach-teal">
+<script src="/theme.js?v=6-peach-teal"></script>
+<script src="/navbar.js?v=6-peach-teal"></script>
 <style>
+
 :root{/* THEME.CSS IS SOURCE OF TRUTH — removed hardcoded #FAF6F0 that blocked black bg */}
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden; max-width:100vw}
@@ -45,25 +46,11 @@ h1,h2,h3{font-family:'Playfair Display',serif}
 @keyframes fadeIn{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)}}
 @media(max-width:900px){.blog-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.blog-grid{grid-template-columns:1fr} .blog-card.expanded{grid-column:span 1}}
+
 </style>
 </head>
 <body>
-<nav>
-  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
-  <ul class="nav-links">
-    <li><a href="/">Home</a></li>
-    <li><a href="/shop">Shop</a></li>
-    <li><a href="/collection">Collections</a></li>
-    <li><a href="/story">Craft</a></li>
-    <li><a href="/quiz">Scent Quiz</a></li>
-    <li><a href="/journal" class="active">Journal</a></li>
-    <li><a href="/contact">Contact</a></li>
-  </ul>
-  <div class="nav-actions">
-    <button class="icon-btn" onclick="location.href='/shop'">👜</button>
-    <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileSidebar()"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+
 
 <div class="section">
   <h1 style="font-size:clamp(32px,5vw,56px)">Journal —<br><span style="color:var(--color-accent)">Perfume Guides</span></h1>
@@ -242,6 +229,6 @@ fetch('/api/settings').then(r=>r.json()).then(d=>{
   }
 });
 </script>
-<script src="/footer.js"></script>
+<script src="/footer.js?v=6-peach-teal"></script>
 </body>
 </html>

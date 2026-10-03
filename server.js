@@ -150,11 +150,29 @@ const defaultSettings = {
     cream: "#F9F6F0",
     charcoal: "#1A1A1A",
     gray: "#8A8A8A",
-    mode: "luxury-dark",
+    mode: "peachTeal",
+    selected: "peachTeal",
+    active: "peachTeal",
+    luxuryTheme: "peachTeal",
     fontHeading: "Playfair Display",
     fontBody: "Inter",
-    borderRadius: "0px",
-    animations: true
+    borderRadius: "12px",
+    animations: true,
+    colors: { bg:'#FFF7ED', text:'#2D2A26', accent:'#0D7377', secondary:'#FF8C69', bgAlt:'#FFE5D0', border:'#FFDAB9', textMuted:'#8A7A6E', bgCard:'#FFFFFF', bgNav:'rgba(255,247,237,0.96)' },
+    luxurySystem: {
+      ivory: { name: "Ivory & Gold", bg: "#FAF6F0", text: "#2B2B2B", accent: "#C9A961", secondary: "#B8A48E", bgAlt: "#F2ECE2", border: "#E5DCCB", textMuted: "#6E6659" },
+      blush: { name: "Rosewood Blush", bg: "#F7EDE7", text: "#3A2331", accent: "#C89A8E", secondary: "#A9808A", bgAlt: "#F0E0D8", border: "#E8D0C6", textMuted: "#8B6F7A" },
+      sage: { name: "Sage & Amber", bg: "#F6F3EB", text: "#28372B", accent: "#9CAF88", secondary: "#D4B978", bgAlt: "#EDE8D8", border: "#E0D9C3", textMuted: "#6E7A6B" },
+      pearl: { name: "Pearl & Bronze", bg: "#F9F7F4", text: "#1A1A1A", accent: "#9C7A4A", secondary: "#D9D4CC", bgAlt: "#F0EDE6", border: "#E8E2D5", textMuted: "#6E6E6E" },
+      noir: { name: "Noir Obsidian — Black", bg: "#0A0A0A", text: "#F9F6F0", accent: "#C9A961", secondary: "#B8A48E", bgAlt: "#1A1A1A", border: "rgba(201,169,97,0.15)", textMuted: "#9A9A9A" },
+      obsidian: { name: "Obsidian Charcoal", bg: "#1A1A1A", text: "#F9F6F0", accent: "#C9A961", secondary: "#B8A48E", bgAlt: "#2A2A2A", border: "rgba(201,169,97,0.12)", textMuted: "#8A8A8A" },
+      midnight: { name: "Midnight Blue", bg: "#0F1419", text: "#E8E6E1", accent: "#C9A961", secondary: "#8A9BA8", bgAlt: "#1A232E", border: "rgba(201,169,97,0.12)", textMuted: "#8A9BA8" },
+      crimson: { name: "Crimson Noir — Red Rose + Black", bg: "#0A0A0A", text: "#F9F6F0", accent: "#8B1A1A", secondary: "#C9A961", bgAlt: "#1A0A0A", border: "rgba(139,26,26,0.18)", textMuted: "#9A8A8A" },
+      roseNoir: { name: "Rose Noir — Deep Rose + Black", bg: "#0F0505", text: "#FDF0F0", accent: "#C0392B", secondary: "#C9A961", bgAlt: "#1E0A0A", border: "rgba(192,57,43,0.18)", textMuted: "#A88A8A" },
+      peachTeal: { name: "Peach Teal — Peach + Teal Blue", bg: "#FFF7ED", text: "#2D2A26", accent: "#0D7377", secondary: "#FF8C69", bgAlt: "#FFE5D0", border: "#FFDAB9", textMuted: "#8A7A6E" },
+      pinkTeal: { name: "Pink Teal — Pink + Teal Blue", bg: "#FDF2F8", text: "#2B1A2B", accent: "#0D7377", secondary: "#EC4899", bgAlt: "#FCE7F3", border: "#F9A8D4", textMuted: "#9A6B8A" },
+      peachBloom: { name: "Peach Bloom — Peach + Teal + Pink", bg: "#FFEDD5", text: "#3A2A1A", accent: "#14B8A6", secondary: "#FB7185", bgAlt: "#FFE4B5", border: "#FDBA74", textMuted: "#9A7A5A" }
+    }
   },
   payments: {
     cod: { enabled: true, label: "Cash on Delivery", description: "Pay when you receive - 70% customers choose this", fee: 0, badge: "POPULAR", cities: "All Pakistan" },

@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Product — LUXE NOIR</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
-<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
-<script src="/theme.js?v=4-crimson-3d"></script>
-<script src="/navbar.js"></script>
+<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
+<link rel="stylesheet" href="/components.css?v=6-peach-teal">
+<script src="/theme.js?v=6-peach-teal"></script>
+<script src="/navbar.js?v=6-peach-teal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
+
 :root{/* THEME.CSS IS SOURCE OF TRUTH — removed hardcoded #FAF6F0 that blocked black bg */}
 *{margin:0;padding:0;box-sizing:border-box}
 html{overflow-x:hidden}
@@ -103,18 +104,12 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif; color:var(--color-text)}
   .size-selector{flex-direction:column}
   .size-opt{min-width:100%}
 }
+
 </style>
 </head>
 <body>
 <canvas id="sprayCanvas"></canvas>
-<nav id="mainNavbar" class="unified-navbar">
-  <a href="/" style="text-decoration:none; color:inherit"><div class="logo">LUXE<span>NOIR</span></div></a>
-  <div style="display:flex; gap:12px; align-items:center">
-    <button onclick="history.back()" style="padding:10px 20px; background:transparent; border:1px solid var(--color-border); color:var(--color-text); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; border-radius:20px">← Back</button>
-    <button onclick="location.href='/checkout'" style="padding:10px 20px; background:var(--color-text); border:none; color:var(--color-bg-card); font-size:11px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; font-weight:700; border-radius:20px">Cart (<span id="cartCount">0</span>)</button>
-    <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+
 
 <div class="container">
   <div class="viewer-section">
@@ -459,6 +454,6 @@ setTimeout(()=>{
   }
 }, 800);
 </script>
-<script src="/footer.js"></script>
+<script src="/footer.js?v=6-peach-teal"></script>
 </body>
 </html>

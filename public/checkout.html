@@ -5,19 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Checkout — LUXE NOIR</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
-<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
-<script src="/theme.js?v=4-crimson-3d"></script>
-<script src="/navbar.js"></script>
+<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
+<link rel="stylesheet" href="/components.css?v=6-peach-teal">
+<script src="/theme.js?v=6-peach-teal"></script>
+<script src="/navbar.js?v=6-peach-teal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
+
 :root{/* THEME.CSS IS SOURCE OF TRUTH */}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--color-bg)!important; color:var(--cream); font-family:'Inter',sans-serif}
 h2,h3{font-family:'Playfair Display',serif}
-nav{padding:20px 5vw; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(197,168,128,0.1)}
-.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.2em; font-weight:700}
-.logo span{color:var(--gold)}
 .container{display:grid; grid-template-columns:1.2fr 0.8fr; min-height:calc(100vh - 70px)}
 .left{padding:40px 5vw; border-right:1px solid rgba(197,168,128,0.08)}
 .right{padding:40px 3vw; background:rgba(255,255,255,0.01)}
@@ -87,7 +85,6 @@ label{font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(
   .pay-info p{font-size:10px}
 }
 @media(max-width:600px){
-  nav{padding:14px 4vw}
   .container{grid-template-columns:1fr}
   .left{padding:16px 4vw}
   .right{padding:16px 4vw}
@@ -98,14 +95,12 @@ label{font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(
   .pay-left{width:100%}
   .order-summary{position:static}
 }
+
 </style>
 </head>
 <body>
 
-<nav>
-  <a href="/" style="text-decoration:none; color:inherit"><div class="logo" id="checkoutLogo">LUXE<span>NOIR</span></div></a>
-  <div style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gray)">Secure Checkout • Pakistan • <span id="checkoutBrand">LUXE NOIR</span></div>
-</nav>
+
 <script>
 // Load White Label Settings for Checkout
 let SETTINGS = null;
@@ -612,6 +607,6 @@ if(cart.length===0){
   document.getElementById('payBtn').disabled=true;
 }
 </script>
-<script src="/footer.js"></script>
+<script src="/footer.js?v=6-peach-teal"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// LUXE NOIR — Luxury Theme System — 7 Themes — FIXED: Backend is authoritative, black bg applies to ALL pages, no hardcoded #FAF6F0 blocking
+// LUXE NOIR — Luxury Theme System — 12 Themes incl Peach+Teal & Pink+Teal — FIXED: Backend authoritative, product disabled fix, icons visible
 (function(){
   const THEMES = {
     ivory: {
@@ -45,6 +45,21 @@
       name: 'Midnight Blue',
       description: 'Dark blue black #0F1419 — midnight luxury',
       colors: { bg:'#0F1419', text:'#E8E6E1', accent:'#C9A961', secondary:'#8A9BA8', bgAlt:'#1A232E', border:'rgba(201,169,97,0.12)', textMuted:'#8A9BA8', bgCard:'#1E2936', bgNav:'rgba(15,20,25,0.94)' }
+    },
+    peachTeal: {
+      name: 'Peach Teal — Peach + Teal Blue',
+      description: 'Warm peach #FFF7ED background with teal blue #0D7377 accent — Fresh luxury, user requested peach and teal',
+      colors: { bg:'#FFF7ED', text:'#2D2A26', accent:'#0D7377', secondary:'#FF8C69', bgAlt:'#FFE5D0', border:'#FFDAB9', textMuted:'#8A7A6E', bgCard:'#FFFFFF', bgNav:'rgba(255,247,237,0.96)' }
+    },
+    pinkTeal: {
+      name: 'Pink Teal — Pink + Teal Blue',
+      description: 'Soft pink #FDF2F8 background with teal blue #0D7377 accent + pink #EC4899 secondary — Modern feminine luxury',
+      colors: { bg:'#FDF2F8', text:'#2B1A2B', accent:'#0D7377', secondary:'#EC4899', bgAlt:'#FCE7F3', border:'#F9A8D4', textMuted:'#9A6B8A', bgCard:'#FFFFFF', bgNav:'rgba(253,242,248,0.96)' }
+    },
+    peachBloom: {
+      name: 'Peach Bloom — Peach + Teal + Pink',
+      description: 'Peach #FFEDD5 with teal #14B8A6 and pink bloom — Vibrant peach teal pink combo',
+      colors: { bg:'#FFEDD5', text:'#3A2A1A', accent:'#14B8A6', secondary:'#FB7185', bgAlt:'#FFE4B5', border:'#FDBA74', textMuted:'#9A7A5A', bgCard:'#FFFFFF', bgNav:'rgba(255,237,213,0.96)' }
     }
   };
 

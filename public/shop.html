@@ -5,30 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Shop All Perfumes — LUXE NOIR | White Premium Luxury</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;700;800&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css?v=4-crimson-3d">
-<link rel="stylesheet" href="/components.css?v=4-crimson-3d">
-<script src="/theme.js?v=4-crimson-3d"></script>
-<script src="/navbar.js"></script>
+<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
+<link rel="stylesheet" href="/components.css?v=6-peach-teal">
+<script src="/theme.js?v=6-peach-teal"></script>
+<script src="/navbar.js?v=6-peach-teal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
+
 :root{/* THEME.CSS IS SOURCE OF TRUTH — removed hardcoded #FAF6F0 that blocked black bg */}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--color-bg)!important; color:var(--black); font-family:'Inter',sans-serif; overflow-x:hidden}
 h1,h2{font-family:'Playfair Display',serif; font-weight:700}
-nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 5vw; display:flex; justify-content:space-between; align-items:center; background:var(--color-bg-nav)!important; backdrop-filter:blur(20px); border-bottom:1px solid var(--border)}
-.logo{font-family:'Playfair Display'; font-size:20px; letter-spacing:0.18em; font-weight:800; cursor:pointer; color:var(--black)}
-.logo span{color:var(--gold)}
-.nav-links{display:flex; gap:24px; list-style:none; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; align-items:center}
-.nav-links a{color:var(--black); text-decoration:none; opacity:0.7; transition:0.3s; font-weight:500}
-.nav-links a:hover, .nav-links a.active{opacity:1; color:var(--gold)}
-.hamburger{display:none; width:40px; height:40px; border:1px solid var(--border); border-radius:50%; background:var(--white); cursor:pointer; flex-direction:column; gap:4px; align-items:center; justify-content:center}
-.hamburger span{width:16px; height:1.5px; background:var(--color-bg); display:block; transition:0.3s}
-#mobileSidebar{position:fixed; top:0; right:-100%; width:85vw; max-width:340px; height:100vh; background:var(--white); z-index:200; padding:24px; transition:right 0.4s; box-shadow:-20px 0 60px rgba(0,0,0,0.1); border-left:1px solid var(--border)}
-#mobileSidebar.open{right:0}
-#mobileSidebarOverlay{position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:199; display:none}
-#mobileSidebarOverlay.open{display:block}
-.mobile-nav-links{list-style:none; margin-top:30px; display:flex; flex-direction:column; gap:2px}
-.mobile-nav-links a{display:flex; justify-content:space-between; padding:14px 10px; color:var(--black); text-decoration:none; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; border-bottom:1px solid rgba(197,168,128,0.08)}
 .section{padding:90px 5vw 40px}
 .small-nav{display:flex; gap:12px; font-size:10px; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:16px; flex-wrap:wrap}
 .small-nav a{color:var(--gray); text-decoration:none; padding:6px 10px; border:1px solid var(--border); border-radius:12px; background:var(--white); transition:0.2s}
@@ -57,9 +44,6 @@ nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 5vw; displ
 /* Mobile: 2 columns */
 @media(max-width:1024px){.products-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:768px){
-  nav{padding:12px 4vw}
-  .nav-links{display:none}
-  .hamburger{display:flex}
   .section{padding:70px 4vw 20px}
   .small-nav{gap:6px; overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none}
   .small-nav a{flex-shrink:0; font-size:9px; padding:5px 10px}
@@ -76,62 +60,14 @@ nav{position:fixed; top:0; left:0; right:0; z-index:100; padding:14px 5vw; displ
   .products-grid{grid-template-columns:repeat(2,1fr); gap:8px}
   .product-img-wrap{height:140px}
 }
+
 </style>
 </head>
 <body>
-<nav>
-  <div class="logo" onclick="location.href='/'">LUXE<span>NOIR</span></div>
-  <ul class="nav-links">
-    <li><a href="/">Home</a></li>
-    <li><a href="/shop" class="active">Shop</a></li>
-    <li><a href="/#categories">Collections</a></li>
-    <li><a href="/offers">Offers</a></li>
-    <li><a href="/profile">Profile</a></li>
-  </ul>
-  <div style="display:flex; gap:10px; align-items:center">
-    <button onclick="location.href='/checkout'" style="padding:10px 16px; background:var(--color-bg); border:none; color:var(--white); font-weight:600; font-size:11px; cursor:pointer; border-radius:20px">Cart (<span id="cartCount">0</span>)</button>
-    <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()"><span></span><span></span><span></span></button>
-  </div>
-</nav>
 
-<div id="mobileSidebarOverlay" onclick="closeMobileSidebar()"></div>
-<div id="mobileSidebar">
-  <div style="display:flex; justify-content:space-between; align-items:center">
-    <div class="logo">LUXE<span>NOIR</span></div>
-    <button onclick="closeMobileSidebar()" style="width:32px; height:32px; border-radius:50%; border:1px solid var(--border); background:var(--white); cursor:pointer">✕</button>
-  </div>
-  <ul class="mobile-nav-links">
-    <li><a href="/">Home <span>01</span></a></li>
-    <li><a href="/shop">Shop All <span>02</span></a></li>
-    <li><a href="/#categories">Collections <span>NEW</span></a></li>
-    <li><a href="/offers">Offers <span>HOT</span></a></li>
-    <li><a href="/profile">My Profile <span>👤</span></a></li>
-    <li><a href="/checkout">Cart & Checkout <span>🛒</span></a></li>
-    <li><a href="/login">Login / Register <span>→</span></a></li>
-  </ul>
-</div>
 
-<div class="section">
-  <div class="small-nav">
-    <a href="/" >Home</a>
-    <a href="/shop" class="active">Shop</a>
-    <a href="/#categories">Collections</a>
-    <a href="/offers">Offers</a>
-    <a href="/profile">My Orders</a>
-    <a href="/contact">Support</a>
-  </div>
 
-  <div style="display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:16px; margin-bottom:16px">
-    <div>
-      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px">
-        <span style="background:var(--color-bg); color:var(--white); font-size:9px; padding:5px 10px; border-radius:12px; font-weight:700; letter-spacing:0.1em">WHITE PREMIUM LUXURY</span>
-        <span style="background:var(--gold); color:var(--black); font-size:9px; padding:5px 10px; border-radius:12px; font-weight:700">GOLD • RED PALETTE</span>
-      </div>
-      <h1 style="font-size:clamp(28px,5vw,48px); line-height:0.9">Shop All<br><span style="color:var(--gold); font-style:italic; font-family:'Cormorant Garamond'; font-weight:300">Perfumes</span> — 6 Icons</h1>
-      <p style="color:var(--gray); margin-top:10px; font-size:13px; max-width:420px">6 scents × 3 sizes (30ml/50ml/100ml) = 18 variants. Transparent bottle only. Tax & delivery info on product page. Free shipping above Rs. 5000.</p>
-    </div>
-    <div style="font-size:10px; color:var(--gray); letter-spacing:0.08em; text-transform:uppercase; background:var(--cream); padding:10px 14px; border-radius:8px; border:1px solid var(--border)">Free Shipping Above Rs. 5000 • COD 500+ Cities • 7 Days Return • WhatsApp Order</div>
-  </div>
+
 
   <div class="filter-bar" id="filterBar">
     <button class="filter-btn active" data-filter="all">All</button>
@@ -177,8 +113,8 @@ function render(list){
         <div class="product-img-wrap" style="background:radial-gradient(circle at 50% 50%, var(--color-bg-alt), transparent 70%)"><img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'" style="background:transparent"></div>
         <h3 style="font-size:13px; letter-spacing:0.05em; font-weight:700; color:var(--color-text)">${p.name}</h3>
         <div style="font-size:9px; color:var(--color-text-muted); letter-spacing:0.08em; text-transform:uppercase; margin:4px 0">${p.brand||'LUXE NOIR'} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
-        <div style="font-size:10px; color:var(--color-accent); margin:6px 0; display:flex; gap:4px; flex-wrap:wrap">${(p.variants||[]).map(v=>`<span style="background:var(--color-bg-alt); border:1px solid var(--color-border); padding:3px 8px; border-radius:12px; font-size:9px; color:var(--color-text)">${v.size}: Rs.${v.price.toLocaleString()}</span>`).join('')||`<span style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()}</span>`}</div>
-        <div style="font-size:9px; color:var(--color-text-muted); display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; align-items:center"><span style="background:var(--color-bg-alt); border:1px solid var(--color-border); padding:3px 8px; border-radius:12px; color:var(--color-text-muted)">Stock: ${p.stock}</span><span style="font-size:8px; opacity:0.7">Click image for details</span></div>
+        <div style="font-size:10px; color:var(--color-accent); margin:6px 0; display:flex; gap:4px; flex-wrap:wrap; font-weight:600">${(p.variants||[]).map(v=>`<span style="background:var(--color-bg-alt); border:1.5px solid var(--color-border); padding:4px 10px; border-radius:12px; font-size:9px; color:var(--color-text); font-weight:600">${v.size}: Rs.${v.price.toLocaleString()}</span>`).join('')||`<span style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()}</span>`}</div>
+        <div style="font-size:9px; color:var(--color-text); display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; font-weight:600"><span style="background:var(--color-bg-card); border:1.5px solid var(--color-accent); padding:4px 10px; border-radius:12px; color:var(--color-accent)">Stock: ${p.stock}</span><span style="font-size:9px; color:var(--color-text); font-weight:500">Click for details →</span></div>
         <div class="product-footer" style="border-top:1px solid var(--color-border); margin-top:12px; padding-top:12px">
           <div class="product-price" style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()} <del style="color:var(--color-text-muted); font-weight:400">Rs. ${(p.originalPrice||Math.round(p.price*1.25)).toLocaleString()}</del></div>
         </div>
@@ -249,6 +185,6 @@ if(cat){
   },500);
 }
 </script>
-<script src="/footer.js"></script>
+<script src="/footer.js?v=6-peach-teal"></script>
 </body>
 </html>

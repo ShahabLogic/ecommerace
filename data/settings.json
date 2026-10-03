@@ -1,8 +1,8 @@
 {
   "branding": {
-    "brandName": "Multilines",
-    "brandAccent": "Perfumes",
-    "fullName": "Multilines",
+    "brandName": "LUXE",
+    "brandAccent": "NOIR",
+    "fullName": "LUXE NOIR",
     "tagline": "Scent of Eternity",
     "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, 45-day maceration, cruelty-free.",
     "logoStyle": "text",
@@ -99,14 +99,22 @@
     "charcoal": "#F2ECE2",
     "gray": "#6E6659",
     "mode": "ivory",
+    "selected": "ivory",
+    "active": "ivory",
+    "luxuryTheme": "ivory",
     "fontHeading": "Playfair Display",
     "fontBody": "Inter",
     "borderRadius": "12px",
     "animations": true,
-    "selected": "ivory",
-    "active": "ivory",
-    "luxuryTheme": "ivory",
-    "fontHeadingAlt": "Cormorant Garamond",
+    "colors": {
+      "bg": "#FAF6F0",
+      "text": "#2B2B2B",
+      "accent": "#C9A961",
+      "secondary": "#B8A48E",
+      "bgAlt": "#F2ECE2",
+      "border": "#E5DCCB",
+      "textMuted": "#6E6659"
+    },
     "luxurySystem": {
       "ivory": {
         "name": "Ivory & Gold",
@@ -199,17 +207,15 @@
         "textMuted": "#A88A8A"
       }
     },
-    "colors": {
-      "bg": "#FAF6F0",
-      "text": "#2B2B2B",
-      "accent": "#C9A961",
-      "secondary": "#B8A48E",
-      "bgAlt": "#F2ECE2",
-      "border": "#E5DCCB",
-      "textMuted": "#6E6659",
-      "bgCard": "#FFFFFF",
-      "bgNav": "rgba(250,246,240,0.94)"
-    }
+    "fontHeadingAlt": "Cormorant Garamond",
+    "bg": "#FAF6F0",
+    "text": "#2B2B2B",
+    "accent": "#C9A961",
+    "secondary": "#B8A48E",
+    "bgAlt": "#F2ECE2",
+    "border": "#E5DCCB",
+    "textMuted": "#6E6659",
+    "luxury": true
   },
   "payments": {
     "cod": {
@@ -275,7 +281,7 @@
     "type": "mongodb",
     "mongoUri": "mongodb://shahabahhmed6_db_user:HAAm73LKedfePTeA@ac-yqena0m-shard-00-00.sn6194b.mongodb.net:27017,ac-yqena0m-shard-00-01.sn6194b.mongodb.net:27017,ac-yqena0m-shard-00-02.sn6194b.mongodb.net:27017/?ssl=true&replicaSet=atlas-y5dse1-shard-0&authSource=admin&appName=perfume",
     "connected": true,
-    "lastBackup": "2026-10-03T04:23:02.729Z"
+    "lastBackup": "2026-10-03T04:45:30.853Z"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",
