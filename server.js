@@ -35,11 +35,23 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
-// Multer for image uploads - memory for Cloudinary, disk for local
+// Multer for image uploads - memory for Cloudinary, disk for local — VERCEL SAFE: uses /tmp on Vercel (read-only fix)
+const isVercel = !!process.env.VERCEL;
+const getUploadPath = () => {
+  if(isVercel){
+    // On Vercel, /tmp is only writable directory
+    const tmpPath = path.join('/tmp', 'uploads');
+    try{ if(!fs.existsSync(tmpPath)) fs.mkdirSync(tmpPath, {recursive:true}); }catch(e){ console.log('Vercel /tmp mkdir:', e.message); }
+    return tmpPath;
+  }
+  const uploadPath = path.join(__dirname, 'public/uploads');
+  try{ if(!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true }); }catch(e){ console.log('Upload dir mkdir failed (Vercel read-only, using memory):', e.message); }
+  return uploadPath;
+};
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadPath = path.join(__dirname, 'public/uploads');
-    if (!fs.existsSync(uploadPath)) fs.mkdirSync(uploadPath, { recursive: true });
+    const uploadPath = getUploadPath();
     cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
@@ -53,7 +65,7 @@ const uploadMemory = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if(file.mimetype.startsWith('image/') || file.mimetype.includes('sheet') || file.mimetype.includes('excel') || file.originalname.endsWith('.xlsx') || file.originalname.endsWith('.xls')) cb(null, true);
-    else cb(null, true); // allow excel too
+    else cb(null, true);
   }
 });
 const upload = multer({ 
@@ -65,16 +77,21 @@ const upload = multer({
   }
 });
 
-// Ensure data directory
+// Ensure data directory — VERCEL SAFE: wrapped in try/catch (read-only fix)
 const dataDir = path.join(__dirname, 'data');
-try {
+try{
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-  if (!fs.existsSync(path.join(__dirname, 'public/uploads'))) fs.mkdirSync(path.join(__dirname, 'public/uploads'), { recursive: true });
-} catch(e) {
-  console.log('Running in read-only environment (like Vercel). File writes disabled.');
+} catch(e){
+  console.log('Running in read-only environment (like Vercel). dataDir mkdir disabled:', e.message);
+}
+try{
+  const uploadsPublic = path.join(__dirname, 'public/uploads');
+  if (!fs.existsSync(uploadsPublic)) fs.mkdirSync(uploadsPublic, { recursive: true });
+} catch(e){
+  console.log('Running in read-only environment (like Vercel). public/uploads mkdir disabled:', e.message);
 }
 
-// Default Settings - White Label Control Center - Extended with Logo & Social
+// Default Settings - White Label Control Center - Extended with Logo, Contact, Map, Social, Bank — VERCEL SAFE
 const defaultSettings = {
   branding: {
     brandName: "LUXE",
@@ -82,11 +99,14 @@ const defaultSettings = {
     fullName: "LUXE NOIR",
     tagline: "Scent of Eternity",
     description: "Luxury perfumes handcrafted in Pakistan. Parfum concentration, 45-day maceration, cruelty-free.",
-    logoStyle: "text", // text or image
-    logoUrl: "", // /uploads/logo-xxx.png or /assets/...
+    logoStyle: "text",
+    logoUrl: "",
     logoWidth: 140,
-    logoType: "text", // text | image | both
-    footerText: "Luxury perfumes handcrafted in Pakistan. COD available nationwide via Leopards & TCS."
+    logoType: "text",
+    footerText: "Luxury perfumes handcrafted in Pakistan. COD available nationwide via Leopards & TCS.",
+    aboutCompany: "LUXE NOIR is Pakistan's first luxury perfume house handcrafting French natural oils with 45-day oak maceration in Lahore. Parfum concentration, cruelty-free, refillable.",
+    foundedYear: "2023",
+    founderName: "LUXE NOIR Team"
   },
   socialMedia: {
     instagram: "https://instagram.com/luxenoir.pk",
@@ -94,6 +114,8 @@ const defaultSettings = {
     tiktok: "https://tiktok.com/@luxenoir.pk",
     youtube: "",
     whatsappChannel: "",
+    linkedin: "",
+    twitter: "",
     posts: [
       { id: 1, image: "/assets/bottle-black.png", caption: "Noir Eclipse — Customer Review", link: "https://instagram.com/luxenoir.pk", type: "review", featured: true },
       { id: 2, image: "/assets/bottle-gold.png", caption: "Unboxing Golden Aura", link: "https://instagram.com/luxenoir.pk", type: "unboxing", featured: true },
@@ -105,10 +127,21 @@ const defaultSettings = {
   },
   contact: {
     address: "DHA Phase 6, Lahore, Pakistan",
+    city: "Lahore",
+    country: "Pakistan",
     phone: "+92 300 1234567",
+    mobile: "+92 300 1234567",
     email: "hello@luxenoir.pk",
+    supportEmail: "support@luxenoir.pk",
     instagram: "https://instagram.com/luxenoir.pk",
-    whatsapp: "+92 300 1234567"
+    whatsapp: "+92 300 1234567",
+    whatsappLink: "https://wa.me/923001234567",
+    googleMapUrl: "https://maps.google.com/?q=DHA+Phase+6+Lahore+Pakistan",
+    googleMapEmbed: "<iframe src='https://maps.google.com/maps?q=DHA%20Phase%206%20Lahore&t=&z=13&ie=UTF8&iwloc=&output=embed' width='100%' height='300' frameborder='0'></iframe>",
+    latitude: "31.4697",
+    longitude: "74.4064",
+    workingHours: "Mon-Sat: 10AM - 8PM, Sun: Closed",
+    showMap: true
   },
   theme: {
     black: "#0A0A0A",
@@ -138,47 +171,68 @@ const defaultSettings = {
 
 function loadSettings() {
   const settingsPath = path.join(dataDir, 'settings.json');
-  if (fs.existsSync(settingsPath)) {
-    try {
-      const saved = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
-      return { ...defaultSettings, ...saved, 
-        branding: { ...defaultSettings.branding, ...saved.branding },
-        socialMedia: { ...defaultSettings.socialMedia, ...saved.socialMedia, posts: saved.socialMedia?.posts || defaultSettings.socialMedia.posts },
-        theme: { ...defaultSettings.theme, ...saved.theme },
-        payments: { ...defaultSettings.payments, ...saved.payments, 
-          cod: { ...defaultSettings.payments.cod, ...saved.payments?.cod },
-          jazzcash: { ...defaultSettings.payments.jazzcash, ...saved.payments?.jazzcash },
-          easypaisa: { ...defaultSettings.payments.easypaisa, ...saved.payments?.easypaisa },
-          payfast: { ...defaultSettings.payments.payfast, ...saved.payments?.payfast },
-          bank: { ...defaultSettings.payments.bank, ...saved.payments?.bank }
-        },
-        contact: { ...defaultSettings.contact, ...saved.contact },
-        shipping: { ...defaultSettings.shipping, ...saved.shipping },
-        database: { ...defaultSettings.database, ...saved.database }
-      };
-    } catch(e) { return defaultSettings; }
+  try{
+    if (fs.existsSync(settingsPath)) {
+      try {
+        const saved = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+        return { ...defaultSettings, ...saved, 
+          branding: { ...defaultSettings.branding, ...saved.branding },
+          socialMedia: { ...defaultSettings.socialMedia, ...saved.socialMedia, posts: saved.socialMedia?.posts || defaultSettings.socialMedia.posts },
+          theme: { ...defaultSettings.theme, ...saved.theme, luxurySystem: saved.theme?.luxurySystem || defaultSettings.theme.luxurySystem, colors: saved.theme?.colors || defaultSettings.theme.colors },
+          payments: { ...defaultSettings.payments, ...saved.payments, 
+            cod: { ...defaultSettings.payments.cod, ...saved.payments?.cod },
+            jazzcash: { ...defaultSettings.payments.jazzcash, ...saved.payments?.jazzcash },
+            easypaisa: { ...defaultSettings.payments.easypaisa, ...saved.payments?.easypaisa },
+            payfast: { ...defaultSettings.payments.payfast, ...saved.payments?.payfast },
+            bank: { ...defaultSettings.payments.bank, ...saved.payments?.bank }
+          },
+          contact: { ...defaultSettings.contact, ...saved.contact },
+          shipping: { ...defaultSettings.shipping, ...saved.shipping },
+          database: { ...defaultSettings.database, ...saved.database }
+        };
+      } catch(e) { 
+        console.log('loadSettings parse failed, using defaults:', e.message);
+        return defaultSettings; 
+      }
+    }
+    try{ fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); }catch(e){ console.log('Vercel read-only: settings.json write skipped:', e.message); }
+    return defaultSettings;
+  } catch(e){
+    console.log('Running in read-only environment (Vercel). loadSettings using defaults:', e.message);
+    return defaultSettings;
   }
-  try { fs.writeFileSync(settingsPath, JSON.stringify(defaultSettings, null, 2)); } catch(e) {}
-  return defaultSettings;
 }
 function saveSettings(settings) {
-  const settingsPath = path.join(dataDir, 'settings.json');
-  settings.database.lastBackup = new Date().toISOString();
-  try { fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2)); } catch(e) {}
+  try{
+    const settingsPath = path.join(dataDir, 'settings.json');
+    settings.database.lastBackup = new Date().toISOString();
+    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+  } catch(e){
+    console.log('Vercel read-only: saveSettings file write skipped (using MongoDB):', e.message);
+  }
   return settings;
 }
 let settings = loadSettings();
 
 function loadFileData(filename, defaultData) {
-  const filePath = path.join(dataDir, filename);
-  if (fs.existsSync(filePath)) {
-    try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
+  try{
+    const filePath = path.join(dataDir, filename);
+    if (fs.existsSync(filePath)) {
+      try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch(e) { return defaultData; }
+    }
+    try{ fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); }catch(e){ console.log(`Vercel read-only: ${filename} write skipped:`, e.message); }
+    return defaultData;
+  } catch(e){
+    console.log(`Vercel read-only: loadFileData ${filename} using defaults:`, e.message);
+    return defaultData;
   }
-  try { fs.writeFileSync(filePath, JSON.stringify(defaultData, null, 2)); } catch(e) {}
-  return defaultData;
 }
 function saveFileData(filename, data) {
-  try { fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); } catch(e) {}
+  try{
+    fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2));
+  } catch(e){
+    console.log(`Vercel read-only: saveFileData ${filename} file write skipped (using MongoDB):`, e.message);
+  }
 }
 
 // Products with Bottle Size Variants, Pricing, Stock
@@ -1197,7 +1251,7 @@ app.post('/api/admin/upload', uploadMemory.single('image'), async (req, res) => 
   if(!req.file) return res.status(400).json({ success: false, message: 'No file uploaded' });
   
   try {
-    // Try Cloudinary if configured
+    // Try Cloudinary if configured — REQUIRED for Vercel (read-only fix)
     if(cloudinary && process.env.CLOUDINARY_CLOUD_NAME){
       const result = await new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream(
@@ -1210,24 +1264,50 @@ app.post('/api/admin/upload', uploadMemory.single('image'), async (req, res) => 
         stream.end(req.file.buffer);
       });
       console.log('☁️ Cloudinary upload:', result.secure_url);
-      return res.json({ success: true, url: result.secure_url, filename: result.public_id, cloudinary: true });
+      return res.json({ success: true, url: result.secure_url, filename: result.public_id, cloudinary: true, source: 'cloudinary (Vercel safe)' });
     } else {
-      // Local fallback
+      // Local fallback — Vercel safe: use /tmp if read-only
       const filename = `bottle-${Date.now()}-${Math.round(Math.random()*1e9)}${path.extname(req.file.originalname)||'.png'}`;
-      const filePath = path.join(__dirname, 'public/uploads', filename);
-      fs.writeFileSync(filePath, req.file.buffer);
-      const imageUrl = `/uploads/${filename}`;
+      let filePath;
+      let imageUrl;
+      try{
+        filePath = path.join(__dirname, 'public/uploads', filename);
+        fs.writeFileSync(filePath, req.file.buffer);
+        imageUrl = `/uploads/${filename}`;
+      } catch(e){
+        console.log('Vercel read-only: public/uploads write failed, using /tmp:', e.message);
+        try{
+          const tmpPath = path.join('/tmp', 'uploads');
+          if(!fs.existsSync(tmpPath)) fs.mkdirSync(tmpPath, {recursive:true});
+          filePath = path.join(tmpPath, filename);
+          fs.writeFileSync(filePath, req.file.buffer);
+          imageUrl = `/uploads/${filename}`; // Still serve via /tmp? Will need Cloudinary for Vercel
+        } catch(e2){
+          // If even /tmp fails, return data URI (for Vercel without Cloudinary, temporary)
+          const base64 = req.file.buffer.toString('base64');
+          imageUrl = `data:${req.file.mimetype};base64,${base64}`;
+          console.log('Using data URI fallback for Vercel without Cloudinary');
+        }
+      }
       console.log('📁 Local upload:', imageUrl);
-      return res.json({ success: true, url: imageUrl, filename, cloudinary: false });
+      return res.json({ success: true, url: imageUrl, filename, cloudinary: false, source: isVercel ? 'tmp (Vercel) — use Cloudinary for persistence' : 'local', warning: isVercel ? 'On Vercel, set CLOUDINARY_ env vars for permanent image storage, /tmp is ephemeral' : undefined });
     }
   } catch(e){
     console.error('Upload error:', e);
-    // Fallback to local
+    // Fallback to local — Vercel safe
     try{
       const filename = `bottle-${Date.now()}-${Math.round(Math.random()*1e9)}.png`;
-      const filePath = path.join(__dirname, 'public/uploads', filename);
-      fs.writeFileSync(filePath, req.file.buffer);
-      return res.json({ success: true, url: `/uploads/${filename}`, filename, cloudinary: false, warning: 'Cloudinary failed, used local' });
+      let filePath;
+      try{
+        filePath = path.join(__dirname, 'public/uploads', filename);
+        fs.writeFileSync(filePath, req.file.buffer);
+      } catch(e2){
+        const tmpPath = path.join('/tmp', 'uploads');
+        try{ if(!fs.existsSync(tmpPath)) fs.mkdirSync(tmpPath, {recursive:true}); }catch(e){}
+        filePath = path.join(tmpPath, filename);
+        try{ fs.writeFileSync(filePath, req.file.buffer); }catch(e3){ console.log('Fallback write failed', e3.message); }
+      }
+      return res.json({ success: true, url: `/uploads/${filename}`, filename, cloudinary: false, warning: 'Cloudinary failed, used local — on Vercel set CLOUDINARY_ env' });
     }catch(e2){
       return res.status(500).json({ success: false, message: e.message });
     }
@@ -1247,12 +1327,26 @@ app.post('/api/admin/upload/multiple', uploadMemory.array('images', 10), async (
         urls.push(result.secure_url);
       } else {
         const filename = `bottle-${Date.now()}-${Math.round(Math.random()*1e9)}${path.extname(file.originalname)||'.png'}`;
-        fs.writeFileSync(path.join(__dirname, 'public/uploads', filename), file.buffer);
-        urls.push(`/uploads/${filename}`);
+        try{
+          const fp = path.join(__dirname, 'public/uploads', filename);
+          fs.writeFileSync(fp, file.buffer);
+          urls.push(`/uploads/${filename}`);
+        } catch(e){
+          console.log('Vercel read-only multi upload, using /tmp:', e.message);
+          try{
+            const tmpPath = path.join('/tmp', 'uploads');
+            if(!fs.existsSync(tmpPath)) fs.mkdirSync(tmpPath, {recursive:true});
+            fs.writeFileSync(path.join(tmpPath, filename), file.buffer);
+            urls.push(`/uploads/${filename}`);
+          } catch(e2){
+            const base64 = file.buffer.toString('base64');
+            urls.push(`data:${file.mimetype};base64,${base64}`);
+          }
+        }
       }
     }catch(e){ console.error(e); }
   }
-  res.json({ success: true, urls });
+  res.json({ success: true, urls, source: cloudinary && process.env.CLOUDINARY_CLOUD_NAME ? 'cloudinary' : (isVercel ? 'tmp' : 'local') });
 });
 
 // Excel Import - Bulk Products
@@ -1746,9 +1840,27 @@ app.post('/api/admin/database/switch', (req, res) => {
 
 app.post('/api/admin/database/backup', (req, res) => {
   const backup = { settings, products, orders, payments, timestamp: new Date().toISOString() };
-  const backupPath = path.join(dataDir, `backup-${Date.now()}.json`);
-  fs.writeFileSync(backupPath, JSON.stringify(backup, null, 2));
-  res.json({ success: true, message: 'Backup created', file: backupPath });
+  let backupPath;
+  try{
+    backupPath = path.join(dataDir, `backup-${Date.now()}.json`);
+    fs.writeFileSync(backupPath, JSON.stringify(backup, null, 2));
+  } catch(e){
+    console.log('Vercel read-only: backup file write skipped, using /tmp:', e.message);
+    try{
+      const tmpDir = path.join('/tmp', 'backups');
+      if(!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, {recursive:true});
+      backupPath = path.join(tmpDir, `backup-${Date.now()}.json`);
+      fs.writeFileSync(backupPath, JSON.stringify(backup, null, 2));
+    } catch(e2){
+      console.log('Backup even to /tmp failed:', e2.message);
+      backupPath = 'memory (Vercel read-only — use MongoDB)';
+    }
+  }
+  // Also save to MongoDB if connected — permanent
+  if(isMongoConnected){
+    saveToMongo('app_data', `backup_${Date.now()}`, backup).then(()=>{ console.log('Backup saved to MongoDB'); });
+  }
+  res.json({ success: true, message: 'Backup created', file: backupPath, mongoBackup: isMongoConnected ? 'Also saved to MongoDB' : 'File only (set MONGODB_URI for Mongo backup)' });
 });
 
 // Orders

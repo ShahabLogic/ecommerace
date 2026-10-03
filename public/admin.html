@@ -565,20 +565,58 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
       </div>
     </div>
 
-    <!-- CONTACT -->
-    <!-- CONTACT -->
+    <!-- CONTACT — COMPLETE COMPANY DETAILS — Logo, Contact, Map, Social, Bank — Universal -->
     <div class="section" id="sec-contact">
-      <h2 style="font-size:28px; margin-bottom:6px">☎ Contact & Store Info</h2>
-      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Your address, phone, email — shows on footer, checkout, invoices.</p>
-      <div class="card">
-        <div class="form-grid">
-          <div class="form-group full"><label>Store Address</label><input id="contactAddress" placeholder="DHA Phase 6, Lahore, Pakistan"></div>
-          <div class="form-group"><label>Phone (for orders)</label><input id="contactPhone" placeholder="+92 300 1234567"></div>
-          <div class="form-group"><label>WhatsApp (same or different)</label><input id="contactWhatsapp" placeholder="+92 300 1234567"></div>
-          <div class="form-group"><label>Email</label><input id="contactEmail" placeholder="hello@yourbrand.pk"></div>
-          <div class="form-group"><label>Instagram URL</label><input id="contactInstagram" placeholder="https://instagram.com/yourbrand"></div>
+      <h2 style="font-size:28px; margin-bottom:6px">☎ Company Details — Contact, Map, Social, Bank — Universal for All Visitors</h2>
+      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Complete audit: All fields here save to MongoDB (Vercel env) and apply to entire website without login — footer, contact page, checkout, invoices, WhatsApp. Includes Google Map location.</p>
+      
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+        <div class="card">
+          <h3>📍 Store Location & Address</h3>
+          <div class="form-grid">
+            <div class="form-group full"><label>Store Address *</label><input id="contactAddress" placeholder="DHA Phase 6, Lahore, Pakistan"></div>
+            <div class="form-group"><label>City</label><input id="contactCity" placeholder="Lahore"></div>
+            <div class="form-group"><label>Country</label><input id="contactCountry" placeholder="Pakistan"></div>
+            <div class="form-group"><label>Google Map URL *</label><input id="contactGoogleMapUrl" placeholder="https://maps.google.com/?q=DHA+Phase+6+Lahore"></div>
+            <div class="form-group"><label>Latitude</label><input id="contactLatitude" placeholder="31.4697"></div>
+            <div class="form-group"><label>Longitude</label><input id="contactLongitude" placeholder="74.4064"></div>
+            <div class="form-group full"><label>Google Map Embed Code (iframe)</label><textarea id="contactGoogleMapEmbed" rows="3" placeholder="<iframe src='https://maps.google.com/...'></iframe>"></textarea></div>
+            <div class="form-group full"><label>Working Hours</label><input id="contactWorkingHours" placeholder="Mon-Sat: 10AM - 8PM, Sun: Closed"></div>
+            <div class="form-group"><label>Show Map on Contact Page</label><select id="contactShowMap"><option value="true">Yes — Show Map</option><option value="false">No — Hide Map</option></select></div>
+          </div>
         </div>
-        <button class="btn-gold" onclick="saveContact()">💾 Save Contact Info</button>
+
+        <div class="card">
+          <h3>📞 Contact Info — Phone, Email, WhatsApp</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Phone (for orders) *</label><input id="contactPhone" placeholder="+92 300 1234567"></div>
+            <div class="form-group"><label>Mobile Contact</label><input id="contactMobile" placeholder="+92 300 1234567"></div>
+            <div class="form-group"><label>Email *</label><input id="contactEmail" placeholder="hello@yourbrand.pk"></div>
+            <div class="form-group"><label>Support Email</label><input id="contactSupportEmail" placeholder="support@yourbrand.pk"></div>
+            <div class="form-group"><label>WhatsApp Number *</label><input id="contactWhatsapp" placeholder="+92 300 1234567"></div>
+            <div class="form-group"><label>WhatsApp Link</label><input id="contactWhatsappLink" placeholder="https://wa.me/923001234567"></div>
+            <div class="form-group"><label>Instagram URL</label><input id="contactInstagram" placeholder="https://instagram.com/yourbrand"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px; border-color:rgba(76,175,80,0.2)">
+        <h3>💾 Save — Universal for All Visitors (No Login Needed)</h3>
+        <p>All company details save to MongoDB (Vercel env var MONGODB_URI) and apply to entire app — footer, contact page, checkout, invoices, WhatsApp float, Google Map. Works without credentials for visitors.</p>
+        <button class="btn-gold" onclick="saveContact()">💾 Save All Company Details — Universal</button>
+        <button class="btn-sm" style="margin-left:8px" onclick="previewContact()">👁 Preview on Contact Page</button>
+        <div id="contactPreview" style="margin-top:16px"></div>
+      </div>
+
+      <div style="background:rgba(197,168,128,0.08); padding:16px; border-radius:8px; font-size:11px; line-height:1.7; margin-top:16px; border:1px solid rgba(197,168,128,0.15)">
+        <strong style="color:var(--gold)">Complete Audit — Why Settings Apply Universally:</strong><br>
+        • <code>/api/settings</code> is public (no auth) — returns branding, contact, social, payments from MongoDB<br>
+        • <code>navbar.js</code> fetches <code>/api/settings</code> on every page load → applies logo, brand name for all visitors<br>
+        • <code>footer.js</code> fetches <code>/api/settings</code> → applies address, phone, email, map, social links<br>
+        • <code>theme.js</code> fetches <code>/api/settings</code> → applies theme (Crimson Red+Black etc.) — backend authoritative<br>
+        • <code>checkout.html</code> fetches payments/bank info from <code>/api/settings</code> → shows bank details<br>
+        • All saves go to MongoDB collection <code>app_data</code> with <code>_id: settings</code> — Vercel env var is source of truth, file is ephemeral<br>
+        • On Vercel: File writes wrapped in try/catch (read-only fix), uses <code>/tmp</code> for uploads, Cloudinary for images
       </div>
     </div>
 
@@ -1606,11 +1644,22 @@ async function loadSettings(){
   document.getElementById('fullName').value=currentSettings.branding.fullName;
   document.getElementById('tagline').value=currentSettings.branding.tagline;
   document.getElementById('brandDesc').value=currentSettings.branding.description;
-  document.getElementById('contactAddress').value=currentSettings.contact.address;
-  document.getElementById('contactPhone').value=currentSettings.contact.phone;
-  document.getElementById('contactWhatsapp').value=currentSettings.contact.whatsapp;
-  document.getElementById('contactEmail').value=currentSettings.contact.email;
-  document.getElementById('contactInstagram').value=currentSettings.contact.instagram;
+  document.getElementById('contactAddress').value=currentSettings.contact.address||'';
+  document.getElementById('contactCity').value=currentSettings.contact.city||'Lahore';
+  document.getElementById('contactCountry').value=currentSettings.contact.country||'Pakistan';
+  document.getElementById('contactPhone').value=currentSettings.contact.phone||'';
+  document.getElementById('contactMobile').value=currentSettings.contact.mobile||currentSettings.contact.phone||'';
+  document.getElementById('contactWhatsapp').value=currentSettings.contact.whatsapp||'';
+  document.getElementById('contactWhatsappLink').value=currentSettings.contact.whatsappLink||'';
+  document.getElementById('contactEmail').value=currentSettings.contact.email||'';
+  document.getElementById('contactSupportEmail').value=currentSettings.contact.supportEmail||currentSettings.contact.email||'';
+  document.getElementById('contactInstagram').value=currentSettings.contact.instagram||'';
+  document.getElementById('contactGoogleMapUrl').value=currentSettings.contact.googleMapUrl||'';
+  document.getElementById('contactGoogleMapEmbed').value=currentSettings.contact.googleMapEmbed||'';
+  document.getElementById('contactLatitude').value=currentSettings.contact.latitude||'';
+  document.getElementById('contactLongitude').value=currentSettings.contact.longitude||'';
+  document.getElementById('contactWorkingHours').value=currentSettings.contact.workingHours||'Mon-Sat: 10AM - 8PM';
+  document.getElementById('contactShowMap').value=String(currentSettings.contact.showMap!==false);
   // Theme
   document.getElementById('color-black').value=currentSettings.theme.black;
   document.getElementById('color-black-text').value=currentSettings.theme.black;
@@ -2056,15 +2105,45 @@ async function saveContact(){
   if(!address){ showToast('Store Address is required', 'warning'); return; }
   if(!phone){ showToast('Phone is required', 'warning'); return; }
   const payload={
-    address, phone,
+    address, 
+    city: document.getElementById('contactCity')?.value.trim() || 'Lahore',
+    country: document.getElementById('contactCountry')?.value.trim() || 'Pakistan',
+    phone, 
+    mobile: document.getElementById('contactMobile')?.value.trim() || phone,
     whatsapp: document.getElementById('contactWhatsapp').value.trim(),
+    whatsappLink: document.getElementById('contactWhatsappLink')?.value.trim() || `https://wa.me/${document.getElementById('contactWhatsapp').value.trim().replace(/[^0-9]/g,'')}`,
     email: document.getElementById('contactEmail').value.trim(),
-    instagram: document.getElementById('contactInstagram').value.trim()
+    supportEmail: document.getElementById('contactSupportEmail')?.value.trim() || document.getElementById('contactEmail').value.trim(),
+    instagram: document.getElementById('contactInstagram').value.trim(),
+    googleMapUrl: document.getElementById('contactGoogleMapUrl')?.value.trim() || `https://maps.google.com/?q=${encodeURIComponent(address)}`,
+    googleMapEmbed: document.getElementById('contactGoogleMapEmbed')?.value.trim() || '',
+    latitude: document.getElementById('contactLatitude')?.value.trim() || '',
+    longitude: document.getElementById('contactLongitude')?.value.trim() || '',
+    workingHours: document.getElementById('contactWorkingHours')?.value.trim() || 'Mon-Sat: 10AM - 8PM',
+    showMap: (document.getElementById('contactShowMap')?.value === 'true')
   };
   try{
     const data=await safeFetch('/api/admin/settings/contact',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(data.success) showToast('Contact Info Saved! Footer and checkout now show updated info', 'success');
+    if(data.success){
+      showToast('✅ Company Details Saved Universally! Footer, contact page, checkout, map, WhatsApp now show updated info for ALL visitors without login', 'success');
+      localStorage.setItem('luxe_contact_updated', Date.now());
+      // Preview
+      document.getElementById('contactPreview').innerHTML=`
+        <div style="padding:12px; background:rgba(76,175,80,0.08); border-radius:8px; border:1px solid rgba(76,175,80,0.2)">
+          <strong>Saved:</strong> ${payload.address} | ${payload.phone} | ${payload.email}<br>
+          <strong>Map:</strong> <a href="${payload.googleMapUrl}" target="_blank" style="color:var(--gold)">${payload.googleMapUrl}</a><br>
+          <strong>WhatsApp:</strong> ${payload.whatsapp} | <a href="${payload.whatsappLink}" target="_blank" style="color:#25D366">Open WhatsApp</a>
+        </div>
+      `;
+    }
   }catch(e){ showToast('Failed to save contact: '+e.message, 'error'); }
+}
+
+function previewContact(){
+  const address=document.getElementById('contactAddress').value;
+  const mapUrl=document.getElementById('contactGoogleMapUrl').value || `https://maps.google.com/?q=${encodeURIComponent(address)}`;
+  window.open(mapUrl, '_blank');
+  window.open('/contact', '_blank');
 }
 
 function togglePayment(type){
