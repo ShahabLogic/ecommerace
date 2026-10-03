@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;700;800&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css?v=32-fixed-21pct">
 <link rel="stylesheet" href="/components.css?v=32-fixed-21pct">
+<script src="/product-card-images.js?v=1"></script>
 <script src="/theme.js?v=32-fixed-21pct"></script>
 <script src="/navbar.js?v=32-fixed-21pct"></script>
 <script src="/branding.js?v=32-fixed-21pct"></script>
@@ -126,57 +127,102 @@ async function load(){
   }
 }
 function render(list){
-  document.getElementById('shopGrid').innerHTML=list.map(p=>`
-    <div class="product-card" style="background:var(--color-bg-card); border:1px solid var(--color-border)">
-      <div onclick="location.href='/product?id=${p.id}'" style="cursor:pointer">
-        ${p.bestseller?'<span class="badge badge-gold" style="background:var(--color-accent); color:var(--color-bg-card)">Best Seller</span>':''}
-        ${p.isNew?'<span class="badge badge-red" style="background:var(--color-red); color:white; margin-left:6px">New</span>':''}
-        <div class="product-img-wrap" style="background:radial-gradient(circle at 50% 50%, var(--color-bg-alt), transparent 70%)"><img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'" style="background:transparent"></div>
-        <h3 style="font-size:13px; letter-spacing:0.05em; font-weight:700; color:var(--color-text)">${p.name}</h3>
-        <div style="font-size:9px; color:var(--color-text-muted); letter-spacing:0.08em; text-transform:uppercase; margin:4px 0">${(window.getProductBrandDisplay ? window.getProductBrandDisplay(p.brand) : (window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || p.brand || 'LUXE NOIR'))} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
-        <div style="font-size:10px; color:var(--color-accent); margin:6px 0; display:flex; gap:4px; flex-wrap:wrap; font-weight:600">${(p.variants||[]).map(v=>`<span style="background:var(--color-bg-alt); border:1.5px solid var(--color-border); padding:4px 10px; border-radius:12px; font-size:9px; color:var(--color-text); font-weight:600">${v.size}: Rs.${v.price.toLocaleString()}</span>`).join('')||`<span style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()}</span>`}</div>
-        <div style="font-size:9px; color:var(--color-text); display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; font-weight:600"><span style="background:var(--color-bg-card); border:1.5px solid var(--color-accent); padding:4px 10px; border-radius:12px; color:var(--color-accent)">Stock: ${p.stock}</span><span style="font-size:9px; color:var(--color-text); font-weight:500">Click for details →</span></div>
-        <div class="product-footer" style="border-top:1px solid var(--color-border); margin-top:12px; padding-top:12px">
-          <div class="product-price" style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()} <del style="color:var(--color-text-muted); font-weight:400">Rs. ${(p.originalPrice||Math.round(p.price*1.25)).toLocaleString()}</del></div>
+  document.getElementById('shopGrid').innerHTML=list.map(p=>{
+    const variants=Array.isArray(p.variants)&&p.variants.length?p.variants:[{size:p.size||'100ml',price:p.price,stock:p.stock}];
+    const initial=variants.find(v=>String(v.size).toLowerCase()==='100ml')||variants[0];
+    const stars=Math.max(0,Math.min(5,Math.round(Number(p.rating)||0)));
+    return `
+      <div class="product-card showcase-product-card">
+        <div class="card-price-tag" id="cardPrice-${p.id}">Rs. ${Number(initial.price||p.price).toLocaleString()}</div>
+        <div class="card-visual" onclick="location.href='/product?id=${p.id}'">
+          ${p.bestseller?'<span class="badge badge-gold">Best Seller</span>':''}
+          ${p.isNew?'<span class="badge badge-red">New</span>':''}
+          <div class="product-img-wrap"><img src="${p.image||'/assets/bottle-black.png'}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'"></div>
         </div>
+        <div class="card-info-panel">
+          <div class="card-info-main">
+            <h3>${p.name}</h3>
+            <div class="product-meta">${(window.getProductBrandDisplay?window.getProductBrandDisplay(p.brand):(window.__LUXE_BRANDING_FULL__||window.__LUXE_BRANDING__?.fullName||p.brand||'LUXE NOIR'))} · ${p.concentration||'Parfum'} · ${p.gender||'Unisex'}</div>
+            <div class="card-rating" aria-label="${p.rating||0} out of 5 stars">${'★'.repeat(stars)}<span>${'★'.repeat(5-stars)}</span></div>
+          </div>
+          <div class="card-facts">
+            <div><span class="card-fact-title">Top notes</span><div class="card-fact-copy">${(p.topNotes||[]).slice(0,3).join(' · ')||'Signature blend'}</div></div>
+            <div><span class="card-fact-title">Sizes</span><div class="card-fact-copy">${variants.map(v=>v.size).join(' · ')}</div></div>
+            <div><span class="card-fact-title">In stock</span><div class="card-fact-copy">${Number(p.stock)||0} available</div></div>
+          </div>
+        </div>
+        <div class="card-controls" onclick="event.stopPropagation()">
+          <div class="card-variant-row"><select class="card-variant" id="cardVariant-${p.id}" aria-label="Select size for ${p.name}" onchange="updateCardVariant(${p.id})">${variants.map(v=>`<option value="${v.size}" ${String(v.size)===String(initial.size)?'selected':''}>${v.size} · Rs. ${Number(v.price||p.price).toLocaleString()}</option>`).join('')}</select></div>
+          <div class="card-quantity"><span>Quantity</span><div class="card-qty-control"><button type="button" aria-label="Decrease quantity" onclick="changeCardQty(${p.id},-1)">−</button><input id="cardQty-${p.id}" type="number" min="1" max="${Number(initial.stock||p.stock)||1}" value="1" inputmode="numeric" aria-label="Quantity for ${p.name}" onchange="normalizeCardQty(${p.id})"><button type="button" aria-label="Increase quantity" onclick="changeCardQty(${p.id},1)">+</button></div></div>
+        </div>
+        <div class="card-actions"><button onclick="event.stopPropagation();addToCart(${p.id})">Add to Cart</button><button onclick="event.stopPropagation();buyNowQuick(${p.id})">Buy Now</button></div>
+        <a class="card-view-link" href="/product?id=${p.id}">View scent details</a>
       </div>
-      <!-- Quick Add Buttons — inside card for multi-order -->
-      <div style="display:flex; gap:8px; margin-top:12px">
-        <button onclick="event.stopPropagation(); addToCart(${p.id})" style="flex:1; padding:10px 12px; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:all 0.3s">+ Cart</button>
-        <button onclick="event.stopPropagation(); buyNowQuick(${p.id})" style="flex:1; padding:10px 12px; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; transition:all 0.3s">Buy Now</button>
-      </div>
-      <button onclick="location.href='/product?id=${p.id}'" style="width:100%; margin-top:8px; padding:8px; background:transparent; border:1px dashed var(--color-border); color:var(--color-text-muted); border-radius:20px; font-size:9px; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">View Details → ${p.variants?.length||3} Sizes • Spray • 360°</button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
   gsap.from('.product-card',{y:20, opacity:0, duration:0.5, stagger:0.05, ease:'power2.out'});
 }
 
+function getCardVariant(id){
+  const product=allProducts.find(item=>String(item.id)===String(id));
+  const size=document.getElementById(`cardVariant-${id}`)?.value;
+  const variants=Array.isArray(product?.variants)?product.variants:[];
+  return variants.find(variant=>String(variant.size)===String(size))||variants.find(variant=>String(variant.size).toLowerCase()==='100ml')||variants[0]||{size:product?.size||'100ml',price:product?.price||0,stock:product?.stock};
+}
+
+function normalizeCardQty(id){
+  const input=document.getElementById(`cardQty-${id}`);
+  if(!input) return 1;
+  const variant=getCardVariant(id);
+  const max=Number(variant.stock||allProducts.find(item=>String(item.id)===String(id))?.stock)||Infinity;
+  const quantity=Math.min(max,Math.max(1,parseInt(input.value,10)||1));
+  input.value=quantity;
+  return quantity;
+}
+
+function changeCardQty(id,change){
+  const input=document.getElementById(`cardQty-${id}`);
+  if(!input) return;
+  input.value=(parseInt(input.value,10)||1)+change;
+  normalizeCardQty(id);
+}
+
+function updateCardVariant(id){
+  const variant=getCardVariant(id);
+  const product=allProducts.find(item=>String(item.id)===String(id));
+  const price=document.getElementById(`cardPrice-${id}`);
+  const quantity=document.getElementById(`cardQty-${id}`);
+  if(price) price.textContent=`Rs. ${Number(variant.price||product?.price||0).toLocaleString()}`;
+  if(quantity){quantity.max=Number(variant.stock||product?.stock)||1;normalizeCardQty(id);}
+}
+
 function buyNowQuick(id){
-  addToCart(id);
-  setTimeout(()=>location.href='/checkout', 300);
+  if(addToCart(id)) setTimeout(()=>location.href='/checkout', 300);
 }
 
 function addToCart(id){
   const p=allProducts.find(x=>x.id==id);
   if(!p) return;
   let cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })();
-  const variant=p.variants?.find(v=>v.size==='100ml')||p.variants?.[0];
-  const cartId=`${id}-${variant?.size||'100ml'}`;
+  const variant=getCardVariant(id);
+  const quantity=normalizeCardQty(id);
+  const cartId=`${id}-${variant.size}`;
   let existing=cart.find(c=>c.cartId===cartId);
-  if(existing) existing.qty++;
-  else cart.push({...p, cartId, id:p.id, size:variant?.size||'100ml', price:variant?.price||p.price, qty:1});
+  if(existing) existing.qty=(existing.qty||1)+quantity;
+  else cart.push({...p,cartId,id:p.id,size:variant.size,selectedSize:variant.size,price:Number(variant.price||p.price),qty:quantity});
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
   const cartCountEl=document.getElementById('cartCount');
   if(cartCountEl) cartCountEl.textContent=cart.reduce((a,b)=>a+b.qty,0);
   // premium toaster — cart
-  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`, `${variant?.size||'100ml'} • Qty 1 • ${p.gender||'Unisex'}`);
+  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${p.name} — Rs. ${Number(variant.price||p.price).toLocaleString()}`, `${variant.size} • Qty ${quantity} • ${p.gender||'Unisex'}`);
   else {
     const t=document.createElement('div');
     t.style.cssText=`position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--white); padding:12px 18px; border-radius:8px; font-size:11px; z-index:9999`;
-    t.textContent=`Added ${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`;
+    t.textContent=`Added ${quantity} × ${p.name} — Rs. ${Number(variant.price||p.price).toLocaleString()}`;
     document.body.appendChild(t);
     setTimeout(()=>t.remove(),2500);
   }
+  return true;
 }
 document.querySelectorAll('.filter-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{

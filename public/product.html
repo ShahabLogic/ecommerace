@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css?v=32-fixed-21pct">
 <link rel="stylesheet" href="/components.css?v=32-fixed-21pct">
+<script src="/product-card-images.js?v=1"></script>
 <script src="/theme.js?v=32-fixed-21pct"></script>
 <script src="/navbar.js?v=32-fixed-21pct"></script>
 <script src="/branding.js?v=32-fixed-21pct"></script>
@@ -281,17 +282,28 @@ async function loadProduct(){
     document.querySelectorAll('.spec-fill').forEach(el=>{ el.style.width=el.dataset.width; });
   },300);
 
-  document.getElementById('relatedGrid').innerHTML=data.related.map(p=>`
-    <div class="rel-card" onclick="location.href='/product?id=${p.id}'">
-      <img src="${p.image}" style="background:transparent">
-      <div style="font-size:14px; letter-spacing:0.05em; color:var(--color-text); font-weight:600">${p.name}</div>
-      <div style="font-size:12px; color:var(--color-accent); margin-top:6px; font-weight:700">Rs. ${p.price.toLocaleString()}</div>
-      <div style="display:flex; gap:6px; margin-top:12px">
-        <button onclick="event.stopPropagation(); quickAddFromRelated(${p.id})" style="flex:1; padding:8px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; font-size:10px; cursor:pointer; font-weight:600">+ Cart</button>
-        <button onclick="event.stopPropagation(); location.href='/product?id=${p.id}'" style="flex:1; padding:8px; background:transparent; border:1px solid var(--color-border); color:var(--color-text); border-radius:20px; font-size:10px; cursor:pointer">View</button>
+  document.getElementById('relatedGrid').innerHTML=data.related.map(p=>{
+    const variants=Array.isArray(p.variants)&&p.variants.length?p.variants:[{size:p.size||'50ml',price:p.price,stock:p.stock}];
+    const initial=variants.find(variant=>String(variant.size)==='50ml')||variants[0];
+    const stars=Math.max(0,Math.min(5,Math.round(Number(p.rating)||0)));
+    return `
+      <div class="rel-card showcase-product-card">
+        <div class="card-price-tag" id="relatedPrice-${p.id}">Rs. ${Number(initial.price||p.price).toLocaleString()}</div>
+        <div class="card-visual" onclick="location.href='/product?id=${p.id}'">
+          <div class="product-img-wrap"><img src="${p.image||'/assets/bottle-black.png'}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'"></div>
+        </div>
+        <div class="card-info-panel">
+          <div class="card-info-main"><h3>${p.name}</h3><div class="product-meta">${p.concentration||'Parfum'} · ${p.gender||'Unisex'}</div><div class="card-rating" aria-label="${p.rating||0} out of 5 stars">${'★'.repeat(stars)}<span>${'★'.repeat(5-stars)}</span></div></div>
+          <div class="card-facts"><div><span class="card-fact-title">Top notes</span><div class="card-fact-copy">${(p.topNotes||[]).slice(0,3).join(' · ')||'Signature blend'}</div></div><div><span class="card-fact-title">Sizes</span><div class="card-fact-copy">${variants.map(variant=>variant.size).join(' · ')}</div></div><div><span class="card-fact-title">Stock</span><div class="card-fact-copy">${Number(p.stock)||0} available</div></div></div>
+        </div>
+        <div class="card-controls" onclick="event.stopPropagation()">
+          <div class="card-variant-row"><select class="card-variant" id="relatedVariant-${p.id}" aria-label="Select size for ${p.name}" onchange="updateRelatedVariant(${p.id})">${variants.map(variant=>`<option value="${variant.size}" ${String(variant.size)===String(initial.size)?'selected':''}>${variant.size} · Rs. ${Number(variant.price||p.price).toLocaleString()}</option>`).join('')}</select></div>
+          <div class="card-quantity"><span>Quantity</span><div class="card-qty-control"><button type="button" aria-label="Decrease quantity" onclick="changeRelatedQty(${p.id},-1)">−</button><input id="relatedQty-${p.id}" type="number" min="1" max="${Number(initial.stock||p.stock)||1}" value="1" inputmode="numeric" aria-label="Quantity for ${p.name}" onchange="normalizeRelatedQty(${p.id})"><button type="button" aria-label="Increase quantity" onclick="changeRelatedQty(${p.id},1)">+</button></div></div>
+        </div>
+        <div class="card-actions"><button onclick="event.stopPropagation();quickAddFromRelated(${p.id})">Add to Cart</button><button onclick="event.stopPropagation();location.href='/product?id=${p.id}'">View Details</button></div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 
   try{
     if(window.gsap){
@@ -311,18 +323,55 @@ async function loadProduct(){
 }
 loadProduct();
 
+function relatedVariant(id,product){
+  const variants=Array.isArray(product?.variants)?product.variants:[];
+  const size=document.getElementById(`relatedVariant-${id}`)?.value;
+  return variants.find(variant=>String(variant.size)===String(size))||variants.find(variant=>String(variant.size)==='50ml')||variants[0]||{size:product?.size||'50ml',price:product?.price||0,stock:product?.stock};
+}
+
+function normalizeRelatedQty(id,product){
+  const input=document.getElementById(`relatedQty-${id}`);
+  if(!input) return 1;
+  const variant=relatedVariant(id,product);
+  const max=Number(variant.stock||product?.stock)||Infinity;
+  const quantity=Math.min(max,Math.max(1,parseInt(input.value,10)||1));
+  input.value=quantity;
+  return quantity;
+}
+
+function changeRelatedQty(id,change){
+  const input=document.getElementById(`relatedQty-${id}`);
+  if(!input) return;
+  input.value=(parseInt(input.value,10)||1)+change;
+  normalizeRelatedQty(id,{stock:Number(input.max)||Infinity,variants:[]});
+}
+
+function updateRelatedVariant(id){
+  fetch('/api/products/'+id).then(response=>response.json()).then(data=>{
+    const product=data.product;
+    const variant=relatedVariant(id,product);
+    const price=document.getElementById(`relatedPrice-${id}`);
+    const quantity=document.getElementById(`relatedQty-${id}`);
+    if(price) price.textContent=`Rs. ${Number(variant.price||product.price).toLocaleString()}`;
+    if(quantity){quantity.max=Number(variant.stock||product.stock)||1;normalizeRelatedQty(id,product);}
+  });
+}
+
 function quickAddFromRelated(id){
   fetch('/api/products/'+id).then(r=>r.json()).then(d=>{
     const p=d.product;
+    const variant=relatedVariant(id,p);
+    const quantity=normalizeRelatedQty(id,p);
+    const cartId=`${id}-${variant.size}`;
     let cartRaw=localStorage.getItem('luxe_cart')||'[]';
     let cart=window.safeJSONParse ? window.safeJSONParse(cartRaw, []) : (()=>{ try{return JSON.parse(cartRaw)}catch(e){return []} })();
-    const existing=cart.find(c=>c.id==id);
-    if(existing) existing.qty++;
-    else cart.push({...p, qty:1, selectedSize:'50ml', price:p.price});
+    const existing=cart.find(item=>item.cartId===cartId);
+    if(existing) existing.qty=(existing.qty||1)+quantity;
+    else cart.push({...p,cartId,size:variant.size,selectedSize:variant.size,price:Number(variant.price||p.price),qty:quantity});
     localStorage.setItem('luxe_cart', JSON.stringify(cart));
     updateCartCount();
     spray(window.innerWidth/2, window.innerHeight/2, 40);
-    if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`Added ${p.name} to cart!`, `${p.gender||''} • Rs. ${p.price.toLocaleString()}`); else alert(`Added ${p.name} to cart!`);
+    if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${p.name} — Rs. ${Number(variant.price||p.price).toLocaleString()}`,`${variant.size} • Qty ${quantity} • ${p.gender||'Unisex'}`); else alert(`Added ${quantity} × ${p.name} to cart!`);
   });
 }
 

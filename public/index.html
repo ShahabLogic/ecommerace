@@ -52,6 +52,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css?v=32-fixed-21pct">
 <link rel="stylesheet" href="/components.css?v=32-fixed-21pct">
+<script src="/product-card-images.js?v=1"></script>
 <script src="/theme.js?v=32-fixed-21pct"></script>
 <script src="/navbar.js?v=32-fixed-21pct"></script>
 <script src="/branding.js?v=32-fixed-21pct"></script>
@@ -1109,64 +1110,99 @@ async function loadProducts(){
 function renderProducts(list, containerId, limit){
   const container=document.getElementById(containerId);
   if(!container) return;
-  container.innerHTML=list.slice(0,limit).map(p=>`
-    <div class="product-card" style="background:var(--color-bg-card); border:1.5px solid var(--color-border)">
-      <div onclick="location.href='/product?id=${p.id}'" style="cursor:pointer">
-        ${p.bestseller?'<div class="product-badge" style="background:var(--color-accent); color:var(--color-bg-card)">Best Seller</div>':''}
-        ${p.isNew?'<div class="product-badge gold" style="left:auto; right:14px; background:var(--color-red); color:white">New</div>':''}
-        <div class="product-img-wrap" style="background:radial-gradient(circle at 50% 50%, var(--color-bg-alt), transparent 70%)">
-          <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'" style="background:transparent">
+  container.innerHTML=list.slice(0,limit).map(p=>{
+    const variants=Array.isArray(p.variants)&&p.variants.length?p.variants:[{size:p.size||'100ml',price:p.price,stock:p.stock}];
+    const initial=variants.find(v=>String(v.size).toLowerCase()==='100ml')||variants[0];
+    const stars=Math.max(0,Math.min(5,Math.round(Number(p.rating)||0)));
+    return `
+      <div class="product-card showcase-product-card">
+        <div class="card-price-tag" id="cardPrice-${containerId}-${p.id}">Rs. ${Number(initial.price||p.price).toLocaleString()}</div>
+        <div class="card-visual" onclick="location.href='/product?id=${p.id}'">
+          ${p.bestseller?'<div class="product-badge">Best Seller</div>':''}
+          ${p.isNew?'<div class="product-badge gold" style="left:auto;right:14px">New</div>':''}
+          <div class="product-img-wrap"><img src="${p.image||'/assets/bottle-black.png'}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'"></div>
         </div>
-        <div class="product-info">
-          <h3 style="color:var(--color-text)">${p.name}</h3>
-          <div class="product-meta" style="color:var(--color-text-muted)">${(window.getProductBrandDisplay ? window.getProductBrandDisplay(p.brand) : (window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || p.brand || 'LUXE NOIR'))} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
-          <div class="product-notes">
-            ${(p.topNotes||[]).slice(0,3).map(n=>`<span class="note-tag" style="background:var(--color-bg-alt); border:1.5px solid var(--color-border); color:var(--color-text-muted)">${n}</span>`).join('')}
+        <div class="card-info-panel">
+          <div class="card-info-main">
+            <h3>${p.name}</h3>
+            <div class="product-meta">${(window.getProductBrandDisplay?window.getProductBrandDisplay(p.brand):(window.__LUXE_BRANDING_FULL__||window.__LUXE_BRANDING__?.fullName||p.brand||'LUXE NOIR'))} · ${p.concentration||'Parfum'} · ${p.gender||'Unisex'}</div>
+            <div class="card-rating" aria-label="${p.rating||0} out of 5 stars">${'★'.repeat(stars)}<span>${'★'.repeat(5-stars)}</span></div>
           </div>
-          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap">
-            <span style="font-size:10px; background:var(--color-bg-alt); border:1.5px solid var(--color-border); padding:4px 10px; border-radius:12px; color:var(--color-text)">${p.variants?.length||3} sizes</span>
-            <span style="font-size:10px; background:var(--color-bg-alt); border:1.5px solid var(--color-border); padding:4px 10px; border-radius:12px; color:var(--color-text-muted)">Tax 17% • Free Ship >5k</span>
-          </div>
-          <div class="product-footer" style="border-top:1px solid var(--color-border)">
-            <div class="price" style="color:var(--color-text)">Rs. ${p.price.toLocaleString()} <del style="color:var(--color-text-muted)">Rs. ${(p.originalPrice||Math.round(p.price*1.25)).toLocaleString()}</del></div>
+          <div class="card-facts">
+            <div><span class="card-fact-title">Top notes</span><div class="card-fact-copy">${(p.topNotes||[]).slice(0,3).join(' · ')||'Signature blend'}</div></div>
+            <div><span class="card-fact-title">Sizes</span><div class="card-fact-copy">${variants.map(v=>v.size).join(' · ')}</div></div>
+            <div><span class="card-fact-title">In stock</span><div class="card-fact-copy">${Number(p.stock)||0} available</div></div>
           </div>
         </div>
+        <div class="card-controls" onclick="event.stopPropagation()">
+          <div class="card-variant-row">
+            <select class="card-variant" id="cardVariant-${containerId}-${p.id}" aria-label="Select size for ${p.name}" onchange="updateCardVariant(${p.id},'${containerId}')">${variants.map(v=>`<option value="${v.size}" ${String(v.size)===String(initial.size)?'selected':''}>${v.size} · Rs. ${Number(v.price||p.price).toLocaleString()}</option>`).join('')}</select>
+          </div>
+          <div class="card-quantity"><span>Quantity</span><div class="card-qty-control"><button type="button" aria-label="Decrease quantity" onclick="changeCardQty(${p.id},-1,'${containerId}')">−</button><input id="cardQty-${containerId}-${p.id}" type="number" min="1" max="${Number(initial.stock||p.stock)||1}" value="1" inputmode="numeric" aria-label="Quantity for ${p.name}" onchange="normalizeCardQty(${p.id},'${containerId}')"><button type="button" aria-label="Increase quantity" onclick="changeCardQty(${p.id},1,'${containerId}')">+</button></div></div>
+        </div>
+        <div class="card-actions">
+          <button onclick="event.stopPropagation();addToCart(${p.id},'${containerId}');spray(event.clientX,event.clientY,20)">Add to Cart</button>
+          <button onclick="event.stopPropagation();buyNowQuick(${p.id},'${containerId}')">Buy Now</button>
+        </div>
+        <a class="card-view-link" href="/product?id=${p.id}">View scent details</a>
       </div>
-      <!-- Quick Add — inside card for multi-order, keep both ways -->
-      <div style="display:flex; gap:8px; margin-top:12px">
-        <button onclick="event.stopPropagation(); addToCart(${p.id}); spray(event.clientX, event.clientY, 20)" style="flex:1; padding:10px; background:var(--color-text); color:var(--color-bg-card); border:1px solid var(--color-text); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">+ Cart</button>
-        <button onclick="event.stopPropagation(); buyNowQuick(${p.id})" style="flex:1; padding:10px; background:var(--color-accent); color:var(--color-bg-card); border:1px solid var(--color-accent); border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer">Buy Now</button>
-      </div>
-      <button onclick="location.href='/product?id=${p.id}'" style="width:100%; margin-top:8px; padding:8px; background:transparent; border:1px dashed var(--color-border); color:var(--color-text-muted); border-radius:20px; font-size:9px; text-transform:uppercase; letter-spacing:0.08em; cursor:pointer">View Details → Spray • 360° • ${p.variants?.length||3} Sizes</button>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
-function buyNowQuick(id){
-  addToCart(id);
+function buyNowQuick(id,containerId){
+  addToCart(id,containerId);
   setTimeout(()=>{ location.href='/checkout'; }, 400);
 }
 
-function addToCart(id){
+function addToCart(id,containerId){
   const product=allProducts.find(p=>p.id==id);
   if(!product) return;
-  const variant=product.variants?.find(v=>v.size==='100ml')||product.variants?.[0];
-  const cartId=`${id}-${variant?.size||'100ml'}`;
+  const variants=Array.isArray(product.variants)?product.variants:[];
+  const selectedSize=document.getElementById(`cardVariant-${containerId}-${id}`)?.value;
+  const variant=variants.find(v=>String(v.size)===String(selectedSize))||variants.find(v=>String(v.size).toLowerCase()==='100ml')||variants[0]||{size:product.size||'100ml',price:product.price,stock:product.stock};
+  const quantity=normalizeCardQty(id,containerId);
+  const cartId=`${id}-${variant.size}`;
   let existing=cart.find(c=>c.cartId===cartId);
-  if(existing) existing.qty++;
-  else cart.push({...product, cartId, id:product.id, size:variant?.size||'100ml', price:variant?.price||product.price, qty:1});
+  if(existing) existing.qty=(existing.qty||1)+quantity;
+  else cart.push({...product,cartId,id:product.id,size:variant.size,selectedSize:variant.size,price:Number(variant.price||product.price),qty:quantity});
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
   updateCartUI();
   spray(window.innerWidth-100, window.innerHeight-100, 20);
   // premium toaster — cart
-  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${product.name} — Rs. ${(variant?.price||product.price).toLocaleString()}`, `${variant?.size||'100ml'} • ${product.gender||'Unisex'} • Tax & delivery on product page`);
+  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${product.name} — Rs. ${Number(variant.price||product.price).toLocaleString()}`, `${variant.size} • Qty ${quantity} • ${product.gender||'Unisex'}`);
   else {
     const toast=document.createElement('div');
     toast.style.cssText=`position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--color-bg-card); padding:14px 20px; border-radius:8px; font-size:12px; z-index:9999; box-shadow:0 10px 30px rgba(0,0,0,0.2)`;
-    toast.textContent=`Added ${product.name} — Rs. ${(variant?.price||product.price).toLocaleString()} — Tax & delivery on product page`;
+    toast.textContent=`Added ${quantity} × ${product.name} — Rs. ${Number(variant.price||product.price).toLocaleString()}`;
     document.body.appendChild(toast);
     setTimeout(()=>toast.remove(), 3000);
   }
+}
+function normalizeCardQty(id,containerId){
+  const product=allProducts.find(item=>item.id==id);
+  const input=document.getElementById(`cardQty-${containerId}-${id}`);
+  if(!input) return 1;
+  const variants=Array.isArray(product?.variants)?product.variants:[];
+  const variant=variants.find(item=>String(item.size)===String(document.getElementById(`cardVariant-${containerId}-${id}`)?.value));
+  const max=Number(variant?.stock||product?.stock)||Infinity;
+  const quantity=Math.min(max,Math.max(1,parseInt(input.value,10)||1));
+  input.value=quantity;
+  return quantity;
+}
+function changeCardQty(id,change,containerId){
+  const input=document.getElementById(`cardQty-${containerId}-${id}`);
+  if(!input) return;
+  input.value=(parseInt(input.value,10)||1)+change;
+  normalizeCardQty(id,containerId);
+}
+function updateCardVariant(id,containerId){
+  const product=allProducts.find(item=>item.id==id);
+  const variant=product?.variants?.find(item=>String(item.size)===String(document.getElementById(`cardVariant-${containerId}-${id}`)?.value));
+  const price=document.getElementById(`cardPrice-${containerId}-${id}`);
+  const quantity=document.getElementById(`cardQty-${containerId}-${id}`);
+  if(price) price.textContent=`Rs. ${Number(variant?.price||product?.price||0).toLocaleString()}`;
+  if(quantity){quantity.max=Number(variant?.stock||product?.stock)||1;normalizeCardQty(id,containerId);}
 }
 loadProducts();
 

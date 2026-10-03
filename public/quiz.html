@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css?v=7-quiz">
 <link rel="stylesheet" href="/components.css?v=7-quiz">
+<script src="/product-card-images.js?v=1"></script>
 <script src="/theme.js?v=7-quiz"></script>
 <script src="/navbar.js?v=7-quiz"></script>
 <script src="/branding.js?v=32-fixed-21pct"></script>
@@ -104,6 +105,7 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif; color:var(--color-text)}
 <script>
 /* FIXED: Loading never resolves + API error handling + isLoading + accessibility + premium images */
 let isQuizLoading=false;
+let quizProducts=[];
 document.querySelectorAll('.quiz-opt').forEach(btn=>{
   btn.setAttribute('role','button');
   btn.setAttribute('tabindex','0');
@@ -127,18 +129,37 @@ document.querySelectorAll('.quiz-opt').forEach(btn=>{
       const data=await res.json();
       const recommended=data.recommended||data.products||[];
       if(recommended.length===0) throw new Error('No recommendations - showing all');
-      document.getElementById('quizGrid').innerHTML=recommended.map(p=>`
-        <div class="product-card" role="button" tabindex="0" aria-label="${p.name} - Rs. ${p.price}" onclick="location.href='/product?id=${p.id}'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); location.href='/product?id=${p.id}'}">
-          <img src="${p.image||'/assets/bottle-black.png'}" alt="${p.name}" onerror="this.src='/assets/bottle-black.png'">
-          <div class="p-name">${p.name}</div>
-          <div class="p-price">Rs. ${p.price.toLocaleString()}</div>
-          <div class="p-notes">${(p.topNotes||[]).slice(0,2).join(', ')}</div>
-          <div style="display:flex; gap:6px; margin-top:12px">
-            <button onclick="event.stopPropagation(); addQuickToCart(${p.id}, '${p.name.replace(/'/g,"\\'")}', ${p.price}, '${p.image||''}')" style="flex:1; padding:8px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; font-size:10px; cursor:pointer; font-weight:600" aria-label="Add ${p.name} to cart">+ Cart</button>
-            <button onclick="event.stopPropagation(); location.href='/product?id=${p.id}'" style="flex:1; padding:8px; background:transparent; border:1px solid var(--color-border); color:var(--color-text); border-radius:20px; font-size:10px; cursor:pointer" aria-label="View ${p.name} details">View →</button>
+      quizProducts=recommended;
+      document.getElementById('quizGrid').innerHTML=recommended.map(p=>{
+        const variants=Array.isArray(p.variants)&&p.variants.length?p.variants:[{size:p.size||'50ml',price:p.price,stock:p.stock}];
+        const initial=variants.find(v=>String(v.size).toLowerCase()==='100ml')||variants[0];
+        const stars=Math.max(0,Math.min(5,Math.round(Number(p.rating)||0)));
+        return `
+          <div class="product-card showcase-product-card">
+            <div class="card-price-tag" id="quizPrice-${p.id}">Rs. ${Number(initial.price||p.price).toLocaleString()}</div>
+            <div class="card-visual" onclick="location.href='/product?id=${p.id}'">
+              <div class="product-img-wrap"><img src="${p.image||'/assets/bottle-black.png'}" alt="${p.name}" onerror="this.src='/assets/bottle-black.png'"></div>
+            </div>
+            <div class="card-info-panel">
+              <div class="card-info-main">
+                <h3>${p.name}</h3>
+                <div class="product-meta">${p.concentration||'Parfum'} · ${p.gender||'Unisex'}</div>
+                <div class="card-rating" aria-label="${p.rating||0} out of 5 stars">${'★'.repeat(stars)}<span>${'★'.repeat(5-stars)}</span></div>
+              </div>
+              <div class="card-facts">
+                <div><span class="card-fact-title">Top notes</span><div class="card-fact-copy">${(p.topNotes||[]).slice(0,3).join(' · ')||'Signature blend'}</div></div>
+                <div><span class="card-fact-title">Available sizes</span><div class="card-fact-copy">${variants.map(v=>v.size).join(' · ')}</div></div>
+                <div><span class="card-fact-title">In stock</span><div class="card-fact-copy">${Number(p.stock)||0} available</div></div>
+              </div>
+            </div>
+            <div class="card-controls" onclick="event.stopPropagation()">
+              <div class="card-variant-row"><select class="card-variant" id="quizVariant-${p.id}" aria-label="Select size for ${p.name}" onchange="updateQuizVariant(${p.id})">${variants.map(v=>`<option value="${v.size}" ${String(v.size)===String(initial.size)?'selected':''}>${v.size} · Rs. ${Number(v.price||p.price).toLocaleString()}</option>`).join('')}</select></div>
+              <div class="card-quantity"><span>Quantity</span><div class="card-qty-control"><button type="button" aria-label="Decrease quantity" onclick="changeQuizQty(${p.id},-1)">−</button><input id="quizQty-${p.id}" type="number" min="1" max="${Number(initial.stock||p.stock)||1}" value="1" inputmode="numeric" aria-label="Quantity for ${p.name}" onchange="normalizeQuizQty(${p.id})"><button type="button" aria-label="Increase quantity" onclick="changeQuizQty(${p.id},1)">+</button></div></div>
+            </div>
+            <div class="card-actions"><button onclick="event.stopPropagation();addQuickToCart(${p.id})">Add to Cart</button><button onclick="event.stopPropagation();location.href='/product?id=${p.id}'">View Details</button></div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }catch(e){
       console.error('Quiz failed',e);
       const gridEl=document.getElementById('quizGrid');
@@ -149,18 +170,57 @@ document.querySelectorAll('.quiz-opt').forEach(btn=>{
   btn.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); handler(); } });
 });
 
-function addQuickToCart(id, name, price, image){
+function selectedQuizVariant(id){
+  const product=quizProducts.find(item=>String(item.id)===String(id));
+  const size=document.getElementById(`quizVariant-${id}`)?.value;
+  const variants=Array.isArray(product?.variants)?product.variants:[];
+  return variants.find(variant=>String(variant.size)===String(size))||variants.find(variant=>String(variant.size).toLowerCase()==='100ml')||variants[0]||{size:product?.size||'50ml',price:product?.price||0,stock:product?.stock};
+}
+
+function normalizeQuizQty(id){
+  const input=document.getElementById(`quizQty-${id}`);
+  if(!input) return 1;
+  const product=quizProducts.find(item=>String(item.id)===String(id));
+  const variant=selectedQuizVariant(id);
+  const max=Number(variant.stock||product?.stock)||Infinity;
+  const qty=Math.min(max,Math.max(1,parseInt(input.value,10)||1));
+  input.value=qty;
+  return qty;
+}
+
+function changeQuizQty(id,change){
+  const input=document.getElementById(`quizQty-${id}`);
+  if(!input) return;
+  input.value=(parseInt(input.value,10)||1)+change;
+  normalizeQuizQty(id);
+}
+
+function updateQuizVariant(id){
+  const product=quizProducts.find(item=>String(item.id)===String(id));
+  const variant=selectedQuizVariant(id);
+  const price=document.getElementById(`quizPrice-${id}`);
+  const quantity=document.getElementById(`quizQty-${id}`);
+  if(price) price.textContent=`Rs. ${Number(variant.price||product?.price||0).toLocaleString()}`;
+  if(quantity){quantity.max=Number(variant.stock||product?.stock)||1;normalizeQuizQty(id);}
+}
+
+function addQuickToCart(id){
+  const product=quizProducts.find(item=>String(item.id)===String(id));
+  if(!product) return;
+  const variant=selectedQuizVariant(id);
+  const quantity=normalizeQuizQty(id);
   let cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })();
-  const existing=cart.find(c=>c.id==id && !c.selectedSize);
-  if(existing) existing.qty++;
-  else cart.push({id, name, price, image, qty:1, selectedSize:'50ml'});
+  const cartId=`${id}-${variant.size}`;
+  const existing=cart.find(item=>item.cartId===cartId);
+  if(existing) existing.qty=(existing.qty||1)+quantity;
+  else cart.push({...product,cartId,id:product.id,size:variant.size,selectedSize:variant.size,price:Number(variant.price||product.price),qty:quantity});
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
-  alert(`Added ${name} to cart! 👜`);
   const countEl=document.getElementById('cartCount');
   if(countEl){
     countEl.textContent=cart.reduce((a,b)=>a+b.qty,0);
     countEl.style.display='grid';
   }
+  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${product.name} — Rs. ${Number(variant.price||product.price).toLocaleString()}`,`${variant.size} • Qty ${quantity} • ${product.gender||'Unisex'}`);
 }
 
 fetch('/api/settings').then(r=>r.json()).then(d=>{
