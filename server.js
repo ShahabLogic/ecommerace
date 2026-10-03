@@ -1026,16 +1026,31 @@ app.get('/api/products', async (req, res) => {
   res.json({ success: true, products, settings: { branding: settings.branding, theme: settings.theme }, source: isMongoConnected ? 'mongodb' : 'file', count: products.length });
 });
 
-app.get('/api/products/:id', (req, res) => {
+app.get('/api/products/:id', async (req, res) => {
+  // Always fetch from MongoDB for all visitors — ensures product data from DB
+  if(isMongoConnected){
+    try{
+      const mongoProducts = await loadFromMongo('app_data', 'products');
+      if(mongoProducts && Array.isArray(mongoProducts)) products = mongoProducts;
+      const mongoSettings = await loadFromMongo('app_data', 'settings');
+      if(mongoSettings) settings = {...settings, ...mongoSettings, branding: {...settings.branding, ...mongoSettings.branding}, theme: {...settings.theme, ...mongoSettings.theme}};
+    }catch(e){}
+  }
   const product = products.find(p => p.id == req.params.id);
   if (!product) return res.status(404).json({ success: false, message: "Not found" });
-  res.json({ success: true, product, related: products.filter(p => p.id != product.id).slice(0,3), settings });
+  res.json({ success: true, product, related: products.filter(p => p.id != product.id).slice(0,3), settings, source: isMongoConnected ? 'mongodb' : 'file' });
 });
 
-app.get('/api/products/:id/variants', (req, res) => {
+app.get('/api/products/:id/variants', async (req, res) => {
+  if(isMongoConnected){
+    try{
+      const mongoProducts = await loadFromMongo('app_data', 'products');
+      if(mongoProducts) products = mongoProducts;
+    }catch(e){}
+  }
   const product = products.find(p=>p.id==req.params.id);
   if(!product) return res.status(404).json({success:false});
-  res.json({ success: true, variants: product.variants || [] });
+  res.json({ success: true, variants: product.variants || [], source: isMongoConnected ? 'mongodb' : 'file' });
 });
 
 // ===== RBAC AUTH - USER / ADMIN / SUPER_ADMIN =====
@@ -1476,7 +1491,15 @@ app.get('/api/categories', async (req, res) => {
   res.json({ success: true, categories, source: isMongoConnected ? 'mongodb' : 'file' });
 });
 
-app.get('/api/categories/:slug', (req, res) => {
+app.get('/api/categories/:slug', async (req, res) => {
+  if(isMongoConnected){
+    try{
+      const mongoCats = await loadFromMongo('app_data', 'categories');
+      if(mongoCats) categories = mongoCats;
+      const mongoProds = await loadFromMongo('app_data', 'products');
+      if(mongoProds) products = mongoProds;
+    }catch(e){}
+  }
   const category = categories.find(c=>c.slug===req.params.slug || c.id==req.params.slug);
   if(!category) return res.status(404).json({ success: false });
   let filteredProducts = [];
@@ -1487,7 +1510,7 @@ app.get('/api/categories/:slug', (req, res) => {
   else if(category.slug==='new-launches') filteredProducts = products.filter(p=>p.isNew);
   else filteredProducts = products.filter(p=>p.categories && p.categories.includes(category.id));
   
-  res.json({ success: true, category, products: filteredProducts });
+  res.json({ success: true, category, products: filteredProducts, source: isMongoConnected ? 'mongodb' : 'file' });
 });
 
 app.post('/api/admin/categories', (req, res) => {
