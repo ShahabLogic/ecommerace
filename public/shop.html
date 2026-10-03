@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/components.css?v=6-peach-teal">
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
+<script src="/branding.js?v=1-universal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 
@@ -130,7 +131,7 @@ function render(list){
         ${p.isNew?'<span class="badge badge-red" style="background:var(--color-red); color:white; margin-left:6px">New</span>':''}
         <div class="product-img-wrap" style="background:radial-gradient(circle at 50% 50%, var(--color-bg-alt), transparent 70%)"><img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.src='/assets/bottle-black.png'" style="background:transparent"></div>
         <h3 style="font-size:13px; letter-spacing:0.05em; font-weight:700; color:var(--color-text)">${p.name}</h3>
-        <div style="font-size:9px; color:var(--color-text-muted); letter-spacing:0.08em; text-transform:uppercase; margin:4px 0">${p.brand||'LUXE NOIR'} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
+        <div style="font-size:9px; color:var(--color-text-muted); letter-spacing:0.08em; text-transform:uppercase; margin:4px 0">${(window.getProductBrandDisplay ? window.getProductBrandDisplay(p.brand) : (window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || p.brand || 'LUXE NOIR'))} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
         <div style="font-size:10px; color:var(--color-accent); margin:6px 0; display:flex; gap:4px; flex-wrap:wrap; font-weight:600">${(p.variants||[]).map(v=>`<span style="background:var(--color-bg-alt); border:1.5px solid var(--color-border); padding:4px 10px; border-radius:12px; font-size:9px; color:var(--color-text); font-weight:600">${v.size}: Rs.${v.price.toLocaleString()}</span>`).join('')||`<span style="color:var(--color-text); font-weight:700">Rs. ${p.price.toLocaleString()}</span>`}</div>
         <div style="font-size:9px; color:var(--color-text); display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; align-items:center; font-weight:600"><span style="background:var(--color-bg-card); border:1.5px solid var(--color-accent); padding:4px 10px; border-radius:12px; color:var(--color-accent)">Stock: ${p.stock}</span><span style="font-size:9px; color:var(--color-text); font-weight:500">Click for details →</span></div>
         <div class="product-footer" style="border-top:1px solid var(--color-border); margin-top:12px; padding-top:12px">

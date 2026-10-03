@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/components.css?v=6-peach-teal">
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
+<script src="/branding.js?v=1-universal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 
@@ -278,7 +279,7 @@ loadCheckoutBranding();
       <div class="secure">🔒 SSL Secured • 256-bit Encryption • PayFast Protected • WhatsApp Support Available</div>
 
       <div style="margin-top:30px; padding:20px; background:rgba(197,168,128,0.05); border:1px solid rgba(197,168,128,0.1)">
-        <h4 style="font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:12px">Why LUXE NOIR?</h4>
+        <h4 style="font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:12px">Why <span data-branding="fullName">LUXE NOIR</span>?</h4>
         <div style="font-size:11px; color:var(--gray); line-height:1.6">
           ✓ 45-Day maceration in French oak<br>
           ✓ 12-18h longevity, parfum concentration<br>
@@ -555,7 +556,7 @@ async function processPayment(){
       const orderRes=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+userToken},body:JSON.stringify({customer:{name,phone,address}, items:cart, total, paymentMethod:'Wallet', paymentId:payData.payment?.paymentId, user_id: payData.user_id})});
       const orderData=await orderRes.json();
       loader.style.display='none';
-      alert(`✅ Wallet Payment Successful!\n\nPaid Rs. ${total} from wallet.\nNew Balance: Rs. ${payData.wallet_balance}\nOrder ID: ${orderData.order?.id||'—'}\n\nThank you for shopping LUXE NOIR!`);
+      alert(`✅ Wallet Payment Successful!\n\nPaid Rs. ${total} from wallet.\nNew Balance: Rs. ${payData.wallet_balance}\nOrder ID: ${orderData.order?.id||'—'}\n\nThank you for shopping <span data-branding="fullName">LUXE NOIR</span>!`);
       localStorage.removeItem('luxe_cart');
       location.href='/profile';
     }
@@ -597,7 +598,8 @@ function orderViaWhatsApp(){
   const total=Math.max(0, subtotal - discountAmount);
   const itemsText=cart.map(i=>`${i.name} (${i.size||i.selectedSize||''}) x${i.qty} = Rs. ${i.price*i.qty}`).join('%0A');
   const voucherText=appliedVoucher?`Voucher: ${appliedVoucher.code} (-Rs. ${discountAmount})%0A`:'';
-  const message=`Hello LUXE NOIR! I want to order via WhatsApp:%0A%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}, ${city}%0A%0AItems:%0A${itemsText}%0A%0ASubtotal: Rs. ${subtotal}%0A${voucherText}Total: Rs. ${total}%0APayment: ${selectedMethod}%0A%0APlease confirm my order.`;
+  const brandFullCheckout = window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || 'LUXE NOIR';
+  const message=`Hello ${brandFullCheckout}! I want to order via WhatsApp:%0A%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}, ${city}%0A%0AItems:%0A${itemsText}%0A%0ASubtotal: Rs. ${subtotal}%0A${voucherText}Total: Rs. ${total}%0APayment: ${selectedMethod}%0A%0APlease confirm my order.`;
   const waNumber='923001234567';
   window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
 }

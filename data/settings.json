@@ -1,7 +1,7 @@
 {
   "branding": {
-    "brandName": "LUXE NOIR FINAL",
-    "brandAccent": "TESTED",
+    "brandName": "LUXE",
+    "brandAccent": "NOIR",
     "fullName": "LUXE NOIR",
     "tagline": "Scent of Eternity",
     "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, 45-day maceration, cruelty-free.",
@@ -251,7 +251,12 @@
   },
   "payments": {
     "cod": {
-      "enabled": true
+      "enabled": true,
+      "label": "Cash on Delivery",
+      "description": "Pay when you receive - 70% customers choose this",
+      "fee": 0,
+      "badge": "POPULAR",
+      "cities": "All Pakistan"
     },
     "jazzcash": {
       "enabled": true,
@@ -277,7 +282,14 @@
       "feePercent": 1.8
     },
     "payfast": {
-      "enabled": true
+      "enabled": true,
+      "label": "PayFast - Credit/Debit Card",
+      "merchantId": "",
+      "secureHash": "",
+      "mode": "sandbox",
+      "description": "Visa, Mastercard, UnionPay, Bank Transfer (All-in-One)",
+      "feePercent": 2.5,
+      "badge": "SECURE"
     },
     "bank": {
       "enabled": true,
@@ -302,7 +314,7 @@
     "postgresUrl": "",
     "mongoUri": "",
     "connected": false,
-    "lastBackup": "2026-10-03T05:50:11.634Z",
+    "lastBackup": "2026-10-03T07:45:41.933Z",
     "note": "Postgres via DATABASE_URL env var from Vercel — no admin integration, MongoDB removed"
   },
   "seo": {

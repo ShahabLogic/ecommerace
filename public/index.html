@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/components.css?v=6-peach-teal">
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
+<script src="/branding.js?v=1-universal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <style>
@@ -340,7 +341,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
   <div style="background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:12px; padding:8px; font-size:10px; color:var(--color-text-muted); text-align:center; display:none" id="waTooltip">WhatsApp: Order, Support, Refund</div>
 </div>
 <div id="waMenu">
-  <div style="font-size:13px; font-weight:600; margin-bottom:10px; color:var(--color-accent)">💬 WhatsApp — LUXE NOIR Support</div>
+  <div style="font-size:13px; font-weight:600; margin-bottom:10px; color:var(--color-accent)">💬 WhatsApp — <span data-branding="fullName">LUXE NOIR</span> Support</div>
   <div style="display:grid; gap:8px">
     <button onclick="openWhatsAppGlobal('order')" style="padding:10px; background:rgba(37,211,102,0.12); border:1px solid rgba(37,211,102,0.2); color:#128C7E; border-radius:8px; cursor:pointer; text-align:left; font-size:12px; font-weight:500">📦 Order via WhatsApp — Send cart</button>
     <button onclick="openWhatsAppGlobal('support')" style="padding:10px; background:var(--color-bg); border:1.5px solid var(--color-border); color:var(--color-text); border-radius:8px; cursor:pointer; text-align:left; font-size:12px">🛠️ Support — Ask question</button>
@@ -355,7 +356,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
     <div style="width:60px; height:90px; margin:0 auto; position:relative; border:2px solid var(--color-border); border-radius:0 0 14px 14px; overflow:hidden; background:var(--color-bg-card)">
       <div id="navLoaderLiquid" style="position:absolute; bottom:0; left:0; right:0; height:0%; transition:height 0.3s"></div>
     </div>
-    <div style="font-size:10px; letter-spacing:0.2em; color:var(--color-accent); margin-top:12px; font-weight:600">LUXE NOIR</div>
+    <div style="font-size:10px; letter-spacing:0.2em; color:var(--color-accent); margin-top:12px; font-weight:600"><span data-branding="fullName">LUXE NOIR</span></div>
     <div style="font-size:9px; color:var(--color-text-muted); margin-top:4px">Spraying transition...</div>
   </div>
 </div>
@@ -398,7 +399,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
     <canvas class="loader-spray" id="loaderSpray"></canvas>
   </div>
   <div class="loader-text">
-    <h2>LUXE NOIR</h2>
+    <h2 data-branding="fullName">LUXE NOIR</h2>
     <div class="loader-progress" id="loaderProgress">0%</div>
     <p style="font-size:10px; letter-spacing:0.3em; color:var(--color-text-muted); margin-top:8px; text-transform:uppercase">Distilling Essence...</p>
   </div>
@@ -420,7 +421,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
 
 <!-- HERO - Compact White Luxury -->
 <section class="hero">
-  <div class="hero-bg-text">LUXE NOIR</div>
+  <div class="hero-bg-text" data-branding="fullName">LUXE NOIR</div>
   <div class="hero-content">
     <div class="hero-badge">✦ New — 45-Day Maceration in French Oak ✦</div>
     <h1>
@@ -465,7 +466,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
               <!-- Liquid inside -->
               <div style="position:absolute; bottom:4px; left:4px; right:4px; height:72%; background:linear-gradient(to top, rgba(201,169,97,0.12), rgba(201,169,97,0.04)); border-radius:0 0 8px 8px"></div>
               <!-- Brand -->
-              <div style="position:absolute; top:45%; left:50%; transform:translate(-50%,-50%); font-family:'Playfair Display'; font-size:10px; letter-spacing:0.22em; color:rgba(201,169,97,0.7); font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,0.8); white-space:nowrap">LUXE NOIR</div>
+              <div style="position:absolute; top:45%; left:50%; transform:translate(-50%,-50%); font-family:'Playfair Display'; font-size:10px; letter-spacing:0.22em; color:rgba(201,169,97,0.7); font-weight:700; text-shadow:0 1px 2px rgba(0,0,0,0.8); white-space:nowrap" data-branding="fullName">LUXE NOIR</div>
               <div style="position:absolute; top:55%; left:50%; transform:translate(-50%,-50%); font-size:7px; letter-spacing:0.18em; color:rgba(201,169,97,0.4); text-transform:uppercase">Eau de Parfum</div>
             </div>
             <!-- Back Face -->
@@ -597,7 +598,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
   <div>
     <span class="premium-badge">Our Craft — Lahore, Pakistan</span>
     <h2 style="font-size:clamp(28px,4vw,48px); margin:16px 0; line-height:0.9">45 Days in<br><span style="color:var(--color-accent); font-style:italic; font-family:'Cormorant Garamond'; font-weight:300">French Oak</span></h2>
-    <p style="color:var(--color-text-muted); line-height:1.7; font-size:14px; margin-bottom:24px">Each LUXE NOIR bottle macerates 45 days in French oak barrels. Natural oils from Grasse, France. Handcrafted in Lahore. Parfum concentration, 12-18h longevity, moderate to strong sillage. Cruelty-free, vegan, refillable.</p>
+    <p style="color:var(--color-text-muted); line-height:1.7; font-size:14px; margin-bottom:24px">Each <span data-branding="fullName">LUXE NOIR</span> bottle macerates 45 days in French oak barrels. Natural oils from Grasse, France. Handcrafted in Lahore. Parfum concentration, 12-18h longevity, moderate to strong sillage. Cruelty-free, vegan, refillable.</p>
     <div style="display:flex; gap:12px">
       <button class="btn-primary" onclick="location.href='/story'">Our Story →</button>
       <button class="btn-secondary" onclick="location.href='/quiz'">Find Your Scent</button>
@@ -614,7 +615,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
 <!-- Cart Drawer -->
 <div id="cartDrawer">
   <div class="cart-header">
-    <h3 style="font-size:18px; color:var(--color-text)">Your Cart — <span style="color:var(--color-accent)">LUXE NOIR</span></h3>
+    <h3 style="font-size:18px; color:var(--color-text)">Your Cart — <span style="color:var(--color-accent)" data-branding="fullName">LUXE NOIR</span></h3>
     <button id="closeCart" style="width:36px; height:36px; border-radius:50%; border:1.5px solid var(--color-border); background:var(--color-bg-card); cursor:pointer">✕</button>
   </div>
   <div class="cart-items" id="cartItems"></div>
@@ -772,7 +773,7 @@ function handleProfileClick(){
     dropdown.style.display=dropdown.style.display==='block'?'none':'block';
     document.getElementById('profileDropdownContent').innerHTML=`
       <div style="text-align:center; padding:12px">
-        <div style="font-size:14px; font-weight:700; margin-bottom:8px; color:var(--color-text)">Welcome to LUXE NOIR</div>
+        <div style="font-size:14px; font-weight:700; margin-bottom:8px; color:var(--color-text)">Welcome to <span data-branding="fullName">LUXE NOIR</span></div>
         <div style="font-size:11px; color:var(--color-text-muted); margin-bottom:12px">White premium luxury — Login to view orders, wallet, returns</div>
         <button onclick="location.href='/login'" style="width:100%; padding:12px; background:var(--color-bg); color:var(--color-bg-card); border:none; border-radius:6px; font-weight:600; cursor:pointer; margin-bottom:8px">Login</button>
         <button onclick="location.href='/register'" style="width:100%; padding:12px; background:var(--color-bg-card); border:1.5px solid var(--color-border); color:var(--color-text); border-radius:6px; cursor:pointer">Register as Buyer</button>
@@ -838,16 +839,17 @@ function openWhatsAppGlobal(type){
   const user=JSON.parse(localStorage.getItem('luxe_user')||'{}');
   const waNumber='923001234567';
   let message='';
+  const brandFull = window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || 'LUXE NOIR';
   if(type==='order'){
     const itemsText=cart.length?cart.map(i=>`${i.name} x${i.qty} = Rs. ${i.price*i.qty}`).join('%0A'):'No items in cart — I want to order perfumes';
     const total=cart.reduce((a,b)=>a+b.price*b.qty,0);
-    message=`Hello LUXE NOIR! White Premium Luxury — I want to order via WhatsApp:%0A%0A${itemsText}%0A%0ATotal: Rs. ${total}%0AName: ${user.name||''}%0APhone: ${user.phone||''}%0A%0APlease confirm my order. Free shipping above Rs.5000?`;
+    message=`Hello ${brandFull}! White Premium Luxury — I want to order via WhatsApp:%0A%0A${itemsText}%0A%0ATotal: Rs. ${total}%0AName: ${user.name||''}%0APhone: ${user.phone||''}%0A%0APlease confirm my order. Free shipping above Rs.5000?`;
   } else if(type==='refund'){
-    message=`Hello LUXE NOIR! I want to request Return/Refund:%0AOrder ID: %0AReason: %0ARefund Method: wallet/bank/easypaisa/jazzcash/original%0AUser: ${user.name||''} (${user.email||''})`;
+    message=`Hello ${brandFull}! I want to request Return/Refund:%0AOrder ID: %0AReason: %0ARefund Method: wallet/bank/easypaisa/jazzcash/original%0AUser: ${user.name||''} (${user.email||''})`;
   } else if(type==='track'){
-    message=`Hello LUXE NOIR! Track my order:%0AOrder ID: %0AName: ${user.name||''}%0APhone: ${user.phone||''}`;
+    message=`Hello ${brandFull}! Track my order:%0AOrder ID: %0AName: ${user.name||''}%0APhone: ${user.phone||''}`;
   } else {
-    message=`Hello LUXE NOIR! White Premium — I need support:%0A%0AUser: ${user.name||''} (${user.email||''})%0A%0AMy question: `;
+    message=`Hello ${brandFull}! White Premium — I need support:%0A%0AUser: ${user.name||''} (${user.email||''})%0A%0AMy question: `;
   }
   window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
   document.getElementById('waMenu').style.display='none';
@@ -965,7 +967,7 @@ function renderProducts(list, containerId, limit){
         </div>
         <div class="product-info">
           <h3 style="color:var(--color-text)">${p.name}</h3>
-          <div class="product-meta" style="color:var(--color-text-muted)">${p.brand||'LUXE NOIR'} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
+          <div class="product-meta" style="color:var(--color-text-muted)">${(window.getProductBrandDisplay ? window.getProductBrandDisplay(p.brand) : (window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || p.brand || 'LUXE NOIR'))} • ${p.concentration||'Parfum'} • ${p.gender||'Unisex'}</div>
           <div class="product-notes">
             ${(p.topNotes||[]).slice(0,3).map(n=>`<span class="note-tag" style="background:var(--color-bg-alt); border:1.5px solid var(--color-border); color:var(--color-text-muted)">${n}</span>`).join('')}
           </div>

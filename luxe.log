@@ -1,16 +1,22 @@
-⚠️ Cloudinary not configured - using local uploads (set CLOUDINARY_ vars in .env for Vercel)
-ℹ️  No Postgres DATABASE_URL — using file storage (ephemeral on Vercel). Set DATABASE_URL in Vercel dashboard > Env Vars for persistence. MongoDB removed, using Postgres now.
+node:internal/modules/cjs/loader:1210
+  throw err;
+  ^
 
-✨ LUXE NOIR Full Stack v3.0 Postgres Ready ✨
-→ http://0.0.0.0:3000
-→ Admin: http://0.0.0.0:3000/admin (password: admin123)
-→ DB: file (ephemeral on Vercel) — Type: file — ReadyState: disconnected
-→ Vercel Env DATABASE_URL: ❌ Not set — set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables (Postgres, not Mongo)
-→ Vercel Env MONGODB_URI: ❌ Removed — now using Postgres DATABASE_URL only
-→ Products: 6 with 18 variants (30ml/50ml/100ml)
-→ Theme: #9CAF88 on #28372B — Universal for all visitors
-→ Vercel: No — local dev, file fallback
-→ Payments: PayFast ✓ JazzCash ✓ Easypaisa ✓ Bank ✓ COD ✓
-→ Contact Email: POST /api/contact via Resend/SMTP — support@luxenoir.pk
-→ Fixes: Navbar cart/profile/search working, loader 0% fixed, collection cards enlarged, craft large images, quiz premium images, journal images, contact email, admin logout, Postgres via env
+Error: Cannot find module 'express'
+Require stack:
+- /home/user/perfume-luxe/server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+    at Module._load (node:internal/modules/cjs/loader:1038:27)
+    at Module.require (node:internal/modules/cjs/loader:1289:19)
+    at require (node:internal/modules/helpers:182:18)
+    at Object.<anonymous> (/home/user/perfume-luxe/server.js:1:17)
+    at Module._compile (node:internal/modules/cjs/loader:1521:14)
+    at Module._extensions..js (node:internal/modules/cjs/loader:1623:10)
+    at Module.load (node:internal/modules/cjs/loader:1266:32)
+    at Module._load (node:internal/modules/cjs/loader:1091:12)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [ '/home/user/perfume-luxe/server.js' ]
+}
 
+Node.js v20.20.2

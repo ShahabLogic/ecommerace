@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/components.css?v=6-peach-teal">
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
+<script src="/branding.js?v=1-universal"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 
@@ -200,7 +201,8 @@ async function loadProduct(){
     currentProduct=data.product;
     allProducts=(data.related||[]).concat([currentProduct]);
 
-  document.title=currentProduct.name+' — LUXE NOIR';
+  const brandFullDynamic = window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || 'LUXE NOIR';
+  document.title=currentProduct.name+' — '+brandFullDynamic;
   document.getElementById('bottleImg').src=currentProduct.image;
   document.getElementById('zoomLens').style.backgroundImage=`url(${currentProduct.image})`;
 
@@ -208,7 +210,7 @@ async function loadProduct(){
   document.getElementById('detailsSection').innerHTML=`
     <div class="breadcrumb"><a href="/">Home</a> / <a href="/shop">Shop</a> / ${currentProduct.name}</div>
     <h1 class="product-title">${currentProduct.name}</h1>
-    <div class="product-subtitle">${currentProduct.brand} • ${currentProduct.concentration} • ${currentProduct.gender}</div>
+    <div class="product-subtitle">${(window.getProductBrandDisplay ? window.getProductBrandDisplay(currentProduct.brand) : (window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || currentProduct.brand || 'LUXE NOIR'))} • ${currentProduct.concentration} • ${currentProduct.gender}</div>
     <div class="rating-row">
       <span class="stars">★★★★★</span>
       <span>${currentProduct.rating} (${currentProduct.reviews} reviews)</span>

@@ -1027,6 +1027,41 @@ function getLiveMongoStatus(){
 const originalSaveSettings = saveSettings;
 function saveSettingsEnhanced(newSettings){
   newSettings.database.lastBackup = new Date().toISOString();
+  // UNIVERSAL BRAND SYNC: When branding changes, update all products brand field to new fullName — read old from file for accurate comparison
+  try{
+    let oldFullNameFromFile = 'LUXE NOIR';
+    try{
+      const settingsPath = path.join(dataDir, 'settings.json');
+      if(fs.existsSync(settingsPath)){
+        const saved = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+        oldFullNameFromFile = saved?.branding?.fullName || saved?.branding?.brandName || 'LUXE NOIR';
+      }
+    }catch(e){}
+    const oldFullName = oldFullNameFromFile;
+    const newFullName = newSettings?.branding?.fullName || `${newSettings?.branding?.brandName||'LUXE'} ${newSettings?.branding?.brandAccent||'NOIR'}`.trim();
+    if(newFullName && oldFullName !== newFullName){
+      console.log(`🔄 Brand changed: "${oldFullName}" → "${newFullName}" — updating all products brand field for universal consistency`);
+      let updatedCount = 0;
+      products = products.map(p=>{
+        // Update if product brand equals old, or is generic LUXE NOIR, or contains LUXE/TEST (for white-label)
+        if(p.brand === oldFullName || p.brand === 'LUXE NOIR' || p.brand === 'LUXE NOIR FINAL' || p.brand?.includes('LUXE') || p.brand?.includes('TEST')){
+          updatedCount++;
+          return {...p, brand: newFullName};
+        }
+        return p;
+      });
+      if(updatedCount>0){
+        try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){ console.log('Products brand sync file save failed', e.message); }
+        if(isPostgresConnected){
+          saveToPostgres('app_data', 'products', products).then(ok=>{
+            if(ok) console.log(`✅ Products brand synced to "${newFullName}" — ${updatedCount} products updated in Postgres`);
+          });
+        }else{
+          console.log(`✅ Products brand synced to "${newFullName}" — ${updatedCount} products updated in file`);
+        }
+      }
+    }
+  }catch(e){ console.log('Brand sync failed', e.message); }
   // File save
   try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
   // Postgres save for universal persistence — via DATABASE_URL env, no admin integration — EACH AND EVERY SETTING
@@ -1998,6 +2033,9 @@ app.put('/api/admin/settings/social', (req, res) => {
 // NEW: Save each and every single setting to Postgres — comprehensive
 app.post('/api/admin/settings/save-all', async (req, res) => {
   try{
+    // Capture old branding for product sync
+    const oldFullName = settings?.branding?.fullName || 'LUXE NOIR';
+    const oldBrandName = settings?.branding?.brandName || 'LUXE';
     // If body contains specific section, merge it first
     if(req.body && Object.keys(req.body).length>0){
       // Allow saving any section via this endpoint
@@ -2009,6 +2047,30 @@ app.post('/api/admin/settings/save-all', async (req, res) => {
         }
       });
     }
+    // UNIVERSAL BRAND SYNC: If branding changed, update all products brand field
+    try{
+      const newFullName = settings?.branding?.fullName || `${settings?.branding?.brandName||'LUXE'} ${settings?.branding?.brandAccent||'NOIR'}`.trim();
+      if(newFullName && oldFullName !== newFullName){
+        console.log(`🔄 Brand changed via save-all: "${oldFullName}" → "${newFullName}" — updating all products brand for universal consistency`);
+        let updatedCount = 0;
+        products = products.map(p=>{
+          if(p.brand === oldFullName || p.brand === 'LUXE NOIR' || p.brand === 'LUXE NOIR FINAL' || p.brand?.includes('LUXE') || p.brand?.includes('TEST')){
+            updatedCount++;
+            return {...p, brand: newFullName};
+          }
+          return p;
+        });
+        if(updatedCount>0){
+          try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
+          if(isPostgresConnected){
+            saveToPostgres('app_data', 'products', products).then(ok=>{
+              if(ok) console.log(`✅ Products brand synced to "${newFullName}" — ${updatedCount} products updated`);
+            });
+          }
+          console.log(`✅ Products brand synced to "${newFullName}" — ${updatedCount} products`);
+        }
+      }
+    }catch(e){ console.log('Brand sync in save-all failed', e.message); }
     saveSettings(settings);
     // Also save all to Postgres individually
     const saved = await saveAllSettingsToPostgres();
