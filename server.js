@@ -765,7 +765,7 @@ function updateCategoryCounts(){
     else count = products.filter(p=>p.categories && p.categories.includes(cat.id)).length || products.filter(p=>p.gender===cat.name || cat.name.includes('Oud') && p.name.includes('OUD')).length;
     return { ...cat, productCount: count };
   });
-  saveFileData('categories.json', categories);
+  if(typeof saveFileData === 'function' && !isPostgresConnected) saveFileData('categories.json', categories);
 }
 updateCategoryCounts();
 
@@ -834,8 +834,8 @@ async function connectPostgres(uri){
         connectionString: pgUrl,
         ssl: pgUrl.includes('localhost') || pgUrl.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
         max: 10,
-        idleTimeoutMillis: 30000,
-        connectionTimeoutMillis: 15000,
+        idleTimeoutMillis: 60000,
+        connectionTimeoutMillis: 30000,
       });
       // Test connection
       const client = await pool.connect();
@@ -970,7 +970,6 @@ async function loadAllFromPostgres(){
         shipping: { ...defaultSettings.shipping, ...pgSettings.shipping },
         database: { ...defaultSettings.database, ...pgSettings.database, connected: true, type: 'postgres' }
       };
-      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
     }
     // Load individual sections as fallback/override — each and every setting
     const sectionsToLoad = [
@@ -1016,14 +1015,12 @@ async function loadAllFromPostgres(){
     if(pgProducts && Array.isArray(pgProducts) && pgProducts.length>0){
       console.log(`✅ Postgres products loaded: ${pgProducts.length} products — each and every product`);
       products = pgProducts;
-      try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
       updateCategoryCounts();
     }
     const pgCategories = await loadFromPostgres('app_data', 'categories');
     if(pgCategories){ 
       console.log(`✅ Postgres categories loaded: ${Array.isArray(pgCategories)?pgCategories.length:1} categories`);
       categories = pgCategories; 
-      try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} 
     }
     const pgOrders = await loadFromPostgres('app_data', 'orders');
     if(pgOrders) { console.log(`✅ Postgres orders loaded: ${pgOrders.length} orders`); orders = pgOrders; }
@@ -1119,8 +1116,10 @@ function saveSettingsEnhanced(newSettings){
       }
     }
   }catch(e){ console.log('Brand sync failed', e.message); }
-  // File save
-  try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
+  // File save (only if not on Vercel)
+  if (!process.env.VERCEL) {
+    try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
+  }
   // Postgres save for universal persistence — via DATABASE_URL env, no admin integration — EACH AND EVERY SETTING
   if(isPostgresConnected){
     // Save whole settings
@@ -1188,7 +1187,9 @@ saveSettings = saveSettingsEnhanced;
 
 const originalSaveFileData = saveFileData;
 function saveFileDataEnhanced(filename, data){
-  try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
+  if (!process.env.VERCEL) {
+    try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
+  }
   // Postgres save — EACH AND EVERY FILE
   if(isPostgresConnected){
     const key = filename.replace('.json','');
