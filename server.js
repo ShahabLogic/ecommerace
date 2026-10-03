@@ -3,16 +3,10 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
+const XLSX = require('xlsx');
+const bwipjs = require('bwip-js');
+const QRCode = require('qrcode');
 require('dotenv').config();
-
-// Lazy requires for heavy packages — prevents Vercel cold-start timeout
-let _XLSX = null;
-let _bwipjs = null;
-let _QRCode = null;
-const getXLSX = () => { if(!_XLSX) _XLSX = require('xlsx'); return _XLSX; };
-const getBwipjs = () => { if(!_bwipjs) _bwipjs = require('bwip-js'); return _bwipjs; };
-const getQRCode = () => { if(!_QRCode) _QRCode = require('qrcode'); return _QRCode; };
-
 
 // Cloudinary optional
 let cloudinary = null;
@@ -765,7 +759,7 @@ function updateCategoryCounts(){
     else count = products.filter(p=>p.categories && p.categories.includes(cat.id)).length || products.filter(p=>p.gender===cat.name || cat.name.includes('Oud') && p.name.includes('OUD')).length;
     return { ...cat, productCount: count };
   });
-  if(typeof saveFileData === 'function' && !isPostgresConnected) saveFileData('categories.json', categories);
+  saveFileData('categories.json', categories);
 }
 updateCategoryCounts();
 
@@ -834,8 +828,8 @@ async function connectPostgres(uri){
         connectionString: pgUrl,
         ssl: pgUrl.includes('localhost') || pgUrl.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
         max: 10,
-        idleTimeoutMillis: 60000,
-        connectionTimeoutMillis: 30000,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 15000,
       });
       // Test connection
       const client = await pool.connect();
@@ -970,6 +964,7 @@ async function loadAllFromPostgres(){
         shipping: { ...defaultSettings.shipping, ...pgSettings.shipping },
         database: { ...defaultSettings.database, ...pgSettings.database, connected: true, type: 'postgres' }
       };
+      try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
     }
     // Load individual sections as fallback/override — each and every setting
     const sectionsToLoad = [
@@ -1015,12 +1010,14 @@ async function loadAllFromPostgres(){
     if(pgProducts && Array.isArray(pgProducts) && pgProducts.length>0){
       console.log(`✅ Postgres products loaded: ${pgProducts.length} products — each and every product`);
       products = pgProducts;
+      try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
       updateCategoryCounts();
     }
     const pgCategories = await loadFromPostgres('app_data', 'categories');
     if(pgCategories){ 
       console.log(`✅ Postgres categories loaded: ${Array.isArray(pgCategories)?pgCategories.length:1} categories`);
       categories = pgCategories; 
+      try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} 
     }
     const pgOrders = await loadFromPostgres('app_data', 'orders');
     if(pgOrders) { console.log(`✅ Postgres orders loaded: ${pgOrders.length} orders`); orders = pgOrders; }
@@ -1116,10 +1113,8 @@ function saveSettingsEnhanced(newSettings){
       }
     }
   }catch(e){ console.log('Brand sync failed', e.message); }
-  // File save (only if not on Vercel)
-  if (!process.env.VERCEL) {
-    try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
-  }
+  // File save
+  try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
   // Postgres save for universal persistence — via DATABASE_URL env, no admin integration — EACH AND EVERY SETTING
   if(isPostgresConnected){
     // Save whole settings
@@ -1187,9 +1182,7 @@ saveSettings = saveSettingsEnhanced;
 
 const originalSaveFileData = saveFileData;
 function saveFileDataEnhanced(filename, data){
-  if (!process.env.VERCEL) {
-    try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
-  }
+  try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
   // Postgres save — EACH AND EVERY FILE
   if(isPostgresConnected){
     const key = filename.replace('.json','');
@@ -1674,10 +1667,10 @@ app.post('/api/admin/upload/multiple', uploadMemory.array('images', 10), async (
 app.post('/api/admin/products/import/excel', uploadMemory.single('excel'), async (req, res) => {
   if(!req.file) return res.status(400).json({ success: false, message: 'No Excel file uploaded' });
   try{
-    const workbook = getXLSX().read(req.file.buffer, { type: 'buffer' });
+    const workbook = XLSX.read(req.file.buffer, { type: 'buffer' });
     const sheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[sheetName];
-    const rows = getXLSX().utils.sheet_to_json(sheet);
+    const rows = XLSX.utils.sheet_to_json(sheet);
     
     console.log(`📊 Excel import: ${rows.length} rows from ${sheetName}`);
     
@@ -1766,10 +1759,10 @@ app.get('/api/admin/products/template/excel', (req, res) => {
     { Name: "NOIR ECLIPSE", Price: 7499, OriginalPrice: 9500, Gender: "Unisex", Size: "100ml", Stock: 102, Concentration: "Eau de Parfum", TopNotes: "Bergamot, Black Pepper, Saffron", HeartNotes: "Oud, Rose, Jasmine", BaseNotes: "Amber, Musk, Vanilla", Description: "Mysterious Oud wrapped in saffron", Image: "/assets/bottle-black.png", Longevity: 90, Sillage: 85, Bestseller: "TRUE" },
     { Name: "GOLDEN AURA", Price: 8299, OriginalPrice: 10500, Gender: "For Him", Size: "100ml", Stock: 98, Concentration: "Parfum", TopNotes: "Citrus, Cardamom, Lavender", HeartNotes: "Cedarwood, Tobacco, Cinnamon", BaseNotes: "Oud, Leather, Ambergris", Description: "Liquid confidence", Image: "/assets/bottle-gold.png", Longevity: 95, Sillage: 90, Bestseller: "TRUE" }
   ];
-  const ws = getXLSX().utils.json_to_sheet(templateData);
-  const wb = getXLSX().utils.book_new();
-  getXLSX().utils.book_append_sheet(wb, ws, "Products");
-  const buffer = getXLSX().write(wb, { type: 'buffer', bookType: 'xlsx' });
+  const ws = XLSX.utils.json_to_sheet(templateData);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Products");
+  const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   res.setHeader('Content-Disposition', 'attachment; filename="perfume-import-template.xlsx"');
   res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   res.send(buffer);
@@ -1781,11 +1774,11 @@ app.get('/api/barcode/:sku', async (req, res) => {
   const type = req.query.type || 'code128'; // code128, qrcode
   try{
     if(type==='qrcode'){
-      const qr = await getQRCode().toBuffer(sku, { width: 300, margin: 2 });
+      const qr = await QRCode.toBuffer(sku, { width: 300, margin: 2 });
       res.setHeader('Content-Type', 'image/png');
       res.send(qr);
     } else {
-      const png = await getBwipjs().toBuffer({
+      const png = await bwipjs.toBuffer({
         bcid: 'code128',
         text: sku,
         scale: 3,
@@ -1812,11 +1805,11 @@ app.get('/api/products/:id/barcode', async (req, res) => {
   try{
     if(type==='qrcode'){
       const qrData = JSON.stringify({ sku, name: product.name, size: variantSize, price: variant?variant.price:product.price });
-      const qr = await getQRCode().toBuffer(qrData, { width: 300 });
+      const qr = await QRCode.toBuffer(qrData, { width: 300 });
       res.setHeader('Content-Type', 'image/png');
       res.send(qr);
     } else {
-      const png = await getBwipjs().toBuffer({
+      const png = await bwipjs.toBuffer({
         bcid: 'code128',
         text: sku,
         scale: 3,

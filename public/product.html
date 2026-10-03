@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="ivory">
 <head>
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Product — LUXE NOIR</title>
@@ -146,7 +147,8 @@ h1,h2,h3,h4{font-family:'Playfair Display',serif; color:var(--color-text)}
 <script>
 // Spray Canvas — Visible Gold Mist
 const canvas=document.getElementById('sprayCanvas');
-const ctx=canvas.getContext('2d');
+let ctx=null;
+try{ ctx=canvas ? canvas.getContext('2d') : null; }catch(e){ console.warn('Canvas ctx failed', e.message); }
 let particles=[];
 function resize(){canvas.width=innerWidth; canvas.height=innerHeight}
 resize(); window.addEventListener('resize',resize);
@@ -293,9 +295,9 @@ async function loadProduct(){
 
   try{
     if(window.gsap){
-      gsap.from('.product-title',{y:40, opacity:0, duration:1, ease:'power3.out'});
-      gsap.from('.price-row',{y:20, opacity:0, duration:0.8, delay:0.2});
-      gsap.from('.pyramid-section',{y:30, opacity:0, duration:0.8, delay:0.4});
+      if(window.gsap) gsap.from('.product-title',{y:40, opacity:0, duration:1, ease:'power3.out'});
+      if(window.gsap) gsap.from('.price-row',{y:20, opacity:0, duration:0.8, delay:0.2});
+      if(window.gsap) gsap.from('.pyramid-section',{y:30, opacity:0, duration:0.8, delay:0.4});
     }
   }catch(e){ console.log('GSAP animation failed', e); }
 
@@ -312,7 +314,8 @@ loadProduct();
 function quickAddFromRelated(id){
   fetch('/api/products/'+id).then(r=>r.json()).then(d=>{
     const p=d.product;
-    let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+    let cartRaw=localStorage.getItem('luxe_cart')||'[]';
+    let cart=window.safeJSONParse ? window.safeJSONParse(cartRaw, []) : (()=>{ try{return JSON.parse(cartRaw)}catch(e){return []} })();
     const existing=cart.find(c=>c.id==id);
     if(existing) existing.qty++;
     else cart.push({...p, qty:1, selectedSize:'50ml', price:p.price});
@@ -349,11 +352,11 @@ window.addEventListener('touchmove', e=>{
 
 document.getElementById('rotateLeft').addEventListener('click',()=>{
   currentRotation-=45;
-  gsap.to(bottle,{rotationY:currentRotation, duration:0.8, ease:'power3.out', transformPerspective:800});
+  if(window.gsap) gsap.to(bottle,{rotationY:currentRotation, duration:0.8, ease:'power3.out', transformPerspective:800});
 });
 document.getElementById('rotateRight').addEventListener('click',()=>{
   currentRotation+=45;
-  gsap.to(bottle,{rotationY:currentRotation, duration:0.8, ease:'power3.out'});
+  if(window.gsap) gsap.to(bottle,{rotationY:currentRotation, duration:0.8, ease:'power3.out'});
 });
 document.getElementById('autoRotate').addEventListener('click', function(){
   isAutoRotating=!isAutoRotating;
@@ -435,13 +438,15 @@ function selectVariant(idx){
 }
 
 function updateCartCount(){
-  const cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+  const cartRaw=localStorage.getItem('luxe_cart')||'[]';
+  const cart=window.safeJSONParse ? window.safeJSONParse(cartRaw, []) : (()=>{ try{return JSON.parse(cartRaw)}catch(e){return []} })();
   document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
 }
 updateCartCount();
 
 function addToCart(){
-  let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+  let cartRaw2=localStorage.getItem('luxe_cart')||'[]';
+  let cart=window.safeJSONParse ? window.safeJSONParse(cartRaw2, []) : (()=>{ try{return JSON.parse(cartRaw2)}catch(e){return []} })();
   const variant = currentProduct.variants ? currentProduct.variants[selectedVariantIdx] : null;
   const cartItemId = variant ? `${productId}-${variant.size}` : productId;
   const existing=cart.find(c=>c.cartId===cartItemId || (c.id==productId && c.selectedSize===variant?.size));

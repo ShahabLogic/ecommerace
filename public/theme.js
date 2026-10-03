@@ -235,8 +235,23 @@
     
     console.log(`🎨 Theme applied: ${t.name} (${themeName}) — BG: ${t.colors.bg} Text: ${t.colors.text} Accent: ${t.colors.accent}`);
     window.dispatchEvent(new CustomEvent('themeChanged', {detail:{theme:themeName, config:t}}));
-    // Also trigger toaster if available
-    if(window.LUXE_TOAST) window.LUXE_TOAST.success(`Theme: ${t.name}`, {duration:2500});
+    // Also trigger toaster if available — but NOT during loader (prevents 48% stuck screenshot issue)
+    try{
+      const loaderEl = document.getElementById('loader');
+      const isLoaderVisible = loaderEl && loaderEl.style.display !== 'none' && (window.getComputedStyle ? getComputedStyle(loaderEl).display !== 'none' : true);
+      if(window.LUXE_TOAST && !isLoaderVisible){
+        window.LUXE_TOAST.success(`Theme: ${t.name}`, {duration:2500});
+      } else if(window.LUXE_TOAST && isLoaderVisible){
+        // Delay toast until after loader hides
+        setTimeout(()=>{
+          const l = document.getElementById('loader');
+          const stillVisible = l && l.style.display !== 'none';
+          if(!stillVisible && window.LUXE_TOAST){
+            window.LUXE_TOAST.success(`Theme: ${t.name}`, {duration:2500});
+          }
+        }, 4000);
+      }
+    }catch(e){}
   }
 
   function getSavedTheme(){

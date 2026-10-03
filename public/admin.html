@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Control Center - White Label</title>
@@ -3026,6 +3027,7 @@ function printBarcodes(){
   if(!grid.innerHTML.trim()) return alert('Generate barcodes first');
   const printWindow = window.open('', '_blank');
   printWindow.document.write(`<html><head><title>Barcodes - ${new Date().toLocaleDateString()}</title><style>body{font-family:sans-serif; padding:20px} .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px} .card{border:1px dashed #ccc; padding:16px; text-align:center; page-break-inside:avoid} img{max-width:100%} @media print{body{padding:0}}
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 /* EXTRA MOBILE RESPONSIVE — FIXED: No horizontal scroll, fully responsive admin */
 @media(max-width:900px){
   body{overflow-x:hidden; max-width:100vw}
@@ -3594,6 +3596,7 @@ function previewCampaign(){
   const previewWindow=window.open('','_blank');
   previewWindow.document.write(`
     <html><head><title>Preview: ${subject}</title><style>body{font-family:sans-serif; max-width:600px; margin:0 auto; padding:20px; line-height:1.6} h1{font-size:24px} .header{background:#0A0A0A; color:white; padding:20px; text-align:center} .content{padding:20px}
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 /* EXTRA MOBILE RESPONSIVE — FIXED: No horizontal scroll, fully responsive admin */
 @media(max-width:900px){
   body{overflow-x:hidden; max-width:100vw}

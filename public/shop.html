@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Shop All Perfumes — LUXE NOIR | White Premium Luxury</title>
@@ -116,7 +117,7 @@ async function load(){
       render(allProducts);
     }
     const cartCountEl=document.getElementById('cartCount');
-    if(cartCountEl) cartCountEl.textContent=JSON.parse(localStorage.getItem('luxe_cart')||'[]').reduce((a,b)=>a+b.qty,0);
+    if(cartCountEl) cartCountEl.textContent=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })().reduce((a,b)=>a+b.qty,0);
   }catch(e){
     console.error('Shop load failed', e);
     grid.innerHTML=`<div style="grid-column:1/-1; padding:40px; text-align:center; background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:12px"><h3 style="color:var(--color-red)">⚠️ Failed to load products</h3><p style="color:var(--color-text-muted); margin-top:8px; font-size:12px">${e.message}</p><button onclick="load()" style="margin-top:16px; padding:12px 24px; background:var(--color-accent); color:white; border:none; border-radius:20px; cursor:pointer; font-weight:600">Retry →</button><p style="margin-top:12px; font-size:10px; color:var(--color-text-muted)">Check console & network tab: /api/products</p></div>`;
@@ -158,7 +159,7 @@ function buyNowQuick(id){
 function addToCart(id){
   const p=allProducts.find(x=>x.id==id);
   if(!p) return;
-  let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+  let cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })();
   const variant=p.variants?.find(v=>v.size==='100ml')||p.variants?.[0];
   const cartId=`${id}-${variant?.size||'100ml'}`;
   let existing=cart.find(c=>c.cartId===cartId);

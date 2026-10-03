@@ -123,11 +123,16 @@
       footer=document.createElement('footer');
       footer.id='mainFooter';
       footer.className='unified-footer';
-      document.body.appendChild(footer);
+      try{
+        if(document.body) document.body.appendChild(footer);
+        else document.addEventListener('DOMContentLoaded', ()=>{ try{ document.body.appendChild(footer); }catch(e){} });
+      }catch(e){ console.warn('Footer append failed', e.message); return; }
     }
     footer.id='mainFooter';
     footer.className='unified-footer';
-    footer.innerHTML = buildFooterHTML(settings);
+    try{
+      footer.innerHTML = buildFooterHTML(settings);
+    }catch(e){ console.warn('Footer build failed', e.message); return; }
     footer.dataset.unified='true';
     console.log('✓ Unified footer applied universal');
   }

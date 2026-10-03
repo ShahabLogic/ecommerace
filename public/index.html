@@ -1,6 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- EMERGENCY LOADER FIX — MUST BE FIRST — Hides loader even if all JS crashes -->
+<script>
+// Immediate loader killer — runs before anything else
+(function(){
+  var start = Date.now();
+  window.__loaderStartTime = start;
+  function killLoader(){
+    try{
+      var l = document.getElementById('loader');
+      if(l){
+        l.style.cssText += '; display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; z-index:-9999 !important;';
+        l.classList.add('loader-hidden','force-hide');
+        console.log('🚀 Emergency inline loader kill');
+      }
+    }catch(e){}
+  }
+  // Kill after 2.5s no matter what
+  setTimeout(killLoader, 2500);
+  // Kill after 4s absolute
+  setTimeout(killLoader, 4000);
+  // Kill on window load
+  window.addEventListener('load', function(){ setTimeout(killLoader, 500); });
+  // Expose for other scripts
+  window.__killLoader = killLoader;
+})();
+</script>
+<style>
+/* CSS-ONLY FALLBACK — Hides loader after 3s even if JS completely fails */
+#loader{
+  animation: cssAutoHide 0.5s forwards 3s;
+}
+@keyframes cssAutoHide{
+  to{ opacity:0; visibility:hidden; pointer-events:none; }
+}
+#loader.loader-hidden, #loader.force-hide{
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+  z-index:-9999 !important;
+  animation:none !important;
+}
+</style>
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan</title>
@@ -31,10 +75,19 @@ img, video, canvas, svg{max-width:100%; height:auto}
 h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-0.02em}
 .serif{font-family:'Cormorant Garamond',serif}
 
-/* Loader - White Luxury with Gold Bottle */
+/* Loader - White Luxury with Gold Bottle + FIX for 48% stuck + CSS auto-hide */
 #loader{
   position:fixed; inset:0; background:var(--bg); z-index:10000;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
+  animation: cssAutoHide 0.5s forwards 3s;
+}
+#loader.loader-hidden, #loader.force-hide{
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+  z-index:-9999 !important;
+  animation:none !important;
 }
 .loader-bottle-wrap{position:relative; width:110px; height:180px; display:grid; place-items:center}
 .loader-bottle-svg{width:100%; height:100%; overflow:visible}
@@ -403,6 +456,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
     <h2 data-branding="fullName">LUXE NOIR</h2>
     <div class="loader-progress" id="loaderProgress">0%</div>
     <p style="font-size:10px; letter-spacing:0.3em; color:var(--color-text-muted); margin-top:8px; text-transform:uppercase">Distilling Essence...</p>
+    <button onclick="window.__killLoader && window.__killLoader('skip button'); document.getElementById('loader').style.display='none';" style="margin-top:16px; padding:8px 16px; background:transparent; border:1px solid var(--color-border); border-radius:20px; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; color:var(--color-text-muted)">Skip → Enter Site</button>
   </div>
 </div>
 
@@ -692,21 +746,32 @@ function animateParticles(){
 }
 try{ animateParticles(); }catch(e){ console.warn('animateParticles failed', e.message); }
 
-// Loader Logic - Fast + ULTRA ROBUST FIX for 21% stuck + crash
+// Loader Logic - Fast + ULTRA ROBUST FIX for 21%/48% stuck + crash + toaster overlap
 let progress=0;
 let loaderTickCount=0;
 const loaderProgressEl=document.getElementById('loaderProgress');
 const bottleLiquid=document.getElementById('bottleLiquid');
 const liquidShine=document.getElementById('liquidShine');
+const loaderStartTime = Date.now();
 
 function forceHideLoader(reason){
-  console.log('🔧 forceHideLoader:', reason);
+  console.log('🔧 forceHideLoader:', reason, 'progress was', progress);
   const loaderEl=document.getElementById('loader');
   if(!loaderEl) return;
-  try{ loaderEl.style.transition='opacity 0.6s ease'; loaderEl.style.opacity='0'; }catch(e){}
+  try{ 
+    loaderEl.style.transition='opacity 0.5s ease'; 
+    loaderEl.style.opacity='0'; 
+    loaderEl.classList.add('loader-hidden');
+  }catch(e){}
   setTimeout(()=>{
-    try{ loaderEl.style.display='none'; loaderEl.style.visibility='hidden'; loaderEl.style.pointerEvents='none'; }catch(e){}
-  },600);
+    try{ 
+      // Use !important via cssText to override any theme.css !important
+      loaderEl.style.cssText += '; display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important; z-index:-1 !important;';
+      loaderEl.classList.add('loader-hidden');
+    }catch(e){
+      try{ loaderEl.style.display='none'; }catch(e2){}
+    }
+  },500);
   try{ document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)'); }catch(e){}
   try{ if(window.loaderInterval) clearInterval(window.loaderInterval); }catch(e){}
   try{ clearInterval(loaderInterval); }catch(e){}
@@ -715,17 +780,23 @@ function forceHideLoader(reason){
 function hideLoaderMain(){
   const loaderEl=document.getElementById('loader');
   if(loaderEl){
-    loaderEl.style.transition='opacity 0.6s ease';
+    loaderEl.style.transition='opacity 0.5s ease';
     loaderEl.style.opacity='0';
-    setTimeout(()=>{ try{loaderEl.style.display='none'; loaderEl.style.visibility='hidden'; loaderEl.style.pointerEvents='none';}catch(e){} },600);
+    setTimeout(()=>{ 
+      try{
+        loaderEl.style.cssText += '; display:none !important; visibility:hidden !important; opacity:0 !important; pointer-events:none !important;';
+      }catch(e){
+        loaderEl.style.display='none'; 
+      }
+    },500);
   }
   try{
     if(window.gsap){
-      gsap.to('.hero-content h1 span i',{y:'0%', duration:1, stagger:0.15, ease:'power4.out'});
-      gsap.from('.hero-badge',{y:20, opacity:0, duration:0.8, delay:0.5});
-      gsap.from('.hero-desc',{y:20, opacity:0, duration:0.8, delay:0.7});
-      gsap.from('.hero-cta',{y:20, opacity:0, duration:0.8, delay:0.9});
-      gsap.from('.luxury-bottle-container',{y:40, opacity:0, duration:1, delay:0.4, ease:'power3.out'});
+      gsap.to('.hero-content h1 span i',{y:'0%', duration:0.8, stagger:0.12, ease:'power4.out'});
+      gsap.from('.hero-badge',{y:20, opacity:0, duration:0.6, delay:0.3});
+      gsap.from('.hero-desc',{y:20, opacity:0, duration:0.6, delay:0.5});
+      gsap.from('.hero-cta',{y:20, opacity:0, duration:0.6, delay:0.7});
+      gsap.from('.luxury-bottle-container',{y:40, opacity:0, duration:0.8, delay:0.2, ease:'power3.out'});
     } else {
       document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
     }
@@ -738,19 +809,23 @@ function hideLoaderMain(){
 const loaderInterval=setInterval(()=>{
   try{
     loaderTickCount++;
-    progress+=Math.random()*15+8;
+    const elapsed = Date.now() - loaderStartTime;
+    // Deterministic fast progress: +14 + random up to 8, ensures 100% in ~6 ticks (480ms)
+    progress += 14 + Math.random()*8;
+    // If more than 1.5s elapsed, force to 100%
+    if(elapsed > 1500) progress = 100;
     // Safety: if progress is NaN, reset
-    if(isNaN(progress) || !isFinite(progress)) progress = loaderTickCount * 18;
+    if(isNaN(progress) || !isFinite(progress)) progress = loaderTickCount * 20;
     if(progress>=100){
       progress=100;
       clearInterval(loaderInterval);
       try{
         if(window.gsap){
-          gsap.to('#loader',{opacity:0, duration:0.6, delay:0.3, onComplete:hideLoaderMain});
+          gsap.to('#loader',{opacity:0, duration:0.4, delay:0.2, onComplete:hideLoaderMain});
         } else { hideLoaderMain(); }
       }catch(e){ hideLoaderMain(); }
     }
-    if(loaderProgressEl) loaderProgressEl.textContent=Math.floor(progress)+'%';
+    if(loaderProgressEl) loaderProgressEl.textContent=Math.floor(Math.min(progress,100))+'%';
     if(bottleLiquid){
       const h = Math.min(progress*1.32, 140);
       const bottom = 168;
@@ -762,61 +837,64 @@ const loaderInterval=setInterval(()=>{
       try{ liquidShine.setAttribute('cy', bottom - h); liquidShine.style.opacity=progress>10?0.7:0; }catch(e){}
     }
     if(progress%20<2){
-      try{ spray(window.innerWidth/2, window.innerHeight/2, 10); }catch(e){}
+      try{ spray(window.innerWidth/2, window.innerHeight/2, 8); }catch(e){}
     }
-    // Emergency: if stuck at same value for >10 ticks (e.g. 21% bug), force progress
-    if(loaderTickCount>10 && progress<30){
-      console.warn('⚠️ Loader stuck at low %', progress, 'tick', loaderTickCount, 'forcing +20');
-      progress+=20;
+    // Emergency: if stuck at low % after many ticks, force
+    if(loaderTickCount>8 && progress<50){
+      console.warn('⚠️ Loader stuck at', progress, 'tick', loaderTickCount, 'forcing +25');
+      progress+=25;
+    }
+    if(loaderTickCount>15 && progress<90){
+      console.warn('⚠️ Loader stuck at', progress, 'after 15 ticks, forcing 100');
+      progress=100;
     }
   }catch(err){
     console.error('Loader interval error:', err);
-    // Don't stop, force progress
-    progress+=15;
+    progress+=20;
     if(progress>=100) forceHideLoader('error recovery');
   }
-}, 80);
+}, 70);
 window.loaderInterval = loaderInterval;
 
-// Fallback 1: hide after 3.5s
+// Fallback 1: hide after 2s — aggressive fix for 48% screenshot stuck
 setTimeout(()=>{
   try{
     const loaderEl=document.getElementById('loader');
     if(loaderEl){
       const style = window.getComputedStyle ? getComputedStyle(loaderEl) : {display:'flex'};
-      const isVisible = loaderEl.style.display!=='none' && style.display!=='none' && loaderEl.style.visibility!=='hidden';
+      const isVisible = loaderEl.style.display!=='none' && style.display!=='none';
       if(isVisible){
-        console.log('Fallback 1 hide loader at 3.5s - progress was', progress);
-        forceHideLoader('fallback 3.5s');
+        console.log('Fallback 1 hide loader at 2s - progress was', progress);
+        forceHideLoader('fallback 2s');
       }
     }
-  }catch(e){ forceHideLoader('fallback 3.5s error '+e.message); }
-}, 3500);
+  }catch(e){ forceHideLoader('fallback 2s error '+e.message); }
+}, 2000);
 
-// Fallback 2: absolute emergency hide after 5s no matter what
+// Fallback 2: absolute emergency hide after 3s no matter what
 setTimeout(()=>{
   try{
     const loaderEl=document.getElementById('loader');
-    if(loaderEl && loaderEl.style.display!=='none'){
-      console.log('🚨 Emergency fallback 5s - forcing hide, progress', progress);
-      forceHideLoader('emergency 5s');
+    if(loaderEl){
+      console.log('🚨 Emergency fallback 3s - forcing hide, progress', progress);
+      forceHideLoader('emergency 3s');
     }
-  }catch(e){}
-}, 5000);
+  }catch(e){ forceHideLoader('emergency 3s catch'); }
+}, 3000);
 
 // Fallback 3: if page load event fires and loader still visible, hide
 window.addEventListener('load', ()=>{
   setTimeout(()=>{
     const loaderEl=document.getElementById('loader');
-    if(loaderEl && loaderEl.style.display!=='none'){
-      const comp = window.getComputedStyle ? getComputedStyle(loaderEl) : null;
-      if(!comp || comp.display!=='none'){
-        console.log('Fallback on window.load, progress', progress);
-        forceHideLoader('window.load');
-      }
+    if(loaderEl){
+      console.log('Fallback on window.load, progress', progress);
+      forceHideLoader('window.load');
     }
-  }, 800);
+  }, 500);
 });
+
+// Fallback 4: CSS class auto-hide after 4s via class
+setTimeout(()=>{ try{ document.getElementById('loader')?.classList.add('force-hide'); }catch(e){} }, 4000);
 
 // Mobile Sidebar
 function toggleMobileSidebar(){
@@ -856,7 +934,7 @@ function handleProfileClick(){
     return;
   }
   dropdown.style.display=dropdown.style.display==='block'?'none':'block';
-  const user=JSON.parse(localStorage.getItem('luxe_user')||'{}');
+  const user=window.safeJSONParse ? window.safeJSONParse(localStorage.getItem('luxe_user')||'{}', {}) : (function(){ try{return window.safeGetUser ? window.safeGetUser() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_user')||'{}')}catch(e){return {}} })()}catch(e){return {}} })();
   const role=localStorage.getItem('luxe_role')||user.role||'user';
   document.getElementById('profileDropdownContent').innerHTML=`
     <div style="padding:8px">
@@ -909,8 +987,8 @@ function toggleWAMenu(){
   menu.style.display=menu.style.display==='block'?'none':'block';
 }
 function openWhatsAppGlobal(type){
-  const cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
-  const user=JSON.parse(localStorage.getItem('luxe_user')||'{}');
+  const cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })();
+  const user=window.safeJSONParse ? window.safeJSONParse(localStorage.getItem('luxe_user')||'{}', {}) : (function(){ try{return window.safeGetUser ? window.safeGetUser() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_user')||'{}')}catch(e){return {}} })()}catch(e){return {}} })();
   const waNumber='923001234567';
   let message='';
   const brandFull = window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || 'LUXE NOIR';
@@ -955,7 +1033,7 @@ document.querySelectorAll('a[href^="/"]').forEach(a=>{
 });
 
 // Cart
-let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+let cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })()}catch(e){return []} })();
 function updateCartUI(){
   const total=cart.reduce((a,b)=>a+b.price*b.qty,0);
   const count=cart.reduce((a,b)=>a+b.qty,0);

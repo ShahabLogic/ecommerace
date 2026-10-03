@@ -50,10 +50,11 @@
 
   function getCartCount(){
     try{
-      const c = JSON.parse(localStorage.getItem('luxe_cart') || localStorage.getItem('cart') || '[]');
+      const raw = localStorage.getItem('luxe_cart') || localStorage.getItem('cart') || '[]';
+      const c = window.safeJSONParse ? window.safeJSONParse(raw, []) : JSON.parse(raw);
       if(Array.isArray(c)) return c.reduce((s,i)=>s+(i.qty||i.quantity||1),0);
-    }catch(e){}
-    return parseInt(localStorage.getItem('cartCount')||'0')||0;
+    }catch(e){ console.warn('getCartCount failed', e.message); }
+    try{ return parseInt(localStorage.getItem('cartCount')||'0')||0; }catch(e){ return 0; }
   }
 
   function buildNavbarHTML(branding){
@@ -142,7 +143,7 @@
     if(!sidebar){
       sidebar=document.createElement('div');
       sidebar.id='mobileSidebar';
-      document.body.appendChild(sidebar);
+      try{ if(document.body) document.body.appendChild(sidebar); else document.addEventListener('DOMContentLoaded', ()=>{ try{ document.body.appendChild(sidebar); }catch(e){} }); }catch(e){}
     }
     sidebar.innerHTML = buildSidebarHTML(branding);
 
@@ -151,7 +152,7 @@
       overlay=document.createElement('div');
       overlay.id='mobileSidebarOverlay';
       overlay.onclick=()=>window.LUXE_NAV.close();
-      document.body.appendChild(overlay);
+      try{ if(document.body) document.body.appendChild(overlay); else document.addEventListener('DOMContentLoaded', ()=>{ try{ document.body.appendChild(overlay); }catch(e){} }); }catch(e){}
     }
 
     // Update cart count
@@ -287,19 +288,20 @@
             <button onclick="window.LUXE_NAV.closeCart()" style="width:100%; padding:12px; background:transparent; border:1.5px solid var(--color-border); border-radius:8px; cursor:pointer">Continue Shopping</button>
           </div>
         `;
-        document.body.appendChild(universalDrawer);
+        try{ if(document.body) document.body.appendChild(universalDrawer); else document.addEventListener('DOMContentLoaded', ()=>{ try{ document.body.appendChild(universalDrawer); }catch(e){} }); }catch(e){}
         let overlay=document.getElementById('universalCartOverlay');
         if(!overlay){
           overlay=document.createElement('div');
           overlay.id='universalCartOverlay';
           overlay.style.cssText='position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(4px); z-index:9998; display:none';
           overlay.onclick=()=>window.LUXE_NAV.closeCart();
-          document.body.appendChild(overlay);
+          try{ if(document.body) document.body.appendChild(overlay); }catch(e){}
         }
       }
       // Render cart items
       try{
-        const cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+        const cartRaw=localStorage.getItem('luxe_cart')||'[]';
+        const cart=window.safeJSONParse ? window.safeJSONParse(cartRaw, []) : JSON.parse(cartRaw);
         const count=cart.reduce((a,b)=>a+(b.qty||1),0);
         const total=cart.reduce((a,b)=>a+(b.price||0)*(b.qty||1),0);
         document.getElementById('universalCartCount').textContent=count;
@@ -337,7 +339,8 @@
     },
     removeFromCart: function(id){
       try{
-        let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+        let cartRaw=localStorage.getItem('luxe_cart')||'[]';
+        let cart=window.safeJSONParse ? window.safeJSONParse(cartRaw, []) : JSON.parse(cartRaw);
         cart=cart.filter(c=>String(c.id)!==String(id) && String(c.cartId)!==String(id));
         localStorage.setItem('luxe_cart', JSON.stringify(cart));
         updateCartCount();
@@ -402,7 +405,7 @@
         universalDropdown=document.createElement('div');
         universalDropdown.id='universalProfileDropdown';
         universalDropdown.style.cssText='position:fixed; top:70px; right:20px; background:var(--color-bg-card,#FFF); border:1.5px solid var(--color-border,#E5DCCB); border-radius:16px; padding:16px; width:300px; z-index:9999; box-shadow:0 20px 60px rgba(0,0,0,0.12); display:none';
-        document.body.appendChild(universalDropdown);
+        try{ if(document.body) document.body.appendChild(universalDropdown); }catch(e){}
         // Close on outside click
         document.addEventListener('click', (e)=>{
           const dd=document.getElementById('universalProfileDropdown');
@@ -474,7 +477,7 @@
             </div>
           </div>
         `;
-        document.body.appendChild(searchOverlay);
+        try{ if(document.body) document.body.appendChild(searchOverlay); }catch(e){}
         // Search input handler
         searchOverlay.querySelector('#universalSearchInput').addEventListener('input', (e)=>{
           window.LUXE_NAV.doSearch(e.target.value);

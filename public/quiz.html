@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="ivory">
 <head>
+<script src="/crash-guard.js?v=32-fixed-21pct"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Scent Quiz — Find Your Signature — LUXE NOIR</title>
@@ -149,7 +150,7 @@ document.querySelectorAll('.quiz-opt').forEach(btn=>{
 });
 
 function addQuickToCart(id, name, price, image){
-  let cart=JSON.parse(localStorage.getItem('luxe_cart')||'[]');
+  let cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })();
   const existing=cart.find(c=>c.id==id && !c.selectedSize);
   if(existing) existing.qty++;
   else cart.push({id, name, price, image, qty:1, selectedSize:'50ml'});
