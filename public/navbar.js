@@ -71,10 +71,10 @@
       ${logoHTML}
       <ul class="nav-links">${links}</ul>
       <div class="nav-actions">
-        <button class="icon-btn" id="searchBtn" onclick="window.LUXE_NAV.openSearch()" title="Search products" aria-label="Search">⌕</button>
-        <button class="icon-btn" id="cartBtn" onclick="window.LUXE_NAV.openCart()" title="Cart" aria-label="Cart">👜 <span class="cart-count" id="cartCount" style="${cartCount>0?'':'display:none'}">${cartCount}</span></button>
+        <button class="icon-btn" id="searchBtn" onclick="window.LUXE_NAV.openSearch()" title="Search products" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg></button>
+        <button class="icon-btn" id="cartBtn" onclick="window.LUXE_NAV.openCart()" title="Cart" aria-label="Cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg><span class="cart-count" id="cartCount" style="${cartCount>0?'':'display:none'}">${cartCount}</span></button>
         <div style="position:relative">
-          <button class="icon-btn" id="profileIcon" onclick="window.LUXE_NAV.toggleProfile()" title="Profile" aria-label="Profile">👤</button>
+          <button class="icon-btn" id="profileIcon" onclick="window.LUXE_NAV.toggleProfile()" title="Profile or login" aria-label="Profile or login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0"></path></svg></button>
           <span id="notifBadge" style="display:none; position:absolute; top:-4px; right:-4px; background:var(--color-red,#8B1A1A); color:white; font-size:9px; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; border:2px solid var(--color-bg-card,#FFF); z-index:101">0</span>
         </div>
         <button class="hamburger" id="hamburger" onclick="window.LUXE_NAV.toggle()" aria-label="Menu"><span></span><span></span><span></span></button>

@@ -1,8 +1,8 @@
 {
   "branding": {
-    "brandName": "LUXE NOIR FINAL",
-    "brandAccent": "TESTED",
-    "fullName": "LUXE NOIR",
+    "brandName": "Multilines",
+    "brandAccent": "Perfumes",
+    "fullName": "Multilines Perfumes",
     "tagline": "Scent of Eternity",
     "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, 45-day maceration, cruelty-free.",
     "logoStyle": "text",
@@ -92,30 +92,30 @@
     "showMap": true
   },
   "theme": {
-    "black": "#28372B",
-    "gold": "#9CAF88",
+    "black": "#2B2B2B",
+    "gold": "#C9A961",
     "goldLight": "#E8D5B7",
-    "cream": "#F6F3EB",
-    "charcoal": "#EDE8D8",
+    "cream": "#FAF6F0",
+    "charcoal": "#F2ECE2",
     "gray": "#8A7A6E",
-    "mode": "sage",
-    "selected": "sage",
-    "active": "sage",
-    "luxuryTheme": "sage",
+    "mode": "ivory",
+    "selected": "ivory",
+    "active": "ivory",
+    "luxuryTheme": "ivory",
     "fontHeading": "Playfair Display",
     "fontBody": "Inter",
     "borderRadius": "12px",
     "animations": true,
     "colors": {
-      "bg": "#F6F3EB",
-      "text": "#28372B",
-      "bgAlt": "#EDE8D8",
-      "bgNav": "rgba(246,243,235,0.94)",
-      "accent": "#9CAF88",
+      "bg": "#FAF6F0",
+      "text": "#2B2B2B",
+      "bgAlt": "#F2ECE2",
+      "bgNav": "rgba(250,246,240,0.94)",
+      "accent": "#C9A961",
       "bgCard": "#FFFFFF",
-      "border": "#E0D9C3",
-      "secondary": "#D4B978",
-      "textMuted": "#6E7A6B"
+      "border": "#E5DCCB",
+      "secondary": "#B8A48E",
+      "textMuted": "#6E6659"
     },
     "luxurySystem": {
       "ivory": {
@@ -514,7 +514,7 @@
     "postgresUrl": "***configured***",
     "mongoUri": "",
     "connected": true,
-    "lastBackup": "2026-10-03T10:21:07.342Z",
+    "lastBackup": "2026-10-03T11:33:06.171Z",
     "note": "Postgres via DATABASE_URL env var from Vercel — no admin integration, MongoDB removed"
   },
   "seo": {
