@@ -1,7 +1,9 @@
-// LUXE NOIR — SINGLE UNIFIED FOOTER v5 — One component for all pages, theme aware, universal data from /api/settings
+// LUXE NOIR — SINGLE UNIFIED FOOTER v6 — One component for all pages, theme aware, universal data from /api/settings
 (function(){
   const path = window.location.pathname;
-  if(path.startsWith('/admin') || path.includes('barcodes') || document.body.dataset.noUnifiedFooter === 'true'){
+  // FIXED: Check body exists before dataset - was throwing when in <head>
+  const noFooter = document.body && document.body.dataset && document.body.dataset.noUnifiedFooter === 'true';
+  if(path.startsWith('/admin') || path.includes('barcodes') || noFooter){
     return;
   }
 

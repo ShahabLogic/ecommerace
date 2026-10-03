@@ -97,12 +97,30 @@ function closeMobileSidebar(){
 }
 
 let allProducts=[];
+let isLoading=false;
 async function load(){
-  const res=await fetch('/api/products');
-  const data=await res.json();
-  allProducts=data.products;
-  render(allProducts);
-  document.getElementById('cartCount').textContent=JSON.parse(localStorage.getItem('luxe_cart')||'[]').reduce((a,b)=>a+b.qty,0);
+  if(isLoading) return;
+  isLoading=true;
+  const grid=document.getElementById('shopGrid');
+  grid.innerHTML='<div style="grid-column:1/-1; padding:40px; text-align:center; color:var(--color-text-muted)">⏳ Loading products...</div>';
+  try{
+    const res=await fetch('/api/products',{cache:'no-store'});
+    if(!res.ok) throw new Error(`API ${res.status}`);
+    const data=await res.json();
+    allProducts=data.products||[];
+    if(allProducts.length===0){
+      grid.innerHTML='<div style="grid-column:1/-1; padding:40px; text-align:center"><h3 style="color:var(--color-text)">No products found</h3><p style="color:var(--color-text-muted); margin-top:8px">Check /api/products or add products in admin</p><button onclick="location.reload()" style="margin-top:16px; padding:10px 20px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; cursor:pointer">Retry</button></div>';
+    } else {
+      render(allProducts);
+    }
+    const cartCountEl=document.getElementById('cartCount');
+    if(cartCountEl) cartCountEl.textContent=JSON.parse(localStorage.getItem('luxe_cart')||'[]').reduce((a,b)=>a+b.qty,0);
+  }catch(e){
+    console.error('Shop load failed', e);
+    grid.innerHTML=`<div style="grid-column:1/-1; padding:40px; text-align:center; background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:12px"><h3 style="color:var(--color-red)">⚠️ Failed to load products</h3><p style="color:var(--color-text-muted); margin-top:8px; font-size:12px">${e.message}</p><button onclick="load()" style="margin-top:16px; padding:12px 24px; background:var(--color-accent); color:white; border:none; border-radius:20px; cursor:pointer; font-weight:600">Retry →</button><p style="margin-top:12px; font-size:10px; color:var(--color-text-muted)">Check console & network tab: /api/products</p></div>`;
+  } finally {
+    isLoading=false;
+  }
 }
 function render(list){
   document.getElementById('shopGrid').innerHTML=list.map(p=>`

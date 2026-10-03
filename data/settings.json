@@ -92,29 +92,30 @@
     "showMap": true
   },
   "theme": {
-    "black": "#2D2A26",
-    "gold": "#0D7377",
+    "black": "#28372B",
+    "gold": "#9CAF88",
     "goldLight": "#E8D5B7",
-    "cream": "#FFF7ED",
-    "charcoal": "#FFE5D0",
+    "cream": "#F6F3EB",
+    "charcoal": "#EDE8D8",
     "gray": "#8A7A6E",
-    "mode": "peachTeal",
-    "selected": "peachTeal",
-    "active": "peachTeal",
-    "luxuryTheme": "peachTeal",
+    "mode": "sage",
+    "selected": "sage",
+    "active": "sage",
+    "luxuryTheme": "sage",
     "fontHeading": "Playfair Display",
     "fontBody": "Inter",
     "borderRadius": "12px",
     "animations": true,
     "colors": {
-      "name": "Peach Teal — Peach + Teal Blue",
-      "bg": "#FFF7ED",
-      "text": "#2D2A26",
-      "accent": "#0D7377",
-      "secondary": "#FF8C69",
-      "bgAlt": "#FFE5D0",
-      "border": "#FFDAB9",
-      "textMuted": "#8A7A6E"
+      "bg": "#F6F3EB",
+      "text": "#28372B",
+      "accent": "#9CAF88",
+      "secondary": "#D4B978",
+      "bgAlt": "#EDE8D8",
+      "border": "#E0D9C3",
+      "textMuted": "#6E7A6B",
+      "bgCard": "#FFFFFF",
+      "bgNav": "rgba(246,243,235,0.94)"
     },
     "luxurySystem": {
       "ivory": {
@@ -239,13 +240,13 @@
       }
     },
     "fontHeadingAlt": "Cormorant Garamond",
-    "bg": "#FAF6F0",
-    "text": "#2B2B2B",
-    "accent": "#C9A961",
-    "secondary": "#B8A48E",
-    "bgAlt": "#F2ECE2",
-    "border": "#E5DCCB",
-    "textMuted": "#6E6659",
+    "bg": "#F6F3EB",
+    "text": "#28372B",
+    "accent": "#9CAF88",
+    "secondary": "#D4B978",
+    "bgAlt": "#EDE8D8",
+    "border": "#E0D9C3",
+    "textMuted": "#6E7A6B",
     "luxury": true
   },
   "payments": {
@@ -312,7 +313,7 @@
     "type": "mongodb",
     "mongoUri": "mongodb://shahabahhmed6_db_user:HAAm73LKedfePTeA@ac-yqena0m-shard-00-00.sn6194b.mongodb.net:27017,ac-yqena0m-shard-00-01.sn6194b.mongodb.net:27017,ac-yqena0m-shard-00-02.sn6194b.mongodb.net:27017/?ssl=true&replicaSet=atlas-y5dse1-shard-0&authSource=admin&appName=perfume",
     "connected": true,
-    "lastBackup": "2026-10-03T05:13:17.054Z"
+    "lastBackup": "2026-10-03T05:18:15.205Z"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",

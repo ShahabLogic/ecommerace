@@ -1,7 +1,9 @@
 // LUXE NOIR — SINGLE UNIFIED NAVBAR v5 — FIXED: Name changing, one component for all pages, no duplicates
 (function(){
   const path = window.location.pathname;
-  if(path.startsWith('/admin') || path.includes('barcodes') || document.body.dataset.noUnifiedNav === 'true'){
+  // FIXED: Check body exists before accessing dataset - was throwing TypeError when script in <head>
+  const noNav = document.body && document.body.dataset && document.body.dataset.noUnifiedNav === 'true';
+  if(path.startsWith('/admin') || path.includes('barcodes') || noNav){
     console.log('Navbar: skipped for admin/special');
     return;
   }
