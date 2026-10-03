@@ -898,11 +898,12 @@ async function loadAllFromPostgres(){
     console.log('⚠️ Postgres not connected, skipping loadAllFromPostgres');
     return;
   }
-  console.log('📥 Loading all data from Postgres for universal persistence...');
+  console.log('📥 Loading EACH AND EVERY SINGLE SETTING from Postgres for universal persistence...');
   try{
+    // Load whole settings first
     const pgSettings = await loadFromPostgres('app_data', 'settings');
     if(pgSettings){
-      console.log('✅ Postgres settings loaded — overriding file for universal theme/branding');
+      console.log('✅ Postgres settings (whole) loaded — overriding file for universal');
       settings = { ...defaultSettings, ...pgSettings,
         branding: { ...defaultSettings.branding, ...pgSettings.branding },
         socialMedia: { ...defaultSettings.socialMedia, ...pgSettings.socialMedia, posts: pgSettings.socialMedia?.posts || defaultSettings.socialMedia.posts },
@@ -914,20 +915,70 @@ async function loadAllFromPostgres(){
       };
       try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(settings, null, 2)); }catch(e){}
     }
+    // Load individual sections as fallback/override — each and every setting
+    const sectionsToLoad = [
+      { key: 'settings_branding', target: 'branding' },
+      { key: 'settings_theme', target: 'theme' },
+      { key: 'settings_theme_colors', target: 'theme.colors', isSub: true },
+      { key: 'settings_payments', target: 'payments' },
+      { key: 'settings_contact', target: 'contact' },
+      { key: 'settings_socialMedia', target: 'socialMedia' },
+      { key: 'settings_shipping', target: 'shipping' },
+      { key: 'settings_seo', target: 'seo' },
+      { key: 'settings_features', target: 'features' },
+    ];
+    for(const sec of sectionsToLoad){
+      try{
+        const data = await loadFromPostgres('app_data', sec.key);
+        if(data){
+          if(sec.isSub){
+            // Handle nested like theme.colors
+            const parts = sec.target.split('.');
+            if(parts.length===2){
+              settings[parts[0]][parts[1]] = { ...settings[parts[0]][parts[1]], ...data };
+            }
+          } else {
+            settings[sec.target] = { ...settings[sec.target], ...data };
+          }
+          console.log(`  ✅ Loaded individual section ${sec.key} from Postgres`);
+        }
+      }catch(e){ console.log(`  ⚠️ Failed to load ${sec.key}`, e.message); }
+    }
+    // Load payments sub-sections individually
+    const paymentSubs = ['cod','jazzcash','easypaisa','payfast','bank'];
+    for(const sub of paymentSubs){
+      try{
+        const data = await loadFromPostgres('app_data', `settings_payments_${sub}`);
+        if(data){
+          settings.payments[sub] = { ...settings.payments[sub], ...data };
+          console.log(`  ✅ Loaded payments.${sub} from Postgres`);
+        }
+      }catch(e){}
+    }
     const pgProducts = await loadFromPostgres('app_data', 'products');
     if(pgProducts && Array.isArray(pgProducts) && pgProducts.length>0){
-      console.log(`✅ Postgres products loaded: ${pgProducts.length} products`);
+      console.log(`✅ Postgres products loaded: ${pgProducts.length} products — each and every product`);
       products = pgProducts;
       try{ fs.writeFileSync(path.join(dataDir, 'products.json'), JSON.stringify(products, null, 2)); }catch(e){}
       updateCategoryCounts();
     }
     const pgCategories = await loadFromPostgres('app_data', 'categories');
-    if(pgCategories){ categories = pgCategories; try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} }
+    if(pgCategories){ 
+      console.log(`✅ Postgres categories loaded: ${Array.isArray(pgCategories)?pgCategories.length:1} categories`);
+      categories = pgCategories; 
+      try{ fs.writeFileSync(path.join(dataDir, 'categories.json'), JSON.stringify(categories, null, 2)); }catch(e){} 
+    }
     const pgOrders = await loadFromPostgres('app_data', 'orders');
-    if(pgOrders) orders = pgOrders;
+    if(pgOrders) { console.log(`✅ Postgres orders loaded: ${pgOrders.length} orders`); orders = pgOrders; }
     const pgUsers = await loadFromPostgres('app_data', 'users');
-    if(pgUsers) users = pgUsers;
-    console.log('✅ All Postgres data loaded — site now universal for all visitors');
+    if(pgUsers) { console.log(`✅ Postgres users loaded: ${pgUsers.length} users`); users = pgUsers; }
+    const pgOffers = await loadFromPostgres('app_data', 'offers');
+    if(pgOffers && Array.isArray(pgOffers)) { console.log(`✅ Postgres offers loaded: ${pgOffers.length}`); if(typeof offers !== 'undefined') offers = pgOffers; }
+    const pgSubscribers = await loadFromPostgres('app_data', 'subscribers');
+    if(pgSubscribers && Array.isArray(pgSubscribers)) { console.log(`✅ Postgres subscribers loaded: ${pgSubscribers.length}`); if(typeof subscribers !== 'undefined') subscribers = pgSubscribers; }
+    const pgContacts = await loadFromPostgres('app_data', 'contacts');
+    if(pgContacts) { console.log(`✅ Postgres contacts loaded: ${Array.isArray(pgContacts)?pgContacts.length:1}`); }
+    console.log('✅ ALL SETTINGS loaded from Postgres — each and every single setting — universal for all visitors');
   }catch(e){
     console.log('Postgres load all failed:', e.message);
   }
@@ -972,17 +1023,71 @@ function getLiveMongoStatus(){
   return getLivePostgresStatus();
 }
 
-// Enhanced saveSettings — saves to both file AND Postgres for universal persistence via DATABASE_URL env
+// Enhanced saveSettings — saves to both file AND Postgres for universal persistence via DATABASE_URL env — EACH AND EVERY SINGLE SETTING
 const originalSaveSettings = saveSettings;
 function saveSettingsEnhanced(newSettings){
   newSettings.database.lastBackup = new Date().toISOString();
   // File save
   try{ fs.writeFileSync(path.join(dataDir, 'settings.json'), JSON.stringify(newSettings, null, 2)); }catch(e){ console.log('File save failed', e.message); }
-  // Postgres save for universal persistence — via DATABASE_URL env, no admin integration
+  // Postgres save for universal persistence — via DATABASE_URL env, no admin integration — EACH AND EVERY SETTING
   if(isPostgresConnected){
+    // Save whole settings
     saveToPostgres('app_data', 'settings', newSettings).then(ok=>{
-      if(ok) console.log('✅ Settings saved to Postgres via DATABASE_URL env — universal for all visitors');
+      if(ok) console.log('✅ Settings (whole) saved to Postgres via DATABASE_URL env — universal');
     });
+    // Save each and every single setting individually for granular access
+    const sections = ['branding','theme','payments','contact','socialMedia','shipping','database','seo','features'];
+    sections.forEach(section=>{
+      if(newSettings[section]){
+        saveToPostgres('app_data', `settings_${section}`, newSettings[section]).then(ok=>{
+          if(ok) console.log(`✅ Settings section ${section} saved to Postgres — individual`);
+        });
+        // Also save sub-sections for payments
+        if(section==='payments' && typeof newSettings[section]==='object'){
+          Object.keys(newSettings[section]).forEach(sub=>{
+            if(newSettings[section][sub]){
+              saveToPostgres('app_data', `settings_payments_${sub}`, newSettings[section][sub]).then(ok=>{
+                if(ok) console.log(`✅ Settings payments.${sub} saved to Postgres`);
+              });
+            }
+          });
+        }
+        // Theme sub-sections
+        if(section==='theme' && newSettings[section]){
+          if(newSettings[section].colors) saveToPostgres('app_data', 'settings_theme_colors', newSettings[section].colors);
+          if(newSettings[section].luxurySystem) saveToPostgres('app_data', 'settings_theme_luxurySystem', newSettings[section].luxurySystem);
+          if(newSettings[section].mode) saveToPostgres('app_data', 'settings_theme_mode', {mode:newSettings[section].mode, selected:newSettings[section].selected, active:newSettings[section].active});
+        }
+        // Branding sub-sections
+        if(section==='branding' && newSettings[section]){
+          Object.keys(newSettings[section]).forEach(key=>{
+            saveToPostgres('app_data', `settings_branding_${key}`, {[key]: newSettings[section][key]});
+          });
+        }
+      }
+    });
+    // Also save as flat keys for easy query
+    saveToPostgres('app_data', 'settings_flat', {
+      brandName: newSettings.branding?.brandName,
+      brandAccent: newSettings.branding?.brandAccent,
+      fullName: newSettings.branding?.fullName,
+      tagline: newSettings.branding?.tagline,
+      themeMode: newSettings.theme?.mode,
+      themeSelected: newSettings.theme?.selected,
+      themeColors: newSettings.theme?.colors,
+      contactEmail: newSettings.contact?.email,
+      contactPhone: newSettings.contact?.phone,
+      contactAddress: newSettings.contact?.address,
+      codEnabled: newSettings.payments?.cod?.enabled,
+      jazzcashEnabled: newSettings.payments?.jazzcash?.enabled,
+      easypaisaEnabled: newSettings.payments?.easypaisa?.enabled,
+      payfastEnabled: newSettings.payments?.payfast?.enabled,
+      bankEnabled: newSettings.payments?.bank?.enabled,
+      freeShippingAbove: newSettings.shipping?.freeAbove,
+      seoTitle: newSettings.seo?.title,
+      features: newSettings.features,
+      updatedAt: new Date().toISOString()
+    }).then(ok=>{ if(ok) console.log('✅ Settings flat summary saved to Postgres'); });
   }
   return newSettings;
 }
@@ -992,16 +1097,114 @@ saveSettings = saveSettingsEnhanced;
 const originalSaveFileData = saveFileData;
 function saveFileDataEnhanced(filename, data){
   try{ fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(data, null, 2)); }catch(e){ console.log('File save failed', e.message); }
-  // Postgres save
+  // Postgres save — EACH AND EVERY FILE
   if(isPostgresConnected){
     const key = filename.replace('.json','');
     saveToPostgres('app_data', key, data).then(ok=>{
-      if(ok) console.log(`✅ ${filename} saved to Postgres via env — universal`);
+      if(ok) console.log(`✅ ${filename} saved to Postgres via env — universal — all data`);
     });
+    // Also save individual items if array
+    if(Array.isArray(data) && data.length>0 && data.length<1000){
+      // For products, categories, etc — save count and sample
+      saveToPostgres('app_data', `${key}_meta`, {count:data.length, lastUpdated:new Date().toISOString(), sample:data.slice(0,2)}).then(()=>{});
+    }
   }
 }
 // Override
 saveFileData = saveFileDataEnhanced;
+
+// NEW: Save all settings to Postgres — each and every single setting
+async function saveAllSettingsToPostgres(){
+  if(!isPostgresConnected) {
+    console.log('⚠️ Postgres not connected — cannot save all settings');
+    return false;
+  }
+  console.log('💾 Saving EACH AND EVERY SINGLE SETTING to Postgres via DATABASE_URL env...');
+  try{
+    // Settings whole
+    await saveToPostgres('app_data', 'settings', settings);
+    // Each section
+    const sections = {
+      'settings_branding': settings.branding,
+      'settings_theme': settings.theme,
+      'settings_theme_colors': settings.theme?.colors,
+      'settings_theme_luxurySystem': settings.theme?.luxurySystem,
+      'settings_payments': settings.payments,
+      'settings_payments_cod': settings.payments?.cod,
+      'settings_payments_jazzcash': settings.payments?.jazzcash,
+      'settings_payments_easypaisa': settings.payments?.easypaisa,
+      'settings_payments_payfast': settings.payments?.payfast,
+      'settings_payments_bank': settings.payments?.bank,
+      'settings_contact': settings.contact,
+      'settings_socialMedia': settings.socialMedia,
+      'settings_shipping': settings.shipping,
+      'settings_database': settings.database,
+      'settings_seo': settings.seo,
+      'settings_features': settings.features,
+      'products': products,
+      'categories': categories,
+      'orders': orders,
+      'users': users,
+      'offers': typeof offers !== 'undefined' ? offers : [],
+      'subscribers': typeof subscribers !== 'undefined' ? subscribers : [],
+      'payments': typeof payments !== 'undefined' ? payments : [],
+      'integrations': typeof integrations !== 'undefined' ? integrations : [],
+      'audit_logs': typeof auditLogs !== 'undefined' ? auditLogs : [],
+    };
+    for(const [key, value] of Object.entries(sections)){
+      if(value !== undefined){
+        await saveToPostgres('app_data', key, value);
+        console.log(`  ✅ ${key} saved — ${Array.isArray(value)? value.length+' items' : typeof value}`);
+      }
+    }
+    // Flat summary
+    await saveToPostgres('app_data', 'settings_flat', {
+      brandName: settings.branding?.brandName,
+      brandAccent: settings.branding?.brandAccent,
+      fullName: settings.branding?.fullName,
+      tagline: settings.branding?.tagline,
+      description: settings.branding?.description,
+      logoStyle: settings.branding?.logoStyle,
+      logoUrl: settings.branding?.logoUrl,
+      logoWidth: settings.branding?.logoWidth,
+      logoType: settings.branding?.logoType,
+      footerText: settings.branding?.footerText,
+      themeMode: settings.theme?.mode,
+      themeSelected: settings.theme?.selected,
+      themeActive: settings.theme?.active,
+      themeColors: settings.theme?.colors,
+      contactAddress: settings.contact?.address,
+      contactEmail: settings.contact?.email,
+      supportEmail: settings.contact?.supportEmail,
+      contactPhone: settings.contact?.phone,
+      contactWhatsapp: settings.contact?.whatsapp,
+      codEnabled: settings.payments?.cod?.enabled,
+      jazzcashEnabled: settings.payments?.jazzcash?.enabled,
+      easypaisaEnabled: settings.payments?.easypaisa?.enabled,
+      payfastEnabled: settings.payments?.payfast?.enabled,
+      bankEnabled: settings.payments?.bank?.enabled,
+      freeShippingAbove: settings.shipping?.freeAbove,
+      defaultShippingFee: settings.shipping?.defaultFee,
+      courier: settings.shipping?.courier,
+      seoTitle: settings.seo?.title,
+      seoDescription: settings.seo?.description,
+      features: settings.features,
+      productsCount: products.length,
+      categoriesCount: categories.length,
+      ordersCount: orders.length,
+      usersCount: users.length,
+      databaseType: settings.database?.type,
+      databaseConnected: settings.database?.connected,
+      updatedAt: new Date().toISOString(),
+      source: 'postgres via DATABASE_URL env — each and every setting'
+    });
+    console.log('✅ ALL SETTINGS saved to Postgres — each and every single setting — via DATABASE_URL env');
+    return true;
+  }catch(e){
+    console.log('❌ Save all settings to Postgres failed', e.message);
+    return false;
+  }
+}
 
 // Vercel: Always get connection from env vars — file is ephemeral, env is source of truth — Postgres via DATABASE_URL
 const vercelPostgresUrl = getPostgresUrl();
@@ -1790,6 +1993,74 @@ app.put('/api/admin/settings/social', (req, res) => {
   if(req.body.posts) settings.socialMedia.posts = req.body.posts;
   saveSettings(settings);
   res.json({ success: true, settings });
+});
+
+// NEW: Save each and every single setting to Postgres — comprehensive
+app.post('/api/admin/settings/save-all', async (req, res) => {
+  try{
+    // If body contains specific section, merge it first
+    if(req.body && Object.keys(req.body).length>0){
+      // Allow saving any section via this endpoint
+      Object.keys(req.body).forEach(key=>{
+        if(settings[key] && typeof req.body[key]==='object'){
+          settings[key] = { ...settings[key], ...req.body[key] };
+        } else if(req.body[key] !== undefined){
+          settings[key] = req.body[key];
+        }
+      });
+    }
+    saveSettings(settings);
+    // Also save all to Postgres individually
+    const saved = await saveAllSettingsToPostgres();
+    const live = getLivePostgresStatus();
+    res.json({ 
+      success: true, 
+      message: `✅ Each and every single setting saved to ${live.connected?'Postgres via DATABASE_URL env':'file'} — ${Object.keys(settings).length} sections, ${products.length} products, ${categories.length} categories`,
+      settings,
+      database: settings.database,
+      postgresConnected: live.connected,
+      savedSections: Object.keys(settings),
+      counts: { products: products.length, categories: categories.length, orders: orders.length, users: users.length },
+      note: 'All settings stored in DB — each and every single setting — Postgres via DATABASE_URL env always from env'
+    });
+  }catch(e){
+    res.status(500).json({ success: false, message: 'Failed to save all settings: '+e.message });
+  }
+});
+
+// NEW: Get all settings stored in DB — each and every setting
+app.get('/api/admin/settings/all-db', async (req, res) => {
+  try{
+    const live = getLivePostgresStatus();
+    let dbData = {};
+    if(live.connected){
+      const pool = await getPostgresPool();
+      if(pool){
+        const client = await pool.connect();
+        try{
+          const result = await client.query(`SELECT id, data, updated_at FROM app_data ORDER BY id`);
+          result.rows.forEach(row=>{
+            dbData[row.id] = { data: row.data, updatedAt: row.updated_at };
+          });
+        }finally{ client.release(); }
+      }
+    }
+    res.json({
+      success: true,
+      message: `All settings in DB — ${Object.keys(dbData).length} keys from ${live.connected?'Postgres':'file'}`,
+      database: live,
+      fileSettings: settings,
+      dbKeys: Object.keys(dbData),
+      dbData: dbData,
+      counts: {
+        file: { settingsSections: Object.keys(settings).length, products: products.length, categories: categories.length },
+        db: { keys: Object.keys(dbData).length }
+      },
+      note: 'Each and every single setting stored in DB — Postgres via DATABASE_URL env'
+    });
+  }catch(e){
+    res.status(500).json({ success: false, message: 'Failed to load all DB settings: '+e.message });
+  }
 });
 
 app.get('/api/social', (req, res) => {

@@ -1733,9 +1733,14 @@ async function loadSettings(){
   document.getElementById('defaultFee').value=currentSettings.shipping.defaultFee;
   document.getElementById('courier').value=currentSettings.shipping.courier;
   document.getElementById('leopardsKey').value=currentSettings.shipping.leopardsApiKey;
-  // DB
-  document.getElementById('dbType').value=currentSettings.database.type;
-  document.getElementById('mongoUri').value=currentSettings.database.mongoUri;
+  // DB — FIXED: Postgres via DATABASE_URL env, no admin integration, guard missing elements (MongoDB removed)
+  const dbTypeEl = document.getElementById('dbType');
+  if(dbTypeEl) dbTypeEl.value=currentSettings.database.type;
+  const mongoUriEl = document.getElementById('mongoUri');
+  if(mongoUriEl) mongoUriEl.value=currentSettings.database.mongoUri||currentSettings.database.postgresUrl||'';
+  // Update Postgres status indicators if present
+  const pgUrlEl = document.getElementById('postgresUrl');
+  if(pgUrlEl) pgUrlEl.value=currentSettings.database.postgresUrl||'';
   // Check live DB status — no drop on refresh
   setTimeout(()=>{ if(typeof checkLiveDbStatus==='function') checkLiveDbStatus(); }, 500);
   document.getElementById('dbStatus').innerHTML=`

@@ -4,7 +4,7 @@
 ✨ LUXE NOIR Full Stack v3.0 Postgres Ready ✨
 → http://0.0.0.0:3000
 → Admin: http://0.0.0.0:3000/admin (password: admin123)
-→ DB: file (ephemeral on Vercel) — Type: mongodb — ReadyState: disconnected
+→ DB: file (ephemeral on Vercel) — Type: file — ReadyState: disconnected
 → Vercel Env DATABASE_URL: ❌ Not set — set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables (Postgres, not Mongo)
 → Vercel Env MONGODB_URI: ❌ Removed — now using Postgres DATABASE_URL only
 → Products: 6 with 18 variants (30ml/50ml/100ml)

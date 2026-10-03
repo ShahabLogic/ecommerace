@@ -1,7 +1,7 @@
 {
   "branding": {
-    "brandName": "LUXE",
-    "brandAccent": "NOIR",
+    "brandName": "LUXE NOIR FINAL",
+    "brandAccent": "TESTED",
     "fullName": "LUXE NOIR",
     "tagline": "Scent of Eternity",
     "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, 45-day maceration, cruelty-free.",
@@ -26,7 +26,7 @@
       {
         "id": 1,
         "image": "/assets/bottle-black.png",
-        "caption": "Noir Eclipse \u2014 Customer Review",
+        "caption": "Noir Eclipse — Customer Review",
         "link": "https://instagram.com/luxenoir.pk",
         "type": "review",
         "featured": true
@@ -50,7 +50,7 @@
       {
         "id": 4,
         "image": "/assets/bottle-black.png",
-        "caption": "Midnight Oud \u2014 5\u2605 Review",
+        "caption": "Midnight Oud — 5★ Review",
         "link": "https://instagram.com/luxenoir.pk",
         "type": "review",
         "featured": true
@@ -98,7 +98,7 @@
     "cream": "#F6F3EB",
     "charcoal": "#EDE8D8",
     "gray": "#8A7A6E",
-    "mode": "sage",
+    "mode": "noir",
     "selected": "sage",
     "active": "sage",
     "luxuryTheme": "sage",
@@ -159,7 +159,7 @@
         "textMuted": "#6E6E6E"
       },
       "noir": {
-        "name": "Noir Obsidian \u2014 Black",
+        "name": "Noir Obsidian — Black",
         "bg": "#0A0A0A",
         "text": "#F9F6F0",
         "accent": "#C9A961",
@@ -189,7 +189,7 @@
         "textMuted": "#8A9BA8"
       },
       "crimson": {
-        "name": "Crimson Noir \u2014 Red Rose + Black",
+        "name": "Crimson Noir — Red Rose + Black",
         "bg": "#0A0A0A",
         "text": "#F9F6F0",
         "accent": "#8B1A1A",
@@ -199,7 +199,7 @@
         "textMuted": "#9A8A8A"
       },
       "roseNoir": {
-        "name": "Rose Noir \u2014 Deep Rose + Black",
+        "name": "Rose Noir — Deep Rose + Black",
         "bg": "#0F0505",
         "text": "#FDF0F0",
         "accent": "#C0392B",
@@ -209,7 +209,7 @@
         "textMuted": "#A88A8A"
       },
       "peachTeal": {
-        "name": "Peach Teal \u2014 Peach + Teal Blue",
+        "name": "Peach Teal — Peach + Teal Blue",
         "bg": "#FFF7ED",
         "text": "#2D2A26",
         "accent": "#0D7377",
@@ -219,7 +219,7 @@
         "textMuted": "#8A7A6E"
       },
       "pinkTeal": {
-        "name": "Pink Teal \u2014 Pink + Teal Blue",
+        "name": "Pink Teal — Pink + Teal Blue",
         "bg": "#FDF2F8",
         "text": "#2B1A2B",
         "accent": "#0D7377",
@@ -229,7 +229,7 @@
         "textMuted": "#9A6B8A"
       },
       "peachBloom": {
-        "name": "Peach Bloom \u2014 Peach + Teal + Pink",
+        "name": "Peach Bloom — Peach + Teal + Pink",
         "bg": "#FFEDD5",
         "text": "#3A2A1A",
         "accent": "#14B8A6",
@@ -251,12 +251,7 @@
   },
   "payments": {
     "cod": {
-      "enabled": true,
-      "label": "Cash on Delivery",
-      "description": "Pay when you receive - 70% customers choose this",
-      "fee": 0,
-      "badge": "POPULAR",
-      "cities": "All Pakistan"
+      "enabled": true
     },
     "jazzcash": {
       "enabled": true,
@@ -282,14 +277,7 @@
       "feePercent": 1.8
     },
     "payfast": {
-      "enabled": true,
-      "label": "PayFast - Credit/Debit Card",
-      "merchantId": "",
-      "secureHash": "",
-      "mode": "sandbox",
-      "description": "Visa, Mastercard, UnionPay, Bank Transfer (All-in-One)",
-      "feePercent": 2.5,
-      "badge": "SECURE"
+      "enabled": true
     },
     "bank": {
       "enabled": true,
@@ -314,11 +302,11 @@
     "postgresUrl": "",
     "mongoUri": "",
     "connected": false,
-    "lastBackup": null,
-    "note": "Postgres via DATABASE_URL env var from Vercel \u2014 no admin integration, MongoDB removed"
+    "lastBackup": "2026-10-03T05:50:11.634Z",
+    "note": "Postgres via DATABASE_URL env var from Vercel — no admin integration, MongoDB removed"
   },
   "seo": {
-    "title": "LUXE NOIR \u2014 Scent of Eternity | Luxury Perfumes Pakistan",
+    "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",
     "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, COD available nationwide.",
     "keywords": "perfume pakistan, oud, luxury perfume, attar, LUXE NOIR"
   },
