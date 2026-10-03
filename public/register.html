@@ -76,21 +76,39 @@ function showToast(msg,type='success'){
   c.appendChild(t);
   setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.remove(),300); },4000);
 }
+/* FIXED: Loading never resolves + validation + race condition + clear old tokens */
+let isRegisterLoading=false;
 async function register(){
+  if(isRegisterLoading) return;
   const name=document.getElementById('name').value.trim();
   const email=document.getElementById('email').value.trim();
   const phone=document.getElementById('phone').value.trim();
   const password=document.getElementById('password').value;
   const confirm=document.getElementById('confirmPassword').value;
+  const city=document.getElementById('city')?.value.trim()||'';
   const resultEl=document.getElementById('result');
-  if(!name||!email||!phone||!password){ showToast('All fields required','warning'); return; }
-  if(password!==confirm){ showToast('Passwords do not match','error'); return; }
-  if(password.length<4){ showToast('Password too short (min 4)','warning'); return; }
+  const btn=document.querySelector('.btn-gold');
+  const origText=btn?btn.textContent:'CREATE BUYER ACCOUNT →';
+  if(!name||!email||!phone||!password){ showToast('All * fields required','warning'); resultEl.innerHTML='<span style="color:#FFE082">⚠️ All * fields required</span>'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('Invalid email','warning'); resultEl.innerHTML='<span style="color:#FFE082">⚠️ Invalid email</span>'; return; }
+  if(!/^[\d\-\+\s]{7,15}$/.test(phone.replace(/\s/g,'')) && phone.length<7){ showToast('Invalid phone','warning'); resultEl.innerHTML='<span style="color:#FFE082">⚠️ Invalid phone</span>'; return; }
+  if(password!==confirm){ showToast('Passwords do not match','error'); resultEl.innerHTML='<span style="color:#FF8A80">❌ Passwords do not match</span>'; return; }
+  if(password.length<6){ showToast('Password too short (min 6)','warning'); resultEl.innerHTML='<span style="color:#FFE082">⚠️ Password min 6 chars</span>'; return; }
+  isRegisterLoading=true;
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Creating account...'; btn.style.opacity='0.7'; }
   resultEl.textContent='⏳ Creating account...';
   try{
-    const res=await fetch('/api/auth/register',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, email, phone, password, role:'user' })});
-    const data=await res.json();
+    const res=await fetch('/api/auth/register',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, email, phone, password, city, role:'user' }), cache:'no-store'});
+    const data=await res.json().catch(()=>({success:false, message:`Register API ${res.status}`}));
+    if(!res.ok) throw new Error(data.message||`Register failed ${res.status}`);
     if(data.success){
+      // Clear old tokens first
+      localStorage.removeItem('luxe_token');
+      localStorage.removeItem('luxe_user_token');
+      localStorage.removeItem('luxe_role');
+      localStorage.removeItem('luxe_user');
+      localStorage.removeItem('token');
+      sessionStorage.clear();
       localStorage.setItem('luxe_token', data.token);
       localStorage.setItem('luxe_role', data.user.role);
       localStorage.setItem('luxe_user', JSON.stringify(data.user));
@@ -98,12 +116,15 @@ async function register(){
       showToast(`Welcome ${data.user.name}! Account created as ${data.user.role}`, 'success');
       setTimeout(()=>location.href='/profile', 1500);
     } else {
-      resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${data.message}</span>`;
-      showToast(data.message,'error');
+      throw new Error(data.message||'Registration failed');
     }
   }catch(e){
+    console.error('Register failed',e);
     resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${e.message}</span>`;
     showToast(e.message,'error');
+  }finally{
+    isRegisterLoading=false;
+    if(btn){ btn.disabled=false; btn.textContent=origText; btn.style.opacity='1'; }
   }
 }
 </script>

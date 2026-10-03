@@ -98,59 +98,71 @@ function selectRole(role){
   document.getElementById('otpSection').style.display=role==='super_admin'?'block':'none';
 }
 
+/* FIXED: Loading never resolves + race condition + error handling + clear old tokens */
+let isLoginLoading=false;
 async function login(){
+  if(isLoginLoading) return;
   const email=document.getElementById('email').value.trim();
   const password=document.getElementById('password').value.trim();
   const otp=document.getElementById('otp').value.trim();
   const resultEl=document.getElementById('result');
-  if(!email||!password){ showToast('Email & password required','warning'); return; }
+  const btn=document.querySelector('.btn-gold');
+  const origText=btn?btn.textContent:'LOGIN → DASHBOARD';
+  if(!email||!password){ showToast('Email & password required','warning'); resultEl.innerHTML='<span style="color:#FFE082">⚠️ Email & password required</span>'; return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showToast('Invalid email format','warning'); resultEl.innerHTML='<span style="color:#FFE082">⚠️ Invalid email</span>'; return; }
+  isLoginLoading=true;
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Authenticating...'; btn.style.opacity='0.7'; }
   resultEl.textContent='⏳ Authenticating...';
   try{
-    // Choose endpoint based on role
     const endpoint = selectedRole==='user' ? '/api/auth/login' : '/api/admin/login';
     const payload={ email, password };
     if(otp) payload.otp=otp;
-    const res=await fetch(endpoint,{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-    const data=await res.json();
-    
+    const res=await fetch(endpoint,{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), cache:'no-store'});
+    const data=await res.json().catch(()=>({success:false, message:`Login API ${res.status}`}));
+    if(!res.ok && !data.requires2FA){
+      throw new Error(data.message||`Login failed ${res.status}`);
+    }
     if(data.requires2FA){
       document.getElementById('otpSection').style.display='block';
       resultEl.innerHTML=`<span style="color:#FFE082">🔐 ${data.message}</span>`;
       showToast(data.message,'warning');
       return;
     }
-
     if(data.success){
-      // Verify role matches selected
       const actualRole=data.role||data.user?.role;
       if(actualRole!==selectedRole){
         showToast(`Role mismatch: You selected ${selectedRole} but account is ${actualRole}. Redirecting to correct dashboard...`, 'warning');
       }
+      // Clear old tokens first - FIXED logout not working
+      localStorage.removeItem('luxe_token');
+      localStorage.removeItem('luxe_user_token');
+      localStorage.removeItem('luxe_role');
+      localStorage.removeItem('luxe_user');
+      localStorage.removeItem('token');
+      sessionStorage.clear();
       localStorage.setItem('luxe_token', data.token);
       localStorage.setItem('luxe_role', actualRole);
       localStorage.setItem('luxe_user', JSON.stringify(data.user));
-      
       resultEl.innerHTML=`<span style="color:#4ADE80">✅ Logged in as ${actualRole.toUpperCase()} — Redirecting...</span>`;
       showToast(`Welcome ${data.user.name}! Role: ${actualRole.toUpperCase()}`, 'success');
-
-      // Role-based redirect to their dashboards
       setTimeout(()=>{
-        if(actualRole==='user'){
-          location.href='/profile';
-        } else if(actualRole==='admin'){
-          location.href='/admin';
-        } else if(actualRole==='super_admin'){
-          location.href='/admin';
-        }
+        if(actualRole==='user') location.href='/profile';
+        else if(actualRole==='admin'||actualRole==='super_admin') location.href='/admin';
+        else location.href='/';
       }, 1000);
     } else {
-      resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${data.message}</span>`;
-      showToast(data.message,'error');
-      if(data.redirect){ setTimeout(()=>location.href=data.redirect, 2000); }
+      throw new Error(data.message||'Login failed');
     }
   }catch(e){
+    console.error('Login failed',e);
     resultEl.innerHTML=`<span style="color:#FF8A80">❌ ${e.message}</span>`;
     showToast(e.message,'error');
+    if(e.message.includes('redirect')||e.message.includes('blocked')){
+      setTimeout(()=>{ const m=e.message.match(/\/\S+/); if(m) location.href=m[0]; },2000);
+    }
+  }finally{
+    isLoginLoading=false;
+    if(btn){ btn.disabled=false; btn.textContent=origText; btn.style.opacity='1'; }
   }
 }
 

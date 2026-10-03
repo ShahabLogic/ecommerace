@@ -63,43 +63,82 @@ h1,h2{font-family:'Playfair Display',serif}
 </div>
 
 <script>
+/* FIXED: Loading never resolves + API error handling + isLoading + accessibility */
+let isOffersLoading=false;
+let isVoucherValidating=false;
 async function loadOffers(){
-  const res=await fetch('/api/offers');
-  const data=await res.json();
-  document.getElementById('offerGrid').innerHTML=data.offers.map(offer=>`
-    <div class="offer-card">
-      ${offer.featured?'<div class="offer-badge">FEATURED</div>':''}
-      <div style="width:60px; height:60px; background:transparent; display:grid; place-items:center; margin-bottom:16px"><img src="${offer.image}" style="height:100%; object-fit:contain" onerror="this.src='/assets/bottle-black.png'"></div>
-      <div style="font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold)">${offer.type} • ${offer.discountValue}${offer.discountType==='percent'?'% OFF':' Rs OFF'}</div>
-      <h3 style="font-size:20px; margin:8px 0; word-break:break-word">${offer.title}</h3>
-      <p style="font-size:12px; color:var(--gray); line-height:1.6; word-wrap:break-word">${offer.description}</p>
-      <div class="voucher-code" onclick="copyCode('${offer.code}')" title="Click to copy">${offer.code}</div>
-      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--gray); flex-wrap:wrap; gap:8px">
-        <span>Min: Rs. ${offer.minOrder||0}</span>
-        <span>Used: ${offer.usedCount}/${offer.usageLimit}</span>
-        <span>Ends: ${new Date(offer.validTo).toLocaleDateString()}</span>
-      </div>
-      <button onclick="location.href='/shop'" style="width:100%; margin-top:16px; padding:12px; background:var(--color-bg); color:var(--cream); border:1px solid rgba(197,168,128,0.2); cursor:pointer; font-size:11px; letter-spacing:0.1em; text-transform:uppercase">Shop Now → Use ${offer.code}</button>
-    </div>
-  `).join('');
+  if(isOffersLoading) return;
+  isOffersLoading=true;
+  const grid=document.getElementById('offerGrid');
+  grid.innerHTML='<div style="grid-column:1/-1; padding:30px; text-align:center; color:var(--color-text-muted)">⏳ Loading exclusive offers...</div>';
+  try{
+    const res=await fetch('/api/offers',{cache:'no-store'});
+    if(!res.ok) throw new Error(`Offers API ${res.status}`);
+    const data=await res.json();
+    const offers=data.offers||[];
+    if(offers.length===0){
+      grid.innerHTML='<div style="grid-column:1/-1; padding:30px; text-align:center"><h3>No offers currently</h3><p style="color:var(--color-text-muted); margin-top:8px">Check back soon — managed in Admin → Offers</p></div>';
+    } else {
+      grid.innerHTML=offers.map(offer=>`
+        <div class="offer-card" role="article" aria-label="${offer.title} offer">
+          ${offer.featured?'<div class="offer-badge">FEATURED</div>':''}
+          <div style="width:60px; height:60px; background:transparent; display:grid; place-items:center; margin-bottom:16px"><img src="${offer.image||''}" alt="${offer.title}" style="height:100%; object-fit:contain" onerror="this.src='/assets/bottle-black.png'"></div>
+          <div style="font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold)">${offer.type} • ${offer.discountValue}${offer.discountType==='percent'?'% OFF':' Rs OFF'}</div>
+          <h3 style="font-size:20px; margin:8px 0; word-break:break-word">${offer.title}</h3>
+          <p style="font-size:12px; color:var(--gray); line-height:1.6; word-wrap:break-word">${offer.description}</p>
+          <div class="voucher-code" role="button" tabindex="0" aria-label="Copy voucher code ${offer.code}" onclick="copyCode('${offer.code}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); copyCode('${offer.code}')}" title="Click to copy">${offer.code}</div>
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--gray); flex-wrap:wrap; gap:8px">
+            <span>Min: Rs. ${offer.minOrder||0}</span>
+            <span>Used: ${offer.usedCount}/${offer.usageLimit}</span>
+            <span>Ends: ${new Date(offer.validTo).toLocaleDateString()}</span>
+          </div>
+          <button onclick="location.href='/shop'" style="width:100%; margin-top:16px; padding:12px; background:var(--color-bg); color:var(--cream); border:1px solid rgba(197,168,128,0.2); cursor:pointer; font-size:11px; letter-spacing:0.1em; text-transform:uppercase" aria-label="Shop now using code ${offer.code}">Shop Now → Use ${offer.code}</button>
+        </div>
+      `).join('');
+    }
+  }catch(e){
+    console.error('Offers load failed',e);
+    grid.innerHTML=`<div style="grid-column:1/-1; padding:30px; text-align:center; background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:12px"><h3 style="color:var(--color-red)">⚠️ Failed to load offers</h3><p style="font-size:12px; color:var(--color-text-muted); margin-top:8px">${e.message}</p><button onclick="loadOffers()" style="margin-top:12px; padding:10px 20px; background:var(--color-accent); color:white; border:none; border-radius:20px; cursor:pointer">Retry</button></div>`;
+  }finally{isOffersLoading=false;}
 }
 
 function copyCode(code){
-  navigator.clipboard.writeText(code);
-  alert('✅ Copied: '+code+' — Paste at checkout!');
-  document.getElementById('voucherInput').value=code;
+  if(navigator.clipboard) navigator.clipboard.writeText(code).catch(()=>{});
+  else { const ta=document.createElement('textarea'); ta.value=code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  const resultEl=document.getElementById('voucherResult');
+  if(resultEl) resultEl.innerHTML=`<span style="color:#4CAF50">✅ Copied: ${code} — Paste at checkout!</span>`;
+  const input=document.getElementById('voucherInput');
+  if(input) input.value=code;
 }
 
 async function validateVoucher(){
+  if(isVoucherValidating) return;
   const code=document.getElementById('voucherInput').value.trim();
-  if(!code) return alert('Enter voucher code');
-  const res=await fetch('/api/offers/validate',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code, orderTotal:5000})});
-  const data=await res.json();
+  if(!code){
+    document.getElementById('voucherResult').innerHTML='<span style="color:#ff5252">⚠️ Enter voucher code</span>';
+    return;
+  }
+  isVoucherValidating=true;
+  const btn=document.querySelector('button[onclick="validateVoucher()"]');
+  const origText=btn?btn.textContent:'Apply';
+  if(btn){ btn.disabled=true; btn.textContent='⏳ Validating...'; }
   const resultEl=document.getElementById('voucherResult');
-  if(data.success){
-    resultEl.innerHTML=`<span style="color:#4CAF50">✅ ${data.message} — Discount: Rs. ${data.discount.toLocaleString()} | Final: Rs. ${data.finalTotal.toLocaleString()}</span>`;
-  } else {
-    resultEl.innerHTML=`<span style="color:#ff5252">❌ ${data.message}</span>`;
+  resultEl.innerHTML='⏳ Validating...';
+  try{
+    const res=await fetch('/api/offers/validate',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code, orderTotal:5000}), cache:'no-store'});
+    if(!res.ok) throw new Error(`Validate API ${res.status}`);
+    const data=await res.json();
+    if(data.success){
+      resultEl.innerHTML=`<span style="color:#4CAF50">✅ ${data.message} — Discount: Rs. ${data.discount.toLocaleString()} | Final: Rs. ${data.finalTotal.toLocaleString()}</span>`;
+    } else {
+      resultEl.innerHTML=`<span style="color:#ff5252">❌ ${data.message}</span>`;
+    }
+  }catch(e){
+    console.error('Voucher validate failed',e);
+    resultEl.innerHTML=`<span style="color:#ff5252">⚠️ Validation failed: ${e.message}</span>`;
+  }finally{
+    isVoucherValidating=false;
+    if(btn){ btn.disabled=false; btn.textContent=origText; }
   }
 }
 
