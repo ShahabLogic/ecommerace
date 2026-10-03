@@ -684,15 +684,27 @@ const loaderInterval=setInterval(()=>{
   if(progress>=100){
     progress=100;
     clearInterval(loaderInterval);
-    gsap.to('#loader',{opacity:0, duration:0.6, delay:0.3, onComplete:()=>{
-      document.getElementById('loader').style.display='none';
-      // Hero animations
-      gsap.to('.hero-content h1 span i',{y:'0%', duration:1, stagger:0.15, ease:'power4.out'});
-      gsap.from('.hero-badge',{y:20, opacity:0, duration:0.8, delay:0.5});
-      gsap.from('.hero-desc',{y:20, opacity:0, duration:0.8, delay:0.7});
-      gsap.from('.hero-cta',{y:20, opacity:0, duration:0.8, delay:0.9});
-      gsap.from('.luxury-bottle-container',{y:40, opacity:0, duration:1, delay:0.4, ease:'power3.out'});
-    }});
+    function hideLoader(){
+      const loaderEl=document.getElementById('loader');
+      if(loaderEl){ loaderEl.style.opacity='0'; setTimeout(()=>{loaderEl.style.display='none';},600); }
+      // Hero animations - try gsap, fallback to CSS
+      try{
+        if(window.gsap){
+          gsap.to('.hero-content h1 span i',{y:'0%', duration:1, stagger:0.15, ease:'power4.out'});
+          gsap.from('.hero-badge',{y:20, opacity:0, duration:0.8, delay:0.5});
+          gsap.from('.hero-desc',{y:20, opacity:0, duration:0.8, delay:0.7});
+          gsap.from('.hero-cta',{y:20, opacity:0, duration:0.8, delay:0.9});
+          gsap.from('.luxury-bottle-container',{y:40, opacity:0, duration:1, delay:0.4, ease:'power3.out'});
+        } else {
+          document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
+        }
+      }catch(e){ console.log('GSAP fallback', e); document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)'); }
+    }
+    try{
+      if(window.gsap){
+        gsap.to('#loader',{opacity:0, duration:0.6, delay:0.3, onComplete:hideLoader});
+      } else { hideLoader(); }
+    }catch(e){ hideLoader(); }
   }
   if(loaderProgressEl) loaderProgressEl.textContent=Math.floor(progress)+'%';
   if(bottleLiquid){
@@ -707,6 +719,17 @@ const loaderInterval=setInterval(()=>{
     liquidShine.setAttribute('cy', bottom - h);
     liquidShine.style.opacity=progress>10?0.7:0;
   }
+});
+// Fallback: hide loader after 3s even if GSAP fails or progress stuck — fixes navbar hidden behind loader
+setTimeout(()=>{
+  const loaderEl=document.getElementById('loader');
+  if(loaderEl && loaderEl.style.display!=='none'){
+    console.log('Fallback hide loader - fixing navbar visibility');
+    loaderEl.style.opacity='0';
+    setTimeout(()=>{loaderEl.style.display='none';},600);
+    document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
+  }
+}, 3000);
   if(progress%20<2) spray(window.innerWidth/2, window.innerHeight/2, 10);
 }, 80);
 
@@ -768,7 +791,18 @@ function handleProfileClick(){
     </div>`;
   loadNotifCount();
 }
-function logoutUser(){ localStorage.removeItem('luxe_token'); localStorage.removeItem('luxe_role'); localStorage.removeItem('luxe_user'); location.reload(); }
+function logoutUser(){
+  // FIXED: Clear ALL auth keys - universal logout for all users
+  localStorage.removeItem('luxe_token');
+  localStorage.removeItem('luxe_user_token');
+  localStorage.removeItem('luxe_role');
+  localStorage.removeItem('luxe_user');
+  localStorage.removeItem('token');
+  localStorage.removeItem('cartCount');
+  sessionStorage.clear();
+  console.log('✅ Logged out - redirecting to login');
+  location.href='/login';
+}
 async function loadNotifCount(){
   const token=localStorage.getItem('luxe_token');
   if(!token) return;

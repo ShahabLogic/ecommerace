@@ -571,9 +571,16 @@ async function loadNotifications(){
 }
 
 function logout(){
+  // FIXED: Clear ALL auth keys - luxe_token, luxe_user_token, luxe_role, luxe_user, token, cart? No, keep cart
   localStorage.removeItem('luxe_token');
   localStorage.removeItem('luxe_user_token');
-  location.href='/';
+  localStorage.removeItem('luxe_role');
+  localStorage.removeItem('luxe_user');
+  localStorage.removeItem('token');
+  localStorage.removeItem('luxe_cart'); // optional clear cart on logout? Keep for now but clear auth
+  sessionStorage.clear();
+  console.log('✅ Logged out - all tokens cleared');
+  location.href='/login';
 }
 
 init();

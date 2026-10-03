@@ -131,6 +131,9 @@
     nav.className='unified-navbar';
     nav.innerHTML = buildNavbarHTML(branding);
     nav.dataset.unified='true';
+    nav.style.display='flex';
+    nav.style.visibility='visible';
+    nav.style.opacity='1';
 
     // Sidebar
     let sidebar = document.getElementById('mobileSidebar');
@@ -252,8 +255,18 @@
       document.body.style.overflow='hidden';
     },
     handleProfile: function(){
-      const token=localStorage.getItem('token')||localStorage.getItem('luxe_token');
+      const token=localStorage.getItem('token')||localStorage.getItem('luxe_token')||localStorage.getItem('luxe_user_token');
       if(token) location.href='/profile'; else location.href='/login';
+    },
+    logout: function(){
+      localStorage.removeItem('luxe_token');
+      localStorage.removeItem('luxe_user_token');
+      localStorage.removeItem('luxe_role');
+      localStorage.removeItem('luxe_user');
+      localStorage.removeItem('token');
+      sessionStorage.clear();
+      console.log('✅ LUXE_NAV logout - all tokens cleared');
+      location.href='/login';
     },
     updateCart: updateCartCount,
     applyBranding: applyBrandingToAll

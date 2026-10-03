@@ -777,7 +777,22 @@ async function loadFromMongo(collectionName, id){
     const col = await getMongoCollection(collectionName);
     if(!col) return null;
     const doc = await col.findOne({ _id: id });
-    return doc ? doc.data : null;
+    if(!doc) return null;
+    // Support both structures: {data: {...}} (saveToMongo) and direct doc with theme/branding (manual updates)
+    // If doc has both data and top-level theme, top-level wins (manual fix)
+    if(doc.data && (doc.theme || doc.branding)){
+      // Merge: data is base, top-level overrides
+      const { _id, updatedAt, data, ...topLevel } = doc;
+      return { ...data, ...topLevel };
+    }
+    if(doc.data) return doc.data;
+    // If doc has theme/branding directly, return doc without _id
+    const { _id, updatedAt, ...rest } = doc;
+    // If rest has theme or branding, it's a settings doc saved directly
+    if(rest.theme || rest.branding || rest.contact || Array.isArray(rest) || rest.products) {
+      return rest;
+    }
+    return doc.data || null;
   }catch(e){
     console.log(`Mongo load ${collectionName} failed:`, e.message);
     return null;

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Navbar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
+<link rel="stylesheet" href="/components.css?v=6-peach-teal">
+<script src="/theme.js?v=6-peach-teal"></script>
+<script src="/navbar.js?v=6-peach-teal"></script>
+</head>
+<body style="background:var(--color-bg); color:var(--color-text); padding:20px; margin-top:80px">
+<h1>Navbar Test - Should see LUXE NOIR navbar at top</h1>
+<p>If navbar not visible, check console for errors.</p>
+<p>Theme: <span id="themeName">loading</span></p>
+<p>Branding: <span id="brandName">loading</span></p>
+<script>
+setTimeout(()=>{
+  document.getElementById('themeName').textContent = document.documentElement.getAttribute('data-theme') + ' bg=' + getComputedStyle(document.documentElement).getPropertyValue('--color-bg');
+  fetch('/api/settings').then(r=>r.json()).then(d=>{
+    document.getElementById('brandName').textContent = JSON.stringify(d.settings.branding);
+  });
+  console.log('nav element:', document.getElementById('mainNavbar'));
+  console.log('nav innerHTML:', document.getElementById('mainNavbar')?.innerHTML?.slice(0,200));
+}, 1000);
+</script>
+<script src="/footer.js?v=6-peach-teal"></script>
+</body>
+</html>
