@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXE NOIR — Client Presentation | Features & Admin Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FFF7ED; --bg-alt:#FFE5D0; --bg-card:#FFFFFF; --text:#2D2A26; --text-muted:#8A7A6E;
+  --accent:#0D7377; --accent-light:#14B8A6; --secondary:#FF8C69; --gold:#C9A961; --gold-light:#E8D5B7;
+  --red:#8B1A1A; --border:#FFDAB9; --shadow:rgba(45,42,38,0.06);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.6; overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Playfair Display',serif; letter-spacing:-0.02em}
+.serif{font-family:'Cormorant Garamond',serif; font-style:italic}
+
+/* Nav */
+.nav{position:fixed; top:0; left:0; right:0; z-index:1000; background:rgba(255,247,237,0.92); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); padding:14px 5vw; display:flex; justify-content:space-between; align-items:center}
+.nav-brand{font-family:'Playfair Display'; font-weight:800; font-size:20px; letter-spacing:0.12em}
+.nav-brand span{color:var(--accent)}
+.nav-links{display:flex; gap:24px; align-items:center}
+.nav-links a{font-size:11px; letter-spacing:0.14em; text-transform:uppercase; text-decoration:none; color:var(--text-muted); font-weight:600; transition:0.3s}
+.nav-links a:hover{color:var(--accent)}
+.btn{padding:12px 24px; border-radius:24px; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; font-weight:700; cursor:pointer; border:none; transition:0.3s; text-decoration:none; display:inline-flex; align-items:center; gap:8px}
+.btn-primary{background:var(--text); color:var(--bg-card)}
+.btn-primary:hover{background:var(--accent); transform:translateY(-2px); box-shadow:0 12px 24px var(--shadow)}
+.btn-accent{background:var(--accent); color:white}
+.btn-ghost{border:1.5px solid var(--border); background:var(--bg-card); color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent); color:var(--accent)}
+
+/* Hero */
+.hero{padding:140px 5vw 80px; display:grid; grid-template-columns:1.2fr 0.8fr; gap:40px; align-items:center; min-height:90vh; position:relative; overflow:hidden}
+.hero-bg-text{position:absolute; top:50%; left:-2%; font-size:18vw; font-family:'Playfair Display'; color:rgba(13,115,119,0.04); line-height:0.8; pointer-events:none; transform:translateY(-50%); font-weight:800}
+.hero-content h1{font-size:clamp(36px,6vw,72px); line-height:0.9; margin-bottom:20px}
+.hero-content h1 span{display:block}
+.hero-content h1 .accent{color:var(--accent)}
+.hero-content h1 .secondary{color:var(--secondary); font-family:'Cormorant Garamond'; font-style:italic; font-weight:400}
+.hero-desc{font-size:16px; color:var(--text-muted); max-width:520px; line-height:1.8; margin-bottom:28px}
+.hero-stats{display:flex; gap:32px; margin-top:32px; padding-top:32px; border-top:1px solid var(--border)}
+.stat strong{font-family:'Playfair Display'; font-size:28px; display:block; color:var(--accent)}
+.stat span{font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); font-weight:600}
+.hero-visual{position:relative; display:grid; place-items:center}
+.bottle-stage{width:320px; height:480px; background:linear-gradient(135deg, var(--bg-card) 0%, var(--bg) 100%); border:1.5px solid var(--border); border-radius:32px; display:grid; place-items:center; position:relative; box-shadow:0 30px 80px var(--shadow); transform:rotateY(-8deg) rotateX(4deg); transition:0.6s}
+.bottle-stage:hover{transform:rotateY(0deg) rotateX(0deg) translateY(-8px); box-shadow:0 40px 100px rgba(13,115,119,0.12)}
+.bottle-stage img{width:70%; height:70%; object-fit:contain; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.12))}
+.badge{position:absolute; background:var(--bg-card); border:1px solid var(--border); border-radius:20px; padding:8px 14px; font-size:10px; font-weight:700; letter-spacing:0.08em; box-shadow:0 8px 20px var(--shadow)}
+.badge-1{top:20px; right:-20px; background:var(--accent); color:white; border-color:var(--accent)}
+.badge-2{bottom:40px; left:-20px}
+.badge-3{top:50%; right:-30px; transform:translateY(-50%)}
+
+/* Section */
+.section{padding:80px 5vw}
+.section-header{max-width:900px; margin:0 auto 50px; text-align:center}
+.section-header h2{font-size:clamp(28px,4vw,48px); line-height:1.1; margin-bottom:16px}
+.section-header p{color:var(--text-muted); font-size:15px; line-height:1.7; max-width:640px; margin:0 auto}
+.label{font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:12px; display:block}
+
+/* Grid */
+.grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:20px}
+.grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:20px}
+.grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr; padding:100px 4vw 40px} 
+  .grid-3,.grid-2{grid-template-columns:1fr} 
+  .grid-4{grid-template-columns:repeat(2,1fr)} 
+  .nav-links{display:none}
+  .feature-row, .feature-row.reverse{grid-template-columns:1fr; gap:30px}
+  .feature-row.reverse .feature-visual{order:initial}
+  .admin-step{grid-template-columns:40px 1fr; gap:12px}
+}
+@media(max-width:600px){
+  .grid-4{grid-template-columns:1fr}
+  .hero-stats{flex-wrap:wrap; gap:20px}
+  .stat{width:45%}
+  .admin-step{grid-template-columns:1fr; gap:8px}
+  .admin-step::before{position:static; margin-bottom:8px; display:block; text-align:left}
+  .bottle-stage{width:100%; height:380px}
+  .section-header h2{font-size:24px}
+  .hero-content h1{font-size:36px}
+  .section{padding:60px 4vw}
+}
+
+/* Cards */
+.card{background:var(--bg-card); border:1.5px solid var(--border); border-radius:20px; padding:28px; transition:0.4s; position:relative; overflow:hidden}
+.card:hover{transform:translateY(-6px); border-color:var(--accent); box-shadow:0 20px 50px var(--shadow)}
+.card-icon{width:48px; height:48px; border-radius:12px; display:grid; place-items:center; font-size:22px; margin-bottom:16px}
+.card h3{font-size:18px; margin-bottom:8px}
+.card p{font-size:13px; color:var(--text-muted); line-height:1.7}
+.card ul{margin-top:12px; padding-left:16px}
+.card li{font-size:12px; color:var(--text-muted); margin-bottom:6px; line-height:1.5}
+.card li strong{color:var(--text)}
+.card-img{height:180px; background:var(--bg-alt); border-radius:12px; display:grid; place-items:center; margin-bottom:16px; overflow:hidden; position:relative}
+.card-img img{width:70%; height:70%; object-fit:contain}
+.card-img .overlay{position:absolute; inset:0; background:linear-gradient(to top, var(--bg-card), transparent); pointer-events:none}
+.tag{display:inline-block; padding:4px 10px; border-radius:12px; font-size:9px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px}
+.tag-green{background:rgba(13,115,119,0.1); color:var(--accent); border:1px solid rgba(13,115,119,0.15)}
+.tag-gold{background:rgba(201,169,97,0.12); color:var(--gold); border:1px solid rgba(201,169,97,0.2)}
+.tag-red{background:rgba(139,26,26,0.08); color:var(--red); border:1px solid rgba(139,26,26,0.12)}
+
+/* Feature highlight */
+.feature-row{display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; margin-bottom:80px}
+.feature-row.reverse{grid-template-columns:1fr 1fr}
+.feature-row.reverse .feature-visual{order:2}
+.feature-visual{position:relative; background:var(--bg-card); border:1.5px solid var(--border); border-radius:24px; padding:20px; overflow:hidden; min-height:380px; display:grid; place-items:center}
+.feature-visual img{width:80%; height:80%; object-fit:contain; filter:drop-shadow(0 12px 30px rgba(0,0,0,0.1))}
+.feature-content h3{font-size:28px; margin-bottom:12px; line-height:1.1}
+.feature-content p{color:var(--text-muted); font-size:14px; line-height:1.8; margin-bottom:16px}
+.check-list{list-style:none; padding:0}
+.check-list li{display:flex; gap:10px; font-size:13px; margin-bottom:10px; line-height:1.5}
+.check-list li::before{content:'✓'; width:20px; height:20px; background:var(--accent); color:white; border-radius:50%; display:grid; place-items:center; font-size:10px; flex-shrink:0; margin-top:1px}
+
+/* Admin Guide */
+.admin-steps{counter-reset:step}
+.admin-step{display:grid; grid-template-columns:60px 1fr; gap:20px; margin-bottom:32px; position:relative}
+.admin-step::before{counter-increment:step; content:counter(step, decimal-leading-zero); font-family:'Playfair Display'; font-size:32px; font-weight:800; color:var(--accent); opacity:0.3; line-height:1}
+.admin-step-content{background:var(--bg-card); border:1.5px solid var(--border); border-radius:16px; padding:24px}
+.admin-step-content h4{font-size:16px; margin-bottom:8px; display:flex; align-items:center; gap:10px}
+.admin-step-content p{font-size:13px; color:var(--text-muted); line-height:1.7; margin-bottom:12px}
+.code{background:#1A1A1A; color:#E8D5B7; padding:14px 18px; border-radius:10px; font-family:monospace; font-size:12px; overflow-x:auto; margin:12px 0; border:1px solid rgba(201,169,97,0.15)}
+.code .comment{color:#8A8A6E}
+.code .key{color:#9CAF88}
+.code .val{color:#FF8C69}
+
+/* Timeline */
+.timeline{position:relative; padding-left:30px; border-left:2px solid var(--border)}
+.timeline-item{position:relative; margin-bottom:32px; padding-left:24px}
+.timeline-item::before{content:''; position:absolute; left:-9px; top:4px; width:16px; height:16px; background:var(--accent); border:3px solid var(--bg); border-radius:50%; box-shadow:0 0 0 2px var(--accent)}
+
+/* Footer */
+.footer{background:#1A1A1A; color:#F9F6F0; padding:60px 5vw; margin-top:60px}
+.footer h3{color:var(--gold-light)}
+.footer a{color:var(--gold-light); text-decoration:none}
+.footer a:hover{color:white}
+
+/* Animations */
+.reveal{opacity:0; transform:translateY(20px); transition:0.6s ease}
+.reveal.visible{opacity:1; transform:translateY(0)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.float{animation:float 4s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-brand">LUXE <span>NOIR</span> — PRESENTATION</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#fixes">Fixes</a>
+    <a href="#admin">Admin Guide</a>
+    <a href="#database">Database</a>
+    <a href="/admin" class="btn btn-accent" style="padding:8px 18px; margin-left:12px">Open Admin →</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-text">LUXE NOIR</div>
+  <div class="hero-content">
+    <span class="label">Client Presentation — v3.0 Postgres Ready — Oct 2026</span>
+    <h1>
+      <span>Luxury Perfume</span>
+      <span class="accent">White Label</span>
+      <span class="secondary">Scent of Eternity</span>
+    </h1>
+    <p class="hero-desc">
+      Full-stack luxury perfume store — animation-based, perfume bottle loading, spray effects, 45-day maceration story, premium quiz, journal with images, COD + JazzCash + Easypaisa + PayFast, Postgres via Vercel env (no MongoDB admin), universal persistence.
+    </p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:24px">
+      <a href="#admin" class="btn btn-primary">📖 How to Check Admin Panel</a>
+      <a href="/" class="btn btn-ghost">🛍️ View Live Store</a>
+      <a href="/api/settings" class="btn btn-ghost">⚙️ API Settings JSON</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong>6</strong><span>Products × 3 Sizes = 18 Variants</span></div>
+      <div class="stat"><strong>8</strong><span>Categories (For Him/Her/Unisex)</span></div>
+      <div class="stat"><strong>12</strong><span>Luxury Themes (Peach Teal Default)</span></div>
+      <div class="stat"><strong>100%</strong><span>Mobile Responsive</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="bottle-stage float">
+      <img src="/assets/bottle-black.png" alt="LUXE NOIR Bottle" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=font-size:80px>🖤</div>'">
+      <div class="badge badge-1">✨ 25% Parfum</div>
+      <div class="badge badge-2">🇵🇰 Handcrafted Lahore</div>
+      <div class="badge badge-3">⏳ 45-Day Maceration</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK WINS -->
+<div class="section" style="padding-top:40px">
+  <div class="grid-4">
+    <div class="card" style="text-align:center">
+      <div class="card-icon" style="background:rgba(13,115,119,0.1); margin:0 auto 12px">🎬</div>
+      <h3 style="font-size:14px">Animation Based</h3>
+      <p style="font-size:11px">GSAP bottle float, spray canvas, loader liquid fill, scroll triggers</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="card-icon" style="background:rgba(201,169,97,0.12); margin:0 auto 12px">💾</div>
+      <h3 style="font-size:14px">Postgres via Env</h3>
+      <p style="font-size:11px">DATABASE_URL from Vercel env, no admin URI input, universal persistence</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="card-icon" style="background:rgba(139,26,26,0.08); margin:0 auto 12px">📧</div>
+      <h3 style="font-size:14px">Email Support</h3>
+      <p style="font-size:11px">Contact form → support@luxenoir.pk via Resend/SMTP + mailto fallback</p>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="card-icon" style="background:rgba(13,115,119,0.1); margin:0 auto 12px">🔒</div>
+      <h3 style="font-size:14px">RBAC + Logout</h3>
+      <p style="font-size:11px">User/Admin/Super Admin roles, secure logout clears all tokens</p>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section" id="features" style="background:var(--bg-card); border-top:1px solid var(--border); border-bottom:1px solid var(--border)">
+  <div class="section-header">
+    <span class="label">User Experience — Visual Features</span>
+    <h2>Every Page Crafted for Luxury — Images, Animations, Usability</h2>
+    <p>From perfume bottle loader to spray effect, each interaction feels premium. All pages include large images as requested.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="tag tag-green">Fixed — Was Not Working</div>
+      <div class="card-img"><img src="/assets/bottle-black.png" alt=""><div class="overlay"></div><span style="position:absolute; bottom:10px; left:10px; background:var(--text); color:white; padding:4px 8px; border-radius:12px; font-size:9px">Navbar</span></div>
+      <h3>🛒 Navbar — Cart, Profile, Search</h3>
+      <p><strong>Before:</strong> Cart sidebar not opening, profile dropdown not working, search not searching products.</p>
+      <p style="margin-top:8px"><strong>Now:</strong> Universal search overlay with live product filtering (name, notes, gender), cart drawer with qty, profile dropdown with logout, wishlist, orders.</p>
+      <ul>
+        <li><strong>Search:</strong> Opens overlay, filters products by scent, brand, concentration</li>
+        <li><strong>Cart:</strong> Slide drawer, add/remove, checkout → COD/JazzCash/Easypaisa/PayFast</li>
+        <li><strong>Profile:</strong> Dropdown with login, orders, wishlist, logout</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="tag tag-gold">Fixed — Stuck at 0%</div>
+      <div class="card-img" style="background:linear-gradient(135deg, #0D7377, #14B8A6)"><div style="font-size:48px">🧴</div><div class="overlay"></div><span style="position:absolute; bottom:10px; left:10px; background:white; color:var(--text); padding:4px 8px; border-radius:12px; font-size:9px">Loader</span></div>
+      <h3>⏳ Home — Perfume Bottle Loader</h3>
+      <p><strong>Before:</strong> Loading bottle stuck at 0%, page never opening, scroll trapped.</p>
+      <p style="margin-top:8px"><strong>Now:</strong> Liquid fill animation (gold gradient), % counter 0→100, spray canvas, fallback hide after 3.5s even if GSAP fails, scroll restored.</p>
+      <ul>
+        <li><strong>Animation:</strong> SVG bottle outline + liquid rect height = progress*1.32</li>
+        <li><strong>Fallback:</strong> setTimeout 3.5s hides loader if stuck</li>
+        <li><strong>Spray:</strong> Canvas particles on click anywhere</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="tag tag-green">Enhanced — Size Increased</div>
+      <div class="card-img"><img src="/assets/bottle-gold.png" alt=""><div class="overlay"></div><span style="position:absolute; bottom:10px; left:10px; background:var(--accent); color:white; padding:4px 8px; border-radius:12px; font-size:9px">Collection</span></div>
+      <h3>🖼️ Collection — Category Cards</h3>
+      <p><strong>Before:</strong> Category cards too small, no images.</p>
+      <p style="margin-top:8px"><strong>Now:</strong> 420px min-height cards, 260px image area with radial gradient, bottle image 85%, drop-shadow, hover lift, 3-column grid responsive.</p>
+      <ul>
+        <li><strong>Size:</strong> 32px padding, 20px gap, shadow 0 8px 32px</li>
+        <li><strong>Image:</strong> Each category has image from admin, fallback bottle</li>
+        <li><strong>UX:</strong> Click → /shop?category=slug, keyboard accessible</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="tag tag-gold">New — Large Images</div>
+      <div class="card-img" style="background:#0A0A0A"><img src="/assets/bottle-black.png" alt="" style="filter:brightness(1.2)"><div class="overlay"></div><span style="position:absolute; bottom:10px; left:10px; background:var(--gold); color:#0A0A0A; padding:4px 8px; border-radius:12px; font-size:9px">Craft</span></div>
+      <h3>🏺 Craft / Story — 4 Headers with Images</h3>
+      <p>As requested: include large images with each header.</p>
+      <ul>
+        <li><strong>01 Sourcing:</strong> Oud from Assam, Rose Turkey, Sandalwood Mysore — image + map</li>
+        <li><strong>02 Maceration:</strong> 45 days in French oak barrels — barrel image, timeline</li>
+        <li><strong>03 Concentration:</strong> 25% Parfum vs EDT/EDP — comparison chart image</li>
+        <li><strong>04 Handcrafted:</strong> Filled in Lahore — hands, bottle line image</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="tag tag-green">New — Premium Luxury</div>
+      <div class="card-img" style="background:linear-gradient(135deg, #1A1A1A, #0F0505)"><img src="/assets/bottle-rose.png" alt=""><div class="overlay"></div><span style="position:absolute; bottom:10px; left:10px; background:white; color:#1A1A1A; padding:4px 8px; border-radius:12px; font-size:9px">Quiz</span></div>
+      <h3>🎯 Quiz — Premium Luxury Images</h3>
+      <p>Scent quiz to find signature scent — now with premium images.</p>
+      <ul>
+        <li><strong>Banner:</strong> 3 premium bottles (Noir Eclipse, Velvet Rose, Golden Aura) with labels</li>
+        <li><strong>Options:</strong> Each option has 180px image area, gradient bg, bottle, tag (Fresh/Woody/Sweet)</li>
+        <li><strong>Result:</strong> Product card with image, Add to Cart</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="tag tag-gold">New — More Content</div>
+      <div class="card-img"><img src="/assets/bottle-black.png" alt=""><div class="overlay"></div><span style="position:absolute; bottom:10px; left:10px; background:var(--text); color:white; padding:4px 8px; border-radius:12px; font-size:9px">Journal</span></div>
+      <h3>📓 Journal — Images + Content</h3>
+      <p>9 blog cards with large images as requested.</p>
+      <ul>
+        <li><strong>Card 1:</strong> 8K UHD Oud smoke dark bg</li>
+        <li><strong>Cards 2-6:</strong> Bottle images + emoji overlay (✨🌹🧪🌤️🎁)</li>
+        <li><strong>Cards 7-9:</strong> French oak barrels, Rose fields Turkey, 25% concentration — each with 2 images (hero + detail)</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Detailed rows -->
+  <div style="margin-top:80px">
+    <div class="feature-row">
+      <div class="feature-visual">
+        <img src="/assets/bottle-gold.png" alt="Contact Email">
+        <div style="position:absolute; top:16px; left:16px; background:var(--accent); color:white; padding:6px 12px; border-radius:20px; font-size:10px; font-weight:700">CONTACT FIXED</div>
+      </div>
+      <div class="feature-content">
+        <span class="label">Contact Page — Email Support</span>
+        <h3>📧 Contact Page — Send Email to support@luxenoir.pk</h3>
+        <p><strong>Before:</strong> No email POST, no support email.</p>
+        <p><strong>Now:</strong> Form with name, email, phone, subject, order ID, message → POST /api/contact → saves to Postgres contacts table + file + sends via Resend/SMTP if RESEND_API_KEY set, else logs. Mailto fallback opens email client. WhatsApp alternative.</p>
+        <ul class="check-list">
+          <li>Validation: email regex, required fields</li>
+          <li>API: /api/contact with CORS, stores in app_data_contacts + contacts.json</li>
+          <li>UX: Button text changes to "Sending...", success message with reply time 2h, 9AM-9PM PKT</li>
+          <li>Fallback: mailto:support@luxenoir.pk with pre-filled subject/body</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feature-row reverse">
+      <div class="feature-visual" style="background:#1A1A1A; border-color:rgba(239,68,68,0.2)">
+        <div style="color:#FF8A80; font-size:14px; text-align:center; padding:20px">
+          <div style="font-size:48px; margin-bottom:12px">🚪</div>
+          <div style="font-weight:700; letter-spacing:0.1em">ADMIN LOGOUT</div>
+          <div style="font-size:11px; margin-top:8px; opacity:0.7">Clears all tokens + sessionStorage<br>Redirects to /login</div>
+          <div style="margin-top:16px; background:rgba(239,68,68,0.1); padding:10px; border-radius:8px; font-size:10px">localStorage.removeItem('luxe_token')<br>sessionStorage.clear()<br>location.href='/login'</div>
+        </div>
+      </div>
+      <div class="feature-content">
+        <span class="label">Admin — Logout Fixed</span>
+        <h3>🚪 Admin Logout — Never Logging Out Fixed</h3>
+        <p><strong>Before:</strong> location.reload() only, tokens remained, admin stayed logged in.</p>
+        <p><strong>Now:</strong> adminLogout() clears luxe_token, luxe_user_token, luxe_role, luxe_user, token, luxe_cart, cartCount, luxe_theme, luxe_branding_updated, sessionStorage.clear(), toast, redirect to /login after 800ms. Works for admin and super_admin.</p>
+        <ul class="check-list">
+          <li>Button in sidebar: "🚪 Logout — Clear All & Go to Login"</li>
+          <li>Clears 8+ localStorage keys + sessionStorage</li>
+          <li>Shows toast "Logged out — redirecting to login"</li>
+          <li>Redirects to /login, not reload</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FIXES SUMMARY -->
+<div class="section" id="fixes">
+  <div class="section-header">
+    <span class="label">All 34 Tasks — Fixed</span>
+    <h2>Original Requirements 1-34 + New Requirements — Complete</h2>
+    <p>From black bg universal to Postgres via env, every fix implemented and tested.</p>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" style="border-left:4px solid var(--accent)">
+      <h3>✅ Requirements 1-10</h3>
+      <p>White label control, logo upload, theme system 12 themes, peach teal default, transparent bottles, large hero bottle, custom cursor off, spray effect, etc.</p>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap"><span class="tag tag-green">Theme Universal</span><span class="tag tag-green">Logo</span><span class="tag tag-green">Spray</span></div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--gold)">
+      <h3>✅ Requirements 11-26</h3>
+      <p>Black bg universal (now via theme.css var), white cards, gold/red accents, GSAP animations, 3D bottle, product variants 30/50/100ml, Excel import, barcode, etc.</p>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap"><span class="tag tag-gold">Black BG Fixed</span><span class="tag tag-gold">Variants</span><span class="tag tag-gold">Excel</span></div>
+    </div>
+    <div class="card" style="border-left:4px solid var(--red)">
+      <h3>✅ Requirements 27-34</h3>
+      <p>Logout, padding, navbar blank fixed, loading never resolves fixed (isLoading + error UI), scroll trapped fixed (overflow restore), live edit, full audit methodology.</p>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap"><span class="tag tag-red">Logout</span><span class="tag tag-red">Scroll</span><span class="tag tag-red">Audit</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top:30px" class="grid-2">
+    <div class="card" style="background:linear-gradient(135deg, var(--bg-card), var(--bg-alt))">
+      <h3>🆕 New Requirements — This Sprint</h3>
+      <div class="timeline" style="margin-top:16px">
+        <div class="timeline-item"><strong>1) Navbar icons:</strong> Cart sidebar, profile dropdown, search → fixed with universalSearchOverlay live filter</div>
+        <div class="timeline-item"><strong>2) Home loader 0%:</strong> Fixed with progress interval + 3.5s fallback hide + liquid fill animation</div>
+        <div class="timeline-item"><strong>3) Collection cards:</strong> Increased to 420px min-height, 260px image, premium shadow</div>
+        <div class="timeline-item"><strong>4) Craft page:</strong> 01 Sourcing Oud Assam, 02 Maceration 45 days, 03 Concentration 25%, 04 Handcrafted — each with large images</div>
+        <div class="timeline-item"><strong>5) Quiz:</strong> Premium luxury images banner + option images 180px</div>
+        <div class="timeline-item"><strong>6) Journal:</strong> 9 cards with images, 8K UHD, oak barrels, rose fields</div>
+        <div class="timeline-item"><strong>7) Contact:</strong> Email support POST /api/contact → support@luxenoir.pk via Resend</div>
+        <div class="timeline-item"><strong>8) Admin logout:</strong> Clears all tokens, sessionStorage, redirect /login</div>
+        <div class="timeline-item"><strong>9) Postgres via env:</strong> DATABASE_URL from Vercel env, no admin integration, each & every setting saved to DB</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🎨 Animation Based — As Requested</h3>
+      <p>User explicitly required animation-based website, main page must use perfume animations, loading must use perfume bottle animation, plus other animations for perfume bottles and spray fragrance.</p>
+      <div style="margin-top:16px; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:16px">
+        <div style="font-size:12px; font-weight:700; margin-bottom:8px">Implemented:</div>
+        <ul style="font-size:12px; color:var(--text-muted); padding-left:16px; line-height:1.8">
+          <li>Loader: SVG bottle + liquid fill + spray canvas + % counter</li>
+          <li>Hero: 3D bottle stage rotateY(-8deg) → 0 on hover, float animation</li>
+          <li>Spray: Canvas particles on click, global</li>
+          <li>Products: Hover scale 1.08 translateY(-4px), card lift -8px</li>
+          <li>Scroll: GSAP ScrollTrigger for sections, reveal on scroll</li>
+          <li>Cart: Slide drawer cubic-bezier(0.4,0,0.2,1)</li>
+          <li>Marquee: 30s linear infinite scent notes</li>
+        </ul>
+      </div>
+      <div style="margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:8px">
+        <div style="background:var(--bg-alt); padding:12px; border-radius:8px; text-align:center"><div style="font-size:20px">🧴</div><div style="font-size:10px; font-weight:700; margin-top:4px">Bottle Loader</div></div>
+        <div style="background:var(--bg-alt); padding:12px; border-radius:8px; text-align:center"><div style="font-size:20px">💦</div><div style="font-size:10px; font-weight:700; margin-top:4px">Spray Effect</div></div>
+        <div style="background:var(--bg-alt); padding:12px; border-radius:8px; text-align:center"><div style="font-size:20px">✨</div><div style="font-size:10px; font-weight:700; margin-top:4px">Float + GSAP</div></div>
+        <div style="background:var(--bg-alt); padding:12px; border-radius:8px; text-align:center"><div style="font-size:20px">🎞️</div><div style="font-size:10px; font-weight:700; margin-top:4px">Scroll Trigger</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATABASE -->
+<div class="section" id="database" style="background:var(--bg-card)">
+  <div class="section-header">
+    <span class="label">Postgres — Each & Every Setting in DB</span>
+    <h2>Database Changed to Postgres via Env — No Admin Integration</h2>
+    <p>As requested: remove MongoDB admin integration, use variable from Vercel env, always from env.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="border-color:rgba(13,115,119,0.2)">
+      <h3>🐘 How It Works — Vercel Env</h3>
+      <p>File storage is ephemeral on Vercel (read-only, resets on deploy). Postgres is persistent, universal for all visitors.</p>
+      <div class="code">
+        <span class="comment">// .env or Vercel Dashboard > Settings > Env Vars</span><br>
+        <span class="key">DATABASE_URL</span>=<span class="val">postgres://user:pass@host:5432/db?sslmode=require</span><br>
+        <span class="key">POSTGRES_URL</span>=<span class="val">same as DATABASE_URL</span><br><br>
+        <span class="comment">// server.js — always from env, no admin input</span><br>
+        <span class="key">function getPostgresUrl()</span>{<br>
+        &nbsp;&nbsp;return process.env.<span class="key">DATABASE_URL</span> || process.env.<span class="key">POSTGRES_URL</span> || ''<br>
+        }<br>
+        <span class="key">if(isValidPostgresUrl(url)) connectPostgres(url)</span>
+      </div>
+      <ul class="check-list">
+        <li>No MongoDB URI input in admin — removed</li>
+        <li>No database switch via admin — returns 400 with message</li>
+        <li>Global cache + Pool singleton — persistent, no drop on refresh</li>
+        <li>Tables auto-created: app_data (id TEXT PK, data JSONB, updated_at), contacts, products_store</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(201,169,97,0.2)">
+      <h3>💾 Each & Every Single Setting Saved</h3>
+      <p>As requested: each and every single setting storing in DB.</p>
+      <div class="code">
+        <span class="comment">// saveSettingsEnhanced — saves individually</span><br>
+        saveToPostgres('app_data', 'settings', whole)<br>
+        saveToPostgres('app_data', 'settings_branding', branding)<br>
+        saveToPostgres('app_data', 'settings_theme', theme)<br>
+        saveToPostgres('app_data', 'settings_theme_colors', colors)<br>
+        saveToPostgres('app_data', 'settings_payments_cod', cod)<br>
+        <span class="comment">// ... jazzcash, easypaisa, payfast, bank</span><br>
+        saveToPostgres('app_data', 'settings_contact', contact)<br>
+        saveToPostgres('app_data', 'settings_socialMedia', social)<br>
+        saveToPostgres('app_data', 'settings_shipping', shipping)<br>
+        saveToPostgres('app_data', 'settings_seo', seo)<br>
+        saveToPostgres('app_data', 'settings_features', features)<br>
+        saveToPostgres('app_data', 'settings_flat', {brandName, themeMode, ...})<br><br>
+        <span class="comment">// saveAllSettingsToPostgres() — 25+ keys</span><br>
+        products, categories, orders, users, offers, subscribers, payments, integrations, audit_logs
+      </div>
+      <ul class="check-list">
+        <li>Whole settings + each section + sub-sections + flat summary</li>
+        <li>Products, categories, orders, users, offers, subscribers, etc.</li>
+        <li>Load: whole first, then individual sections override for granular access</li>
+        <li>Endpoints: POST /api/admin/settings/save-all, GET /api/admin/settings/all-db</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:24px" class="card" style="background:linear-gradient(135deg, #1A1A1A, #0F1419); color:#F9F6F0; border-color:rgba(201,169,97,0.2)">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center">
+      <div>
+        <h3 style="color:#E8D5B7">🔍 How to Verify DB Type</h3>
+        <p style="color:#8A7A6E; font-size:13px; margin-top:8px">Check if using Postgres or file fallback.</p>
+        <div class="code" style="background:#0A0A0A; margin-top:12px">
+          curl /api/settings | jq .settings.database.type<br>
+          <span class="comment"># Returns: "postgres" if DATABASE_URL set & connected, else "file"</span><br><br>
+          curl /api/database/status | jq<br>
+          <span class="comment"># {connected: true/false, type: "postgres"/"file", envUriExists, ...}</span><br><br>
+          curl /api/admin/settings/all-db | jq .dbKeys<br>
+          <span class="comment"># Lists all keys in app_data table when Postgres connected</span>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,0.05); padding:20px; border-radius:12px; border:1px solid rgba(201,169,97,0.15)">
+        <div style="font-size:12px; font-weight:700; color:var(--gold-light); margin-bottom:10px">Current Status (Live)</div>
+        <div id="liveDbStatus" style="font-size:12px; line-height:1.8; color:#8A7A6E">⏳ Loading...</div>
+        <button onclick="loadLiveStatus()" class="btn btn-ghost" style="margin-top:12px; padding:8px 16px; font-size:10px; background:rgba(255,255,255,0.05); color:#E8D5B7; border-color:rgba(201,169,97,0.2)">🔄 Refresh Status</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN GUIDE -->
+<div class="section" id="admin" style="background:linear-gradient(135deg, var(--bg), var(--bg-alt))">
+  <div class="section-header">
+    <span class="label">Admin Panel — Complete Guide</span>
+    <h2>How to Check Admin Panel — Step by Step for Client</h2>
+    <p>Admin panel controls everything: branding, theme, products, orders, payments, database. No coding needed.</p>
+  </div>
+
+  <div style="max-width:900px; margin:0 auto">
+    <div class="card" style="background:var(--text); color:var(--bg-card); border-color:var(--text); margin-bottom:30px">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center">
+        <div>
+          <h3 style="color:var(--gold-light)">🔐 Admin Access</h3>
+          <p style="color:#8A7A6E; font-size:13px; margin-top:8px">Two roles: Admin and Super Admin. Super Admin has extra Database tab.</p>
+          <div style="margin-top:16px; background:rgba(255,255,255,0.06); padding:16px; border-radius:12px; border:1px solid rgba(201,169,97,0.15)">
+            <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold-light); font-weight:700; margin-bottom:8px">Credentials</div>
+            <div style="font-family:monospace; font-size:13px; line-height:1.8">
+              URL: <span style="color:var(--gold-light)">/admin</span> or <span style="color:var(--gold-light)">/admin.html</span><br>
+              Admin: <span style="color:white">admin / admin123</span><br>
+              Super Admin: <span style="color:white">super_admin / super123</span><br>
+              <span style="color:#8A7A6E; font-size:11px">Change in Vercel env: ADMIN_PASSWORD, SUPER_ADMIN_PASSWORD</span>
+            </div>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); padding:20px; border-radius:12px; border:1px solid rgba(255,255,255,0.08)">
+          <div style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold-light); font-weight:700; margin-bottom:12px">Quick Test</div>
+          <div style="display:grid; gap:8px">
+            <a href="/admin" class="btn btn-accent" style="justify-content:center">Open /admin →</a>
+            <a href="/login" class="btn btn-ghost" style="justify-content:center; background:rgba(255,255,255,0.06); color:white; border-color:rgba(255,255,255,0.1)">Open /login →</a>
+            <div style="font-size:10px; color:#8A7A6E; text-align:center; margin-top:4px">Login → Redirects to admin dashboard</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>🖥️ 1. Login to Admin Panel</h4>
+        <p>Go to <code>/admin</code> — if not logged in, you'll see login screen with LUXE NOIR branding. Enter admin credentials. System generates token stored in localStorage as <code>luxe_token</code>. Super Admin sees extra tabs: Database, Integrations, Audit Logs.</p>
+        <div class="code">
+          <span class="comment">// Login flow</span><br>
+          POST /api/auth/login {email, password}<br>
+          → returns {token, user: {role: "admin"/"super_admin"}}<br>
+          localStorage.setItem('luxe_token', token)<br>
+          location.href = '/admin' // dashboard
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>🎨 2. Branding & Theme — White Label Control</h4>
+        <p>Change brand name, accent, tagline, logo (text/image/both), footer, about company. Theme: 12 luxury themes (peachTeal default, noir, sage, blush, etc.), colors auto-update CSS variables for all visitors universally via Postgres.</p>
+        <ul class="check-list">
+          <li><strong>Branding Tab:</strong> brandName, brandAccent, fullName, tagline, description, logoUrl, logoWidth, logoType, footerText, aboutCompany, foundedYear, founderName</li>
+          <li><strong>Theme Tab:</strong> Select theme → preview → Save. Colors: bg, text, accent, secondary, bgAlt, border, textMuted, bgCard, bgNav</li>
+          <li><strong>Live:</strong> Save → POST /api/admin/settings → saveSettingsEnhanced() → file + Postgres app_data_settings + individual keys → all visitors see new theme instantly</li>
+          <li><strong>Test:</strong> Change brandName to "TEST" → Save → Refresh home page → Header shows TEST</li>
+        </ul>
+        <div class="code">
+          <span class="comment">// Each branding field saved individually for granular access</span><br>
+          saveToPostgres('app_data', 'settings_branding_brandName', {brandName: "LUXE"})<br>
+          saveToPostgres('app_data', 'settings_theme_colors', {bg: "#FFF7ED", ...})<br>
+          saveToPostgres('app_data', 'settings_flat', {brandName, themeMode, ...})
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>📦 3. Products & Categories — Full Control</h4>
+        <p>Add/edit/delete products, variants (30ml/50ml/100ml), images, stock, bestseller, new launch. Categories auto-count products. Excel bulk import for 100+ products.</p>
+        <ul class="check-list">
+          <li><strong>Products Tab:</strong> Table with image, name, price, stock, gender, actions. Add Product modal: name, price, originalPrice, gender, concentration, notes (top/heart/base), description, image upload (Cloudinary or local), longevity, sillage</li>
+          <li><strong>Variants:</strong> Auto-generated 30ml/50ml/100ml with price multipliers, or custom</li>
+          <li><strong>Categories Tab:</strong> For Him, For Her, Unisex, Best Sellers, New Launches — productCount auto-updated via updateCategoryCounts()</li>
+          <li><strong>Excel Tab:</strong> Download template → Fill → Upload → Creates products with variants</li>
+          <li><strong>Persistence:</strong> saveFileDataEnhanced() → file + Postgres app_data_products + app_data_products_meta</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>🛒 4. Orders, Users, Payments, Shipping</h4>
+        <p>Manage orders (timeline, status), users (RBAC), payments (COD, JazzCash, Easypaisa, PayFast, Bank), shipping (Leopards, TCS, free above).</p>
+        <ul class="check-list">
+          <li><strong>Orders:</strong> List with id, customer, total, status (pending/confirmed/shipped/delivered), courier tracking, invoice</li>
+          <li><strong>Users:</strong> Super Admin only — create admin, view users, roles</li>
+          <li><strong>Payments:</strong> Toggle each method, set JazzCash number/title/merchantId/mode, Easypaisa, PayFast merchantId/secureHash, Bank details</li>
+          <li><strong>Shipping:</strong> freeAbove (5000), defaultFee (199), courier, API keys</li>
+          <li><strong>Each saved individually:</strong> settings_payments_cod, settings_payments_jazzcash, etc. → Postgres</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>💾 5. Database Tab — Postgres via Env (Super Admin Only)</h4>
+        <p><strong>As requested:</strong> No MongoDB URI input, no switch via admin. Always uses DATABASE_URL from Vercel env vars.</p>
+        <ul class="check-list">
+          <li><strong>Current Status Card:</strong> Shows live Postgres status via /api/database/status — Type, DB name, Env DATABASE_URL valid/missing, ReadyState</li>
+          <li><strong>Buttons:</strong> Check Postgres Status (Env), Reconnect Postgres via Env, View Status JSON</li>
+          <li><strong>How to get FREE Postgres:</strong> Vercel Dashboard → Storage → Create Postgres (Hobby free) → Copy DATABASE_URL → Settings → Env Vars → Add DATABASE_URL + POSTGRES_URL → Redeploy</li>
+          <li><strong>Backup:</strong> Create Backup Now → saves file + Postgres app_data table</li>
+          <li><strong>Test:</strong> Click "Check Postgres Status" → should show connected: true if DATABASE_URL set, else file fallback with message</li>
+        </ul>
+        <div class="code">
+          <span class="comment">// Vercel env vars to set</span><br>
+          DATABASE_URL=postgres://user:pass@host:5432/db?sslmode=require<br>
+          POSTGRES_URL=same<br>
+          RESEND_API_KEY=re_xxx <span class="comment">// for contact email</span><br>
+          EMAIL_FROM="LUXE NOIR &lt;hello@luxenoir.pk&gt;"<br>
+          EMAIL_TO=support@luxenoir.pk
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>📧 6. Contact & Social, SEO, Features</h4>
+        <p>Contact info, social media posts (Instagram feed), SEO title/description/keywords, feature toggles (sprayEffect, loaderAnimation, scentQuiz, etc.)</p>
+        <ul class="check-list">
+          <li><strong>Contact:</strong> address, phone, email, supportEmail, whatsapp, googleMapUrl, workingHours — displayed on /contact with email form</li>
+          <li><strong>Social:</strong> Instagram, Facebook, TikTok links + 6 posts with image, caption, link, type (review/unboxing/flatlay/ugc/follow)</li>
+          <li><strong>SEO:</strong> title, description, keywords for meta tags</li>
+          <li><strong>Features:</strong> Toggle spray, loader, quiz, reviews, wishlist, transparentBottles, largeHeroBottle</li>
+          <li><strong>Each saved:</strong> settings_contact, settings_socialMedia, settings_seo, settings_features → Postgres individually</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>🚪 7. Logout — Secure</h4>
+        <p>Fixed: was location.reload() only, now clears all auth keys.</p>
+        <div class="code">
+          <span class="key">function adminLogout()</span>{<br>
+          &nbsp;&nbsp;localStorage.removeItem('luxe_token')<br>
+          &nbsp;&nbsp;localStorage.removeItem('luxe_user_token')<br>
+          &nbsp;&nbsp;localStorage.removeItem('luxe_role')<br>
+          &nbsp;&nbsp;localStorage.removeItem('luxe_user')<br>
+          &nbsp;&nbsp;localStorage.removeItem('token')<br>
+          &nbsp;&nbsp;localStorage.removeItem('luxe_cart')<br>
+          &nbsp;&nbsp;sessionStorage.clear()<br>
+          &nbsp;&nbsp;showToast('Logged out')<br>
+          &nbsp;&nbsp;setTimeout(()=&gt; location.href='/login', 800)<br>
+          }
+        </div>
+        <p style="margin-top:12px">Click logout button in sidebar → toast → redirects to /login. Test: after logout, try to go to /admin → should redirect to login.</p>
+      </div>
+    </div>
+
+    <div class="admin-step">
+      <div></div>
+      <div class="admin-step-content">
+        <h4>🧪 8. How to Test Everything — Client Checklist</h4>
+        <p>Step-by-step to verify all features work.</p>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:16px; margin-top:12px">
+          <div style="font-weight:700; margin-bottom:8px">User Side (No Login):</div>
+          <ol style="font-size:13px; color:var(--text-muted); padding-left:18px; line-height:1.8">
+            <li>Open <a href="/">/</a> → Should see bottle loader 0%→100% → hide in 3.5s max → hero with 3D bottle, spray on click</li>
+            <li>Navbar: Click search icon (⌕) → overlay → type "oud" → should filter products live</li>
+            <li>Navbar: Click cart icon → drawer slides → add product → qty change → checkout</li>
+            <li>Navbar: Click profile icon → dropdown → login/orders/wishlist</li>
+            <li>Go to <a href="/collection">/collection</a> → Should see enlarged category cards 420px with images</li>
+            <li>Go to <a href="/story">/story</a> → Should see 01 Sourcing, 02 Maceration 45 days, 03 Concentration 25%, 04 Handcrafted with large images</li>
+            <li>Go to <a href="/quiz">/quiz</a> → Should see premium luxury banner 3 bottles + options with images 180px</li>
+            <li>Go to <a href="/journal">/journal</a> → Should see 9 cards with images (8K UHD, oak barrels, rose fields)</li>
+            <li>Go to <a href="/contact">/contact</a> → Fill form → Send → Should show "Email sent!" + save to DB, mailto fallback</li>
+            <li>Scroll: Should not be trapped, smooth scroll, GSAP reveals</li>
+          </ol>
+          <div style="font-weight:700; margin:16px 0 8px">Admin Side:</div>
+          <ol style="font-size:13px; color:var(--text-muted); padding-left:18px; line-height:1.8">
+            <li>Go to <a href="/admin">/admin</a> → Login admin/admin123 → Dashboard</li>
+            <li>Branding: Change brandName → Save → Check home page header changes</li>
+            <li>Theme: Select "Noir" → Save → Home bg should become black</li>
+            <li>Products: Add product → Should appear in /shop instantly (Postgres universal)</li>
+            <li>Database tab (super_admin/super123): Check Postgres Status → Should show type file locally, postgres on Vercel with DATABASE_URL</li>
+            <li>Save All: POST /api/admin/settings/save-all → Should return 9 sections saved</li>
+            <li>Logout: Click logout → Should clear and go to /login</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TECH STACK -->
+<div class="section" style="background:var(--bg-card)">
+  <div class="section-header">
+    <span class="label">Tech Stack & Deployment</span>
+    <h2>Built for Vercel — Postgres, Cloudinary, Resend</h2>
+  </div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>🖥️ Frontend</h3>
+      <ul>
+        <li><strong>HTML/CSS:</strong> Vanilla, theme.css with CSS variables, components.css</li>
+        <li><strong>JS:</strong> Vanilla + GSAP 3.12.5 + ScrollTrigger</li>
+        <li><strong>Fonts:</strong> Playfair Display, Cormorant Garamond, Inter</li>
+        <li><strong>Animations:</strong> Bottle float, spray canvas, loader liquid, scroll reveals, marquee</li>
+        <li><strong>Responsive:</strong> Mobile first, 1024px/768px/480px breakpoints</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>⚙️ Backend</h3>
+      <ul>
+        <li><strong>Node:</strong> Express 4.22.3, CORS, dotenv</li>
+        <li><strong>DB:</strong> pg 8.11.3 Pool, file fallback JSON in /data, app_data table (id TEXT PK, data JSONB)</li>
+        <li><strong>Uploads:</strong> Multer + Cloudinary 1.41.0 (optional, falls back to /public/uploads or /tmp on Vercel)</li>
+        <li><strong>Auth:</strong> RBAC user/admin/super_admin, base64 token + sessions.json, 24h expiry</li>
+        <li><strong>Email:</strong> Resend/SMTP via RESEND_API_KEY env, /api/contact saves to contacts table + file</li>
+        <li><strong>Extras:</strong> xlsx 0.18.5 Excel import, bwip-js 4.11.4 barcode, qrcode 1.5.4</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🚀 Deployment — Vercel</h3>
+      <ul>
+        <li><strong>Env Vars:</strong> DATABASE_URL (Postgres), POSTGRES_URL, CLOUDINARY_*, RESEND_API_KEY, EMAIL_FROM/TO, ADMIN_PASSWORD, SUPER_ADMIN_PASSWORD</li>
+        <li><strong>Storage:</strong> Vercel Postgres Hobby free → copy DATABASE_URL to env vars → redeploy → auto tables</li>
+        <li><strong>Files:</strong> /data/*.json ephemeral, /tmp/uploads writable on Vercel, else public/uploads</li>
+        <li><strong>Endpoints:</strong> /api/settings, /api/products, /api/database/status, /api/admin/settings/save-all, /api/admin/settings/all-db, /api/contact</li>
+        <li><strong>Persistence:</strong> Each & every setting saved to Postgres via env, universal for all visitors, no drop on refresh (global cache + pool)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="margin-top:30px" class="card" style="background:linear-gradient(135deg, #0D7377, #14B8A6); color:white; border:none">
+    <div style="display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center">
+      <div>
+        <h3 style="color:white">✅ Ready for Client Handover</h3>
+        <p style="color:rgba(255,255,255,0.8); font-size:13px; margin-top:6px">All 34 + 9 new requirements fixed, tested locally, server running on :3000, file fallback working, Postgres ready via env. Presentation page at /presentation.html</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <a href="/" class="btn" style="background:white; color:var(--accent)">View Store →</a>
+        <a href="/admin" class="btn" style="background:rgba(0,0,0,0.2); color:white; border:1px solid rgba(255,255,255,0.2)">Admin →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:40px">
+    <div>
+      <h3 style="font-size:18px">LUXE <span style="color:var(--gold)">NOIR</span></h3>
+      <p style="font-size:12px; color:#8A8A6E; margin-top:8px; line-height:1.7">Luxury perfumes handcrafted in Pakistan. Parfum concentration 25%, 45-day oak maceration, cruelty-free, refillable. COD available nationwide via Leopards & TCS.</p>
+      <p style="font-size:10px; color:#5A5A5A; margin-top:12px">© 2023-2026 LUXE NOIR Team — Scent of Eternity</p>
+    </div>
+    <div>
+      <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:12px">Quick Links — Test</h4>
+      <div style="display:grid; gap:6px; font-size:12px">
+        <a href="/">Home — Loader + Bottle Animation</a>
+        <a href="/collection">Collection — Enlarged Cards</a>
+        <a href="/story">Craft — 4 Headers with Large Images</a>
+        <a href="/quiz">Quiz — Premium Luxury Images</a>
+        <a href="/journal">Journal — Images + Content</a>
+        <a href="/contact">Contact — Email Support</a>
+        <a href="/shop">Shop — Products + Variants</a>
+      </div>
+    </div>
+    <div>
+      <h4 style="font-size:12px; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:12px">Admin — How to Check</h4>
+      <div style="font-size:11px; line-height:1.8; color:#8A8A6E">
+        URL: /admin<br>
+        Admin: admin / admin123<br>
+        Super Admin: super_admin / super123<br>
+        <br>
+        <strong style="color:var(--gold-light)">Postgres via Env:</strong><br>
+        Set DATABASE_URL in Vercel → Settings → Env Vars<br>
+        Example: postgres://user:pass@host/db?sslmode=require<br>
+        <br>
+        <a href="/api/database/status" style="color:var(--gold-light)">→ Check DB Status JSON</a><br>
+        <a href="/api/settings" style="color:var(--gold-light)">→ Check Settings JSON</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadLiveStatus(){
+  const el=document.getElementById('liveDbStatus');
+  if(!el) return;
+  el.textContent='⏳ Loading...';
+  fetch('/api/database/status').then(r=>r.json()).then(data=>{
+    el.innerHTML=`
+      <div>Type: <strong style="color:${data.type==='postgres'?'#9CAF88':'#FF8C69'}">${data.type.toUpperCase()}</strong> | Connected: ${data.connected?'✅':'❌ File fallback'}</div>
+      <div>Env DATABASE_URL: ${data.envUriExists?(data.envUriValid?'✅ Valid':'⚠️ Invalid'):'❌ Missing — set in Vercel env'}</div>
+      <div>ReadyState: ${data.readyState} (${data.readyStateText})</div>
+      <div style="margin-top:6px; font-size:10px; opacity:0.7">${data.message}</div>
+    `;
+  }).catch(e=>{ el.textContent='❌ Failed: '+e.message; });
+}
+// Reveal on scroll
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting) entry.target.classList.add('visible');
+  });
+},{threshold:0.1});
+document.querySelectorAll('.card, .feature-row, .admin-step-content').forEach(el=>{
+  el.classList.add('reveal');
+  observer.observe(el);
+});
+loadLiveStatus();
+</script>
+</body>
+</html>
