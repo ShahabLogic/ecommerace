@@ -10,6 +10,7 @@
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
 <script src="/branding.js?v=1-universal"></script>
+<script src="/toaster.js?v=1-premium"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 
@@ -483,9 +484,9 @@ async function processPayment(){
       const res=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer:{name,phone,address:address+', '+city}, items:cart, total, paymentMethod:'COD'})});
       const data=await res.json();
       loader.style.display='none';
-      alert(`✅ Order Placed!\n\nOrder ID: ${data.order.id}\nTracking: ${data.order.trackingId}\n\nWe will call you at ${phone} for confirmation.\nPay Rs. ${total.toLocaleString()} on delivery via Leopards.`); 
+      if(window.LUXE_TOAST){ LUXE_TOAST.order(`Order Placed! #${data.order.id}`, `Tracking: ${data.order.trackingId} — We will call you at ${phone}. Pay Rs. ${total.toLocaleString()} on delivery via Leopards.`, {duration:6000}); } else { alert(`✅ Order Placed!\n\nOrder ID: ${data.order.id}\nTracking: ${data.order.trackingId}\n\nWe will call you at ${phone} for confirmation.\nPay Rs. ${total.toLocaleString()} on delivery via Leopards.`); }
       localStorage.removeItem('luxe_cart');
-      location.href='/';
+      setTimeout(()=> location.href='/', 1200);
     }
     else if(selectedMethod==='JazzCash'){
       document.getElementById('loaderText').textContent='Initiating JazzCash...';

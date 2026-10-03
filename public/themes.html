@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Themes — 32 Premium Palettes — LUXE NOIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/theme.css?v=32-themes">
+<link rel="stylesheet" href="/shadcn-theme.css?v=32-themes">
+<link rel="stylesheet" href="/components.css?v=32-themes">
+<script src="/theme.js?v=32-themes"></script>
+<script src="/navbar.js?v=32-themes"></script>
+<script src="/branding.js?v=32-themes"></script>
+<script src="/toaster.js?v=32-themes"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--color-bg); color:var(--color-text); font-family:'Inter',sans-serif; line-height:1.6}
+.section{padding:100px 5vw 60px}
+.hero{padding:40px 0 20px; text-align:center; max-width:900px; margin:0 auto}
+.hero h1{font-family:'Playfair Display'; font-size:clamp(32px,5vw,56px); line-height:0.95; margin-bottom:16px}
+.hero p{color:var(--color-text-muted); font-size:14px; line-height:1.7}
+.grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:40px}
+@media(max-width:900px){.grid{grid-template-columns:1fr} .section{padding:80px 4vw 40px}}
+.theme-card{background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:20px; overflow:hidden; transition:0.4s; cursor:pointer}
+.theme-card:hover{transform:translateY(-6px); box-shadow:0 20px 50px var(--color-shadow); border-color:var(--color-accent)}
+.theme-preview{height:120px; display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:0; position:relative}
+.theme-preview div{height:100%}
+.theme-info{padding:18px}
+.theme-info h3{font-family:'Playfair Display'; font-size:16px; margin-bottom:6px; line-height:1.2}
+.theme-info p{font-size:11px; color:var(--color-text-muted); line-height:1.5; margin-bottom:10px; min-height:32px}
+.theme-meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.swatch{width:18px; height:18px; border-radius:50%; border:1.5px solid rgba(0,0,0,0.1); display:inline-block; box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+.btn{padding:8px 14px; border-radius:20px; font-size:10px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; border:1.5px solid var(--color-border); background:var(--color-bg-card); color:var(--color-text); transition:0.3s}
+.btn-primary{background:var(--color-text); color:var(--color-bg-card); border-color:var(--color-text)}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary:hover{background:var(--color-accent); border-color:var(--color-accent); color:white}
+.tag{font-size:9px; padding:4px 8px; border-radius:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; display:inline-block}
+.tag-light{background:rgba(13,115,119,0.1); color:#0D7377; border:1px solid rgba(13,115,119,0.15)}
+.tag-dark{background:#0B1F3A; color:white; border:1px solid #0B1F3A}
+.tag-premium{background:linear-gradient(135deg, #C9A961, #E8D5B7); color:#0A0A0A}
+</style>
+</head>
+<body>
+<div class="section">
+  <div class="hero">
+    <div style="font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--color-accent); font-weight:700; margin-bottom:12px">32 Premium Themes — Beige, Black, Navy, Royal Blue, White, Dusty Pink</div>
+    <h1>🎨 Theme Palettes — <span style="color:var(--color-accent)">10 Premium + 10 Dark</span> + 12 Original</h1>
+    <p>Curated with beige, black, navy blue, royal blue, white, dusty pink and complementary tones. Each palette includes usage roles so you can apply them directly. Dark-mode counterparts included. Click any theme to apply instantly — saved to Postgres via env, universal for all visitors. Premium toaster shows notification.</p>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Explore 32 Themes →</button>
+      <button class="btn" onclick="LUXE_TOAST.success('Cart Updated', {message:'3 items • Rs. 12,500'});">Test Cart Toaster 👜</button>
+      <button class="btn" onclick="LUXE_TOAST.order('Order #1234 Confirmed', {message:'Shipped via Leopards — Tracking: L123'});">Test Order Toaster 📦</button>
+      <button class="btn" onclick="LUXE_TOAST.error('Payment Failed — Try JazzCash');">Test Error Toaster</button>
+    </div>
+    <div style="margin-top:20px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap">
+      <span class="tag tag-light">60/30/10 Rule</span>
+      <span class="tag tag-premium">Royal Blue = CTA Only</span>
+      <span class="tag tag-light">Dusty Pink = Luxury Signal</span>
+      <span class="tag tag-light">Beige = Breathing Room</span>
+      <span class="tag tag-dark">Tinted Shadows</span>
+    </div>
+  </div>
+
+  <div style="background:var(--color-bg-card); border:1.5px solid var(--color-border); border-radius:16px; padding:20px; margin-top:30px; display:grid; grid-template-columns:1fr 1fr; gap:20px">
+    <div>
+      <h3 style="font-size:14px; margin-bottom:8px">Current Theme: <span id="currentThemeName" style="color:var(--color-accent)">Loading...</span></h3>
+      <p style="font-size:12px; color:var(--color-text-muted)">Applied via <code>theme.js</code> → CSS variables → saved to <code>/api/settings/theme</code> → Postgres <code>app_data_settings_theme</code> → universal for all visitors. No flash, backend authoritative.</p>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap" id="currentSwatches"></div>
+    </div>
+    <div style="background:var(--color-bg-alt); border:1px solid var(--color-border); border-radius:12px; padding:16px">
+      <div style="font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:8px">How to Apply Any Palette (CSS Variables)</div>
+      <pre style="font-size:10px; background:#1A1A1A; color:#E8D5B7; padding:12px; border-radius:8px; overflow-x:auto; line-height:1.6">:root {
+  --bg: #F5EFE6; --surface: #FFFFFF;
+  --primary: #0B1F3A; --accent: #2A5BDB;
+  --text: #111111; --muted: #C9A0A0;
+  --border: #E2D8C7;
+}
+body { background: var(--bg); color: var(--text); }
+.card { background: var(--surface); border:1px solid var(--border); }
+.btn-primary { background: var(--primary); color:#fff; }
+.btn-accent { background: var(--accent); color:#fff; }</pre>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div style="margin-top:60px; background:linear-gradient(135deg, var(--color-bg-card), var(--color-bg-alt)); border:1.5px solid var(--color-border); border-radius:20px; padding:28px">
+    <h2 style="font-size:24px; margin-bottom:12px">🍞 Premium Toaster — Universal</h2>
+    <p style="font-size:13px; color:var(--color-text-muted); margin-bottom:16px">Used for orders, cart, notifications, etc. — premium design, stacking, progress bar, theme-aware, accessible, icons.</p>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px">
+      <button class="btn btn-primary" onclick="LUXE_TOAST.success('Payment Successful', {message:'Rs. 7,499 paid via JazzCash — Order #LUXE123'})">Success</button>
+      <button class="btn" style="background:#8B1A1A; color:white; border-color:#8B1A1A" onclick="LUXE_TOAST.error('Out of Stock', {message:'Noir Eclipse 100ml — only 2 left'})">Error</button>
+      <button class="btn" style="background:#2A5BDB; color:white; border-color:#2A5BDB" onclick="LUXE_TOAST.info('New Collection', {message:'Midnight Royal palette now available — 10 new themes'})">Info</button>
+      <button class="btn" style="background:#C9A961; color:#0A0A0A; border-color:#C9A961" onclick="LUXE_TOAST.warning('Low Stock Warning', {message:'Golden Aura — 5 bottles left'})">Warning</button>
+      <button class="btn" onclick="LUXE_TOAST.cart('Added to Cart — Noir Eclipse', {message:'100ml • Rs. 7,499 • Qty 1', actions:[{label:'View Cart', primary:true, onClick:()=>location.href='/checkout'}, {label:'Continue'}]})">Cart 👜</button>
+      <button class="btn" onclick="LUXE_TOAST.order('Order #LUXE-2026 Confirmed', {message:'Shipped via Leopards — COD • Free shipping • Tracking SMS sent', duration:5000})">Order 📦</button>
+      <button class="btn" onclick="for(let i=0;i<3;i++) setTimeout(()=>LUXE_TOAST.success(`Notification ${i+1}`, {message:`Stacking test ${i+1}`}), i*300)">Stack 3</button>
+      <button class="btn" onclick="LUXE_TOAST.dismissAll()">Dismiss All</button>
+    </div>
+    <div style="margin-top:16px; background:#1A1A1A; color:#E8D5B7; padding:14px; border-radius:10px; font-family:monospace; font-size:11px; line-height:1.6">
+      <span style="color:#8A7A6E">// Usage anywhere:</span><br>
+      LUXE_TOAST.success('Added to Cart')<br>
+      LUXE_TOAST.cart('Noir Eclipse', '100ml • Rs. 7,499')<br>
+      LUXE_TOAST.order('Order #1234 Confirmed', 'Shipped via Leopards')<br>
+      LUXE_TOAST.error('Payment Failed')<br>
+      showToast('Message', 'success') <span style="color:#8A7A6E">// backward compat</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const grid=document.getElementById('grid');
+const themes=window.LUXE_THEME?.themes || {};
+const currentNameEl=document.getElementById('currentThemeName');
+const currentSwatchesEl=document.getElementById('currentSwatches');
+
+function render(){
+  const list=Object.entries(themes);
+  grid.innerHTML=list.map(([key, t])=>{
+    const c=t.colors;
+    const isDark=key.toLowerCase().includes('dark') || c.bg.startsWith('#0') && (parseInt(c.bg.slice(1,3),16)<30);
+    const vibe = key.includes('Royal')?'Luxury SaaS': key.includes('Noir')?'Fashion': key.includes('Cream')?'SaaS': key.includes('Blush')?'Beauty': key.includes('Harbor')?'Tech': key.includes('Boutique')?'Jewelry': key.includes('Cobalt')?'Creative': key.includes('Ink')?'Cosmetics': key.includes('Empire')?'Old Money': key.includes('Velvet')?'Luxury Ecom': 'Original';
+    return `
+      <div class="theme-card" onclick="applyThemeCard('${key}')">
+        <div class="theme-preview">
+          <div style="background:${c.bg}" title="bg ${c.bg}"></div>
+          <div style="background:${c.bgCard}" title="card ${c.bgCard}"></div>
+          <div style="background:${c.accent}" title="accent ${c.accent}"></div>
+          <div style="background:${c.secondary}" title="secondary ${c.secondary}"></div>
+          <div style="position:absolute; top:8px; left:8px; background:${isDark?'rgba(255,255,255,0.9)':'rgba(0,0,0,0.7)'}; color:${isDark?'black':'white'}; padding:4px 8px; border-radius:12px; font-size:8px; font-weight:700; letter-spacing:0.08em">${isDark?'DARK':'LIGHT'} • ${vibe.toUpperCase()}</div>
+          <div style="position:absolute; bottom:8px; right:8px; background:${c.text}; color:${c.bgCard}; padding:4px 8px; border-radius:12px; font-size:8px; font-weight:700">${c.bg} → ${c.text}</div>
+        </div>
+        <div class="theme-info">
+          <div style="display:flex; gap:6px; margin-bottom:8px">
+            <span class="tag ${isDark?'tag-dark':'tag-light'}">${isDark?'Dark Premium':'Light Minimal'}</span>
+            ${key.includes('Royal')||key.includes('Noir')?'<span class="tag tag-premium">Premium</span>':''}
+          </div>
+          <h3>${t.name}</h3>
+          <p>${t.description}</p>
+          <div class="theme-meta">
+            <span class="swatch" style="background:${c.bg}" title="bg"></span>
+            <span class="swatch" style="background:${c.text}" title="text"></span>
+            <span class="swatch" style="background:${c.accent}" title="accent"></span>
+            <span class="swatch" style="background:${c.secondary}" title="secondary"></span>
+            <span class="swatch" style="background:${c.bgAlt}" title="bgAlt"></span>
+            <span class="swatch" style="background:${c.border}" title="border"></span>
+            <span style="font-size:9px; color:var(--color-text-muted); margin-left:4px">${key}</span>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:12px">
+            <button class="btn btn-primary" style="flex:1" onclick="event.stopPropagation(); applyThemeCard('${key}')">Apply</button>
+            <button class="btn" onclick="event.stopPropagation(); copyCSS('${key}')">Copy CSS</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  updateCurrent();
+}
+
+function applyThemeCard(key){
+  if(window.LUXE_THEME?.apply) window.LUXE_THEME.apply(key);
+  updateCurrent();
+}
+
+function updateCurrent(){
+  const current=localStorage.getItem('luxe_theme') || document.documentElement.getAttribute('data-theme');
+  const t=themes[current];
+  if(t && currentNameEl){
+    currentNameEl.textContent=`${t.name} (${current}) — ${t.colors.bg} / ${t.colors.accent}`;
+    if(currentSwatchesEl){
+      currentSwatchesEl.innerHTML=`
+        <span class="swatch" style="background:${t.colors.bg}"></span> bg ${t.colors.bg}
+        <span class="swatch" style="background:${t.colors.text}; margin-left:12px"></span> text ${t.colors.text}
+        <span class="swatch" style="background:${t.colors.accent}; margin-left:12px"></span> accent ${t.colors.accent}
+        <span class="swatch" style="background:${t.colors.secondary}; margin-left:12px"></span> secondary ${t.colors.secondary}
+      `;
+    }
+  }
+}
+
+function copyCSS(key){
+  const t=themes[key];
+  if(!t) return;
+  const css=`:root[data-theme="${key}"]{
+  --color-bg:${t.colors.bg}; --color-text:${t.colors.text}; --color-accent:${t.colors.accent};
+  --color-secondary:${t.colors.secondary}; --color-bg-alt:${t.colors.bgAlt}; --color-border:${t.colors.border};
+  --color-text-muted:${t.colors.textMuted}; --color-bg-card:${t.colors.bgCard}; --color-bg-nav:${t.colors.bgNav};
+}`;
+  navigator.clipboard.writeText(css).then(()=>{
+    LUXE_TOAST.success('CSS Copied', {message:`${t.name} variables copied to clipboard`});
+  }).catch(()=>{
+    LUXE_TOAST.info('CSS', {message:css, duration:5000});
+  });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  setTimeout(render, 100);
+  setTimeout(updateCurrent, 200);
+});
+
+window.addEventListener('themeChanged', updateCurrent);
+</script>
+<script src="/footer.js?v=32-themes"></script>
+</body>
+</html>

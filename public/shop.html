@@ -10,6 +10,7 @@
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
 <script src="/branding.js?v=1-universal"></script>
+<script src="/toaster.js?v=1-premium"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 
@@ -164,13 +165,17 @@ function addToCart(id){
   if(existing) existing.qty++;
   else cart.push({...p, cartId, id:p.id, size:variant?.size||'100ml', price:variant?.price||p.price, qty:1});
   localStorage.setItem('luxe_cart', JSON.stringify(cart));
-  document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
-  // toast
-  const t=document.createElement('div');
-  t.style.cssText=`position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--white); padding:12px 18px; border-radius:8px; font-size:11px; z-index:9999`;
-  t.textContent=`Added ${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`;
-  document.body.appendChild(t);
-  setTimeout(()=>t.remove(),2500);
+  const cartCountEl=document.getElementById('cartCount');
+  if(cartCountEl) cartCountEl.textContent=cart.reduce((a,b)=>a+b.qty,0);
+  // premium toaster — cart
+  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`, `${variant?.size||'100ml'} • Qty 1 • ${p.gender||'Unisex'}`);
+  else {
+    const t=document.createElement('div');
+    t.style.cssText=`position:fixed; bottom:20px; right:20px; background:var(--color-bg); color:var(--white); padding:12px 18px; border-radius:8px; font-size:11px; z-index:9999`;
+    t.textContent=`Added ${p.name} — Rs. ${(variant?.price||p.price).toLocaleString()}`;
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(),2500);
+  }
 }
 document.querySelectorAll('.filter-btn').forEach(btn=>{
   btn.addEventListener('click',()=>{

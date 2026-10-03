@@ -6,7 +6,8 @@
 <title>Admin Control Center - White Label</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/theme.css?v=6-peach-teal">
-<script src="/theme.js?v=6-peach-teal"></script>
+<script src="/theme.js?v=32-themes"></script>
+<script src="/toaster.js?v=32-themes"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 :root{
@@ -1408,16 +1409,26 @@ let token=null;
 let currentSettings=null;
 let allProducts=[];
 
-// Toaster System - Success/Error/Warning/Info
+// Toaster System - Premium LUXE_TOAST integration + fallback
 function showToast(message, type='success'){
+  if(window.LUXE_TOAST){
+    const title = type.charAt(0).toUpperCase()+type.slice(1);
+    if(type==='success') LUXE_TOAST.success(title, { message });
+    else if(type==='error') LUXE_TOAST.error(title, { message });
+    else if(type==='warning') LUXE_TOAST.warning(title, { message });
+    else if(type==='info') LUXE_TOAST.info(title, { message });
+    else LUXE_TOAST.show(type, title, message);
+    console.log(`[${type.toUpperCase()}] ${message}`);
+    return;
+  }
   const container=document.getElementById('toasterContainer');
+  if(!container){ console.log(`[${type.toUpperCase()}] ${message}`); return; }
   const toast=document.createElement('div');
   toast.className=`toast toast-${type}`;
   const icons={success:'✅', error:'❌', warning:'⚠️', info:'ℹ️'};
   toast.innerHTML=`<span class="toast-icon">${icons[type]||'✅'}</span><div style="flex:1"><div style="font-weight:600; margin-bottom:2px">${type.charAt(0).toUpperCase()+type.slice(1)}</div><div style="font-size:12px; opacity:0.9">${message}</div></div><button onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; cursor:pointer; font-size:16px; opacity:0.7">✕</button>`;
   container.appendChild(toast);
   setTimeout(()=>{ if(toast.parentElement) toast.remove(); }, 5000);
-  // Also log
   console.log(`[${type.toUpperCase()}] ${message}`);
 }
 
@@ -1841,7 +1852,30 @@ const LUXURY_THEMES = {
   obsidian: { name:'Obsidian Charcoal', bg:'#1A1A1A', text:'#F9F6F0', accent:'#C9A961', secondary:'#B8A48E', bgAlt:'#2A2A2A', border:'rgba(201,169,97,0.12)', muted:'#8A8A8A', desc:'Dark charcoal #1A1A1A — soft black (Dark)' },
   midnight: { name:'Midnight Blue', bg:'#0F1419', text:'#E8E6E1', accent:'#C9A961', secondary:'#8A9BA8', bgAlt:'#1A232E', border:'rgba(201,169,97,0.12)', muted:'#8A9BA8', desc:'Dark blue black #0F1419 — midnight luxury (Dark)' },
   crimson: { name:'Crimson Noir — Red Rose + Black', bg:'#0A0A0A', text:'#F9F6F0', accent:'#8B1A1A', secondary:'#C9A961', bgAlt:'#1A0A0A', border:'rgba(139,26,26,0.18)', muted:'#9A8A8A', desc:'Red rose #8B1A1A + True black #0A0A0A — NEW Red Rose + Black Theme — User requested' },
-  roseNoir: { name:'Rose Noir — Deep Rose + Black', bg:'#0F0505', text:'#FDF0F0', accent:'#C0392B', secondary:'#C9A961', bgAlt:'#1E0A0A', border:'rgba(192,57,43,0.18)', muted:'#A88A8A', desc:'Deep rose red #C0392B + Black #0F0505 — Alternative red theme' }
+  roseNoir: { name:'Rose Noir — Deep Rose + Black', bg:'#0F0505', text:'#FDF0F0', accent:'#C0392B', secondary:'#C9A961', bgAlt:'#1E0A0A', border:'rgba(192,57,43,0.18)', muted:'#A88A8A', desc:'Deep rose red #C0392B + Black #0F0505 — Alternative red theme' },
+  peachTeal: { name:'Peach Teal — Peach + Teal Blue', bg:'#FFF7ED', text:'#2D2A26', accent:'#0D7377', secondary:'#FF8C69', bgAlt:'#FFE5D0', border:'#FFDAB9', muted:'#8A7A6E', desc:'Warm peach #FFF7ED with teal #0D7377 — Fresh luxury (Light)' },
+  pinkTeal: { name:'Pink Teal — Pink + Teal Blue', bg:'#FDF2F8', text:'#2B1A2B', accent:'#0D7377', secondary:'#EC4899', bgAlt:'#FCE7F3', border:'#F9A8D4', muted:'#9A6B8A', desc:'Soft pink #FDF2F8 with teal #0D7377 + pink #EC4899 — Modern feminine luxury (Light)' },
+  peachBloom: { name:'Peach Bloom — Peach + Teal + Pink', bg:'#FFEDD5', text:'#3A2A1A', accent:'#14B8A6', secondary:'#FB7185', bgAlt:'#FFE4B5', border:'#FDBA74', muted:'#9A7A5A', desc:'Peach #FFEDD5 with teal #14B8A6 and pink bloom — Vibrant peach teal pink combo (Light)' },
+  midnightRoyal: { name:'Midnight Royal — Navy + Royal Blue + Beige', bg:'#F5EFE6', text:'#111111', accent:'#2A5BDB', secondary:'#0B1F3A', bgAlt:'#E2D8C7', border:'#E2D8C7', muted:'#C9A0A0', desc:'Palette 1 — Midnight Royal: Sophisticated corporate-premium, navy foundation with royal blue accents on warm beige. Luxury SaaS, fintech.' },
+  ivoryNoir: { name:'Ivory Noir — Black + Beige + Dusty Pink', bg:'#EFE7DA', text:'#0D0D0D', accent:'#B57E8A', secondary:'#1A1A1A', bgAlt:'#E2D8C7', border:'#D9C9A8', muted:'#B57E8A', desc:'Palette 2 — Ivory Noir: High-contrast editorial, black base with beige warmth and dusty pink softness. Fashion, magazines.' },
+  royalCream: { name:'Royal Cream — Cream + Royal Blue', bg:'#FAF3E7', text:'#1C1C1C', accent:'#1E40AF', secondary:'#0F172A', bgAlt:'#E7D8BD', border:'#E7D8BD', muted:'#D8A7B1', desc:'Palette 3 — Royal Cream: Approachable premium, cream canvas with royal blue confidence. SaaS dashboards, education.' },
+  blushNavy: { name:'Blush Navy — Dark Pink + Navy', bg:'#F3E8DD', text:'#141414', accent:'#B0466A', secondary:'#0A1A33', bgAlt:'#E9DCC9', border:'#E9DCC9', muted:'#B0466A', desc:'Palette 4 — Blush Navy: Feminine premium, darker pink + navy — elegant and modern. Beauty, wellness, boutique hotels.' },
+  deepHarbor: { name:'Deep Harbor — Navy + Royal Blue + Beige', bg:'#E4D5B7', text:'#08172E', accent:'#2E5FE8', secondary:'#0F2547', bgAlt:'#D9C9A8', border:'#D9C9A8', muted:'#A8788A', desc:'Palette 5 — Deep Harbor: Masculine, nautical, strong. Navy + royal blue + black with minimal beige. Tech startups, premium finance.' },
+  beigeBoutique: { name:'Beige Boutique — Warm Beige + Black + Pink', bg:'#E9DCC9', text:'#0E0E0E', accent:'#2244CC', secondary:'#132B4E', bgAlt:'#FBF7F0', border:'#D9C9A8', muted:'#C9929B', desc:'Palette 6 — Beige Boutique: Warm, luxurious, minimal. Beige-dominant with black accents and pink highlights. Interior, jewelry.' },
+  cobaltNoir: { name:'Cobalt Noir — Black + Royal Blue + Beige', bg:'#D9C9A8', text:'#0A0A0A', accent:'#1D4ED8', secondary:'#0B1E3D', bgAlt:'#E9DCC9', border:'#D9C9A8', muted:'#C48A9A', desc:'Palette 7 — Cobalt Noir: Bold and modern. Black + royal blue dominate; beige softens. Creative agencies, music, gaming.' },
+  roseInk: { name:'Rose Ink — Dusty Pink + Ink Black + Navy', bg:'#F0E1DA', text:'#101010', accent:'#B4738A', secondary:'#0F1E3D', bgAlt:'#E9DCC9', border:'#E9DCC9', muted:'#B4738A', desc:'Palette 8 — Rose Ink: Soft premium. Dusty pink meets ink black with navy depth. Cosmetics, wedding, personal branding.' },
+  empireBeige: { name:'Empire Beige — Antique Beige + Navy + Black', bg:'#E7D8BD', text:'#111111', accent:'#2C4FD4', secondary:'#0A1C3C', bgAlt:'#F9F4E8', border:'#D9C9A8', muted:'#B98C97', desc:'Palette 9 — Empire Beige: Old-money aesthetic. Beige, navy, black — timeless and authoritative. Law, private banking, luxury real estate.' },
+  velvetDusk: { name:'Velvet Dusk — Navy + Pink + Royal Blue', bg:'#E6D2B0', text:'#0C1B33', accent:'#3A6EE8', secondary:'#142B4F', bgAlt:'#D9C9A8', border:'#D9C9A8', muted:'#C98A96', desc:'Palette 10 — Velvet Dusk: Rich, moody, romantic. Navy + pink + royal blue for distinctive premium feel. Premium portfolios, luxury e-commerce.' },
+  midnightRoyalDark: { name:'Midnight Royal Dark — Navy Base', bg:'#0B1F3A', text:'#F5EFE6', accent:'#2A5BDB', secondary:'#C9A0A0', bgAlt:'#132B4E', border:'rgba(42,91,219,0.2)', muted:'#C9A0A0', desc:'Palette 1 Dark — Dark counterpart: Navy #0B1F3A base with royal blue and beige accents. Premium dark mode.' },
+  ivoryNoirDark: { name:'Ivory Noir Dark — Black Base', bg:'#0D0D0D', text:'#FAFAFA', accent:'#B57E8A', secondary:'#EFE7DA', bgAlt:'#1A1A1A', border:'rgba(181,126,138,0.18)', muted:'#C9A0A0', desc:'Palette 2 Dark — True black #0D0D0D base with beige and dusty pink. Fashion dark editorial.' },
+  royalCreamDark: { name:'Royal Cream Dark — Deep Navy Base', bg:'#0F172A', text:'#FAF3E7', accent:'#3B6FE0', secondary:'#D8A7B1', bgAlt:'#1E293B', border:'rgba(59,111,224,0.18)', muted:'#D8A7B1', desc:'Palette 3 Dark — Deep navy #0F172A base with royal blue and cream. SaaS dark dashboards.' },
+  blushNavyDark: { name:'Blush Navy Dark — Navy Base', bg:'#0A1A33', text:'#F3E8DD', accent:'#B0466A', secondary:'#3B6FE0', bgAlt:'#132B4E', border:'rgba(176,70,106,0.2)', muted:'#C9929B', desc:'Palette 4 Dark — Navy #0A1A33 base with dark pink and royal blue. Beauty dark premium.' },
+  deepHarborDark: { name:'Deep Harbor Dark — Dark Navy Base', bg:'#08172E', text:'#F8F8F8', accent:'#2E5FE8', secondary:'#E4D5B7', bgAlt:'#0F2547', border:'rgba(46,95,232,0.2)', muted:'#A8788A', desc:'Palette 5 Dark — Deep Harbor Dark: Dark navy #08172E base, royal blue primary, beige accent, white text. Original dark design.' },
+  beigeBoutiqueDark: { name:'Beige Boutique Dark — Black Base', bg:'#0E0E0E', text:'#FBF7F0', accent:'#2244CC', secondary:'#E9DCC9', bgAlt:'#1B1B1B', border:'rgba(34,68,204,0.18)', muted:'#C9929B', desc:'Palette 6 Dark — Black #0E0E0E base with beige and royal blue. Interior dark luxury.' },
+  cobaltNoirDark: { name:'Cobalt Noir Dark — Black Base', bg:'#0A0A0A', text:'#FFFFFF', accent:'#1D4ED8', secondary:'#0B1E3D', bgAlt:'#1B1B1B', border:'rgba(29,78,216,0.18)', muted:'#C48A9A', desc:'Palette 7 Dark — Cobalt Noir Dark: Black #0A0A0A base, charcoal surface, royal blue primary, beige accent. Bold dark.' },
+  roseInkDark: { name:'Rose Ink Dark — Ink Black Base', bg:'#101010', text:'#F0E1DA', accent:'#B4738A', secondary:'#3157D6', bgAlt:'#1B1B1B', border:'rgba(180,115,138,0.18)', muted:'#C48A9A', desc:'Palette 8 Dark — Ink black #101010 base with dusty pink and navy. Cosmetics dark premium.' },
+  empireBeigeDark: { name:'Empire Beige Dark — Deep Navy Base', bg:'#0A1C3C', text:'#F9F4E8', accent:'#2C4FD4', secondary:'#E7D8BD', bgAlt:'#132B4E', border:'rgba(44,79,212,0.18)', muted:'#B98C97', desc:'Palette 9 Dark — Deep navy #0A1C3C base with antique beige and royal blue. Old-money dark.' },
+  velvetDuskDark: { name:'Velvet Dusk Dark — Dark Navy Base', bg:'#0C1B33', text:'#F5F5F5', accent:'#3A6EE8', secondary:'#C98A96', bgAlt:'#142B4F', border:'rgba(58,110,232,0.18)', muted:'#C98A96', desc:'Palette 10 Dark — Velvet Dusk Dark: Dark navy #0C1B33 base, deep navy surface, royal blue primary, dusty pink accent, beige highlight. Original dark design.' }
 };
 
 function renderLuxuryThemeCards(){

@@ -10,6 +10,7 @@
 <script src="/theme.js?v=6-peach-teal"></script>
 <script src="/navbar.js?v=6-peach-teal"></script>
 <script src="/branding.js?v=1-universal"></script>
+<script src="/toaster.js?v=1-premium"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
 
@@ -318,7 +319,7 @@ function quickAddFromRelated(id){
     localStorage.setItem('luxe_cart', JSON.stringify(cart));
     updateCartCount();
     spray(window.innerWidth/2, window.innerHeight/2, 40);
-    alert(`Added ${p.name} to cart!`);
+    if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`Added ${p.name} to cart!`, `${p.gender||''} • Rs. ${p.price.toLocaleString()}`); else alert(`Added ${p.name} to cart!`);
   });
 }
 
@@ -465,7 +466,7 @@ function addToCart(){
   updateCartCount();
   sprayBottle();
   gsap.fromTo('#cartCount',{scale:1.5},{scale:1, duration:0.5, ease:'elastic.out(1,0.5)'});
-  alert(`Added to cart! ✦\n${currentProduct.name} - ${itemToAdd.selectedSize}\nRs. ${itemToAdd.price.toLocaleString()}`);
+  if(window.LUXE_TOAST) window.LUXE_TOAST.cart(`${currentProduct.name} - ${itemToAdd.selectedSize}`, `Rs. ${itemToAdd.price.toLocaleString()} • Added to cart`); else alert(`Added to cart! ${currentProduct.name}`);
 }
 function buyNow(){
   addToCart();
