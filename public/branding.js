@@ -242,7 +242,7 @@
 
   // Listen for custom event from admin
   window.addEventListener('luxeBrandingUpdated', (e)=>{
-    if(e.detail) applyBrandingToDOM(e.detail);
+    if(e.detail && e.detail !== currentBranding) applyBrandingToDOM(e.detail);
   });
 
   // Initial fetch

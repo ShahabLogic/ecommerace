@@ -318,7 +318,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
             <button class="btn-gold" style="padding:12px" onclick="switchTab('branding')">✦ Change Brand Name & Logo</button>
             <button class="btn-sm" style="padding:12px" onclick="switchTab('theme')">🎨 Change Colors & Theme</button>
             <button class="btn-sm" style="padding:12px" onclick="switchTab('banking')">🏦 Setup Your Bank & JazzCash</button>
-            <button class="btn-sm" style="padding:12px" onclick="switchTab('database')">💾 Connect MongoDB Database</button>
+            <button class="btn-sm" style="padding:12px" onclick="switchTab('database')">💾 Connect Postgres Database</button>
           </div>
         </div>
       </div>
@@ -570,7 +570,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
     <!-- CONTACT — COMPLETE COMPANY DETAILS — Logo, Contact, Map, Social, Bank — Universal -->
     <div class="section" id="sec-contact">
       <h2 style="font-size:28px; margin-bottom:6px">☎ Company Details — Contact, Map, Social, Bank — Universal for All Visitors</h2>
-      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Complete audit: All fields here save to MongoDB (Vercel env) and apply to entire website without login — footer, contact page, checkout, invoices, WhatsApp. Includes Google Map location.</p>
+      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">Complete audit: All fields here save to Postgres (Vercel env DATABASE_URL) and apply to entire website without login — footer, contact page, checkout, invoices, WhatsApp. Includes Google Map location.</p>
       
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
         <div class="card">
@@ -604,7 +604,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 
       <div class="card" style="margin-top:20px; border-color:rgba(76,175,80,0.2)">
         <h3>💾 Save — Universal for All Visitors (No Login Needed)</h3>
-        <p>All company details save to MongoDB (Vercel env var MONGODB_URI) and apply to entire app — footer, contact page, checkout, invoices, WhatsApp float, Google Map. Works without credentials for visitors.</p>
+        <p>All company details save to Postgres (Vercel env var DATABASE_URL) and apply to entire app — footer, contact page, checkout, invoices, WhatsApp float, Google Map. Works without credentials for visitors.</p>
         <button class="btn-gold" onclick="saveContact()">💾 Save All Company Details — Universal</button>
         <button class="btn-sm" style="margin-left:8px" onclick="previewContact()">👁 Preview on Contact Page</button>
         <div id="contactPreview" style="margin-top:16px"></div>
@@ -612,12 +612,12 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
 
       <div style="background:rgba(197,168,128,0.08); padding:16px; border-radius:8px; font-size:11px; line-height:1.7; margin-top:16px; border:1px solid rgba(197,168,128,0.15)">
         <strong style="color:var(--gold)">Complete Audit — Why Settings Apply Universally:</strong><br>
-        • <code>/api/settings</code> is public (no auth) — returns branding, contact, social, payments from MongoDB<br>
+        • <code>/api/settings</code> is public (no auth) — returns branding, contact, social, payments from Postgres<br>
         • <code>navbar.js</code> fetches <code>/api/settings</code> on every page load → applies logo, brand name for all visitors<br>
         • <code>footer.js</code> fetches <code>/api/settings</code> → applies address, phone, email, map, social links<br>
         • <code>theme.js</code> fetches <code>/api/settings</code> → applies theme (Crimson Red+Black etc.) — backend authoritative<br>
         • <code>checkout.html</code> fetches payments/bank info from <code>/api/settings</code> → shows bank details<br>
-        • All saves go to MongoDB collection <code>app_data</code> with <code>_id: settings</code> — Vercel env var is source of truth, file is ephemeral<br>
+        • All saves go to Postgres table <code>app_data</code> with <code>id: settings</code> — Vercel env var DATABASE_URL is source of truth, file is ephemeral<br>
         • On Vercel: File writes wrapped in try/catch (read-only fix), uses <code>/tmp</code> for uploads, Cloudinary for images
       </div>
     </div>
@@ -802,10 +802,10 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
       </div>
     </div>
 
-    <!-- DATABASE — FIXED: Now Postgres via DATABASE_URL env, always from env, MongoDB admin integration removed -->
+    <!-- DATABASE — Postgres only via DATABASE_URL env, always from env -->
     <div class="section" id="sec-database">
       <h2 style="font-size:28px; margin-bottom:6px">💾 Database Setup — Postgres via Vercel Env (No Admin Integration)</h2>
-      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">FIXED: Now uses Postgres via DATABASE_URL env var always from env as requested. MongoDB integration removed from admin. Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables. File storage is ephemeral on Vercel, Postgres is permanent.</p>
+      <p style="color:var(--gray); font-size:13px; margin-bottom:24px">FIXED: Now uses Postgres via DATABASE_URL env var always from env as requested. Postgres only. Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables. File storage is ephemeral on Vercel, Postgres is permanent.</p>
       
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
         <div class="card" style="border-color:rgba(76,175,80,0.2)">
@@ -815,7 +815,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
           <div style="background:rgba(76,175,80,0.08); padding:16px; border-radius:8px; font-size:11px; line-height:1.6; margin-top:16px; border:1px solid rgba(76,175,80,0.2)">
             <strong>✅ FIXED — Postgres via Env, No Admin Integration:</strong><br>
             • Now uses Postgres via DATABASE_URL env var always from env as requested<br>
-            • MongoDB admin integration removed — no URI input, no switch via admin<br>
+            • Postgres only — no URI input, no switch via admin<br>
             • Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables<br>
             • Example: postgres://user:pass@host:5432/db?sslmode=require or Vercel Postgres URL<br>
             • File storage is ephemeral on Vercel, Postgres is permanent, universal for all visitors<br>
@@ -828,7 +828,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
             <button class="btn-sm" onclick="reconnectDb()">🔌 Reconnect Postgres via Env</button>
             <button class="btn-sm" onclick="location.href='/api/database/status'">📄 View Status JSON</button>
           </div>
-          <div id="mongoResult" style="margin-top:16px; font-size:12px"></div>
+          <div id="postgresResult" style="margin-top:16px; font-size:12px"></div>
         </div>
 
         <div class="card" style="border-color:rgba(59,130,246,0.2)">
@@ -1137,7 +1137,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
           ✓ Theme editor with presets + custom colors<br>
           ✓ Bank / JazzCash / Easypaisa / PayFast account manager (Super Admin only)<br>
           ✓ Integrations Hub with masked secrets (Super Admin only)<br>
-          ✓ File-based DB + MongoDB + Audit Logs (Super Admin)<br>
+          ✓ File-based DB + Postgres + Audit Logs (Super Admin)<br>
           ✓ Product & Order management<br>
           ✓ Offers & Vouchers + Subscribers & Email Campaigns<br>
           ✓ Spray animations, 360° viewer, loader once per session<br>
@@ -1150,7 +1150,7 @@ td{padding:14px; font-size:13px; border-bottom:1px solid rgba(197,168,128,0.05)}
             <li><strong style="color:var(--cream)">Rebrand:</strong> Brand Identity → Change name to YOUR brand → Save → Refresh homepage</li>
             <li><strong style="color:var(--cream)">Theme:</strong> Theme & Colors → Pick preset or custom → Save</li>
             <li><strong style="color:var(--cream)">Bank:</strong> Super Admin → Bank & Payments → Add YOUR real JazzCash number, bank account, PayFast ID → Save</li>
-            <li><strong style="color:var(--cream)">Database:</strong> Super Admin → Database Setup → Connect MongoDB Atlas (free) so orders stay forever</li>
+            <li><strong style="color:var(--cream)">Database:</strong> Super Admin → Database Setup → Connect Postgres (Vercel Postgres free) so orders stay forever</li>
             <li><strong style="color:var(--cream)">Deploy:</strong> Buy domain from Hostinger PK (Rs. 3500/year) + Hostinger VPS (Rs. 1500/mo) OR Vercel free → Upload this folder → Done!</li>
           </ol>
         </div>
@@ -1745,11 +1745,9 @@ async function loadSettings(){
   document.getElementById('defaultFee').value=currentSettings.shipping.defaultFee;
   document.getElementById('courier').value=currentSettings.shipping.courier;
   document.getElementById('leopardsKey').value=currentSettings.shipping.leopardsApiKey;
-  // DB — FIXED: Postgres via DATABASE_URL env, no admin integration, guard missing elements (MongoDB removed)
+  // DB — FIXED: Postgres via DATABASE_URL env, no admin integration, guard missing elements — Postgres only
   const dbTypeEl = document.getElementById('dbType');
   if(dbTypeEl) dbTypeEl.value=currentSettings.database.type;
-  const mongoUriEl = document.getElementById('mongoUri');
-  if(mongoUriEl) mongoUriEl.value=currentSettings.database.mongoUri||currentSettings.database.postgresUrl||'';
   // Update Postgres status indicators if present
   const pgUrlEl = document.getElementById('postgresUrl');
   if(pgUrlEl) pgUrlEl.value=currentSettings.database.postgresUrl||'';
@@ -2281,7 +2279,7 @@ async function checkLiveDbStatus(){
 }
 
 async function reconnectDb(){
-  const el=document.getElementById('mongoResult');
+  const el=document.getElementById('postgresResult');
   el.innerHTML='⏳ Reconnecting Postgres via DATABASE_URL env...';
   try{
     const res=await fetch('/api/database/reconnect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
@@ -2292,10 +2290,10 @@ async function reconnectDb(){
   }catch(e){ el.innerHTML='❌ Reconnect failed: '+e.message; }
 }
 
-async function testMongo(){
-  // FIXED: MongoDB removed, now Postgres via env — admin integration removed
-  const el=document.getElementById('mongoResult');
-  el.innerHTML='⏳ Checking Postgres via DATABASE_URL env (MongoDB removed)...';
+async function testPostgres(){
+  // Postgres only
+  const el=document.getElementById('postgresResult');
+  el.innerHTML='⏳ Checking Postgres via DATABASE_URL env...';
   try{
     const res=await fetch('/api/admin/database/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
     const data=await res.json();
@@ -2306,14 +2304,16 @@ async function testMongo(){
     if(data.success) checkLiveDbStatus();
   }catch(e){ el.innerHTML='❌ Check failed: '+e.message; }
 }
+// Postgres only — use testPostgres()
 
-async function saveMongo(){
-  // FIXED: MongoDB save removed — now Postgres via env only
-  const el=document.getElementById('mongoResult');
-  el.innerHTML='⚠️ MongoDB save removed — now uses Postgres via DATABASE_URL env var always from env as requested.<br>Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables.<br>Example: postgres://user:pass@host:5432/db?sslmode=require';
-  alert('ℹ️ MongoDB integration removed as requested. Now uses Postgres via DATABASE_URL env var always from env. Set DATABASE_URL in Vercel env vars, redeploy. No admin integration needed.');
+async function savePostgres(){
+  // Postgres via env only — Postgres only
+  const el=document.getElementById('postgresResult');
+  el.innerHTML='⚠️ Now uses Postgres via DATABASE_URL env var always from env.<br>Set DATABASE_URL in Vercel Dashboard > Settings > Environment Variables.<br>Example: postgres://user:pass@host:5432/db?sslmode=require';
+  alert('ℹ️ Now uses Postgres via DATABASE_URL env var always from env. Set DATABASE_URL in Vercel env vars, redeploy. No admin integration needed.');
   checkLiveDbStatus();
 }
+// Postgres only — use savePostgres()
 
 function switchDbType(type){
   // FIXED: Switch removed — always Postgres via env
@@ -2324,7 +2324,7 @@ async function backupData(){
   try{
     const res=await fetch('/api/admin/database/backup',{method:'POST'});
     const data=await res.json();
-    if(data.success) alert('✅ Backup created: '+data.file+'\n'+(data.postgresBackup||data.mongoBackup||'')+'\nNote: '+(data.note||'Postgres via env'));
+    if(data.success) alert('✅ Backup created: '+data.file+'\n'+(data.postgresBackup||'')+'\nNote: '+(data.note||'Postgres via env'));
     else alert('❌ Backup failed: '+(data.message||'unknown'));
   }catch(e){ alert('❌ Backup failed: '+e.message); }
 }
