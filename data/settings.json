@@ -26,7 +26,7 @@
       {
         "id": 1,
         "image": "/assets/bottle-black.png",
-        "caption": "Noir Eclipse — Customer Review",
+        "caption": "Noir Eclipse \u2014 Customer Review",
         "link": "https://instagram.com/luxenoir.pk",
         "type": "review",
         "featured": true
@@ -50,7 +50,7 @@
       {
         "id": 4,
         "image": "/assets/bottle-black.png",
-        "caption": "Midnight Oud — 5★ Review",
+        "caption": "Midnight Oud \u2014 5\u2605 Review",
         "link": "https://instagram.com/luxenoir.pk",
         "type": "review",
         "featured": true
@@ -159,7 +159,7 @@
         "textMuted": "#6E6E6E"
       },
       "noir": {
-        "name": "Noir Obsidian — Black",
+        "name": "Noir Obsidian \u2014 Black",
         "bg": "#0A0A0A",
         "text": "#F9F6F0",
         "accent": "#C9A961",
@@ -189,7 +189,7 @@
         "textMuted": "#8A9BA8"
       },
       "crimson": {
-        "name": "Crimson Noir — Red Rose + Black",
+        "name": "Crimson Noir \u2014 Red Rose + Black",
         "bg": "#0A0A0A",
         "text": "#F9F6F0",
         "accent": "#8B1A1A",
@@ -199,7 +199,7 @@
         "textMuted": "#9A8A8A"
       },
       "roseNoir": {
-        "name": "Rose Noir — Deep Rose + Black",
+        "name": "Rose Noir \u2014 Deep Rose + Black",
         "bg": "#0F0505",
         "text": "#FDF0F0",
         "accent": "#C0392B",
@@ -209,7 +209,7 @@
         "textMuted": "#A88A8A"
       },
       "peachTeal": {
-        "name": "Peach Teal — Peach + Teal Blue",
+        "name": "Peach Teal \u2014 Peach + Teal Blue",
         "bg": "#FFF7ED",
         "text": "#2D2A26",
         "accent": "#0D7377",
@@ -219,7 +219,7 @@
         "textMuted": "#8A7A6E"
       },
       "pinkTeal": {
-        "name": "Pink Teal — Pink + Teal Blue",
+        "name": "Pink Teal \u2014 Pink + Teal Blue",
         "bg": "#FDF2F8",
         "text": "#2B1A2B",
         "accent": "#0D7377",
@@ -229,7 +229,7 @@
         "textMuted": "#9A6B8A"
       },
       "peachBloom": {
-        "name": "Peach Bloom — Peach + Teal + Pink",
+        "name": "Peach Bloom \u2014 Peach + Teal + Pink",
         "bg": "#FFEDD5",
         "text": "#3A2A1A",
         "accent": "#14B8A6",
@@ -237,6 +237,206 @@
         "bgAlt": "#FFE4B5",
         "border": "#FDBA74",
         "textMuted": "#9A7A5A"
+      },
+      "midnightRoyal": {
+        "name": "Midnight Royal \u2014 Navy + Royal Blue + Beige",
+        "bg": "#F5EFE6",
+        "text": "#111111",
+        "accent": "#2A5BDB",
+        "secondary": "#0B1F3A",
+        "bgAlt": "#E2D8C7",
+        "border": "#E2D8C7",
+        "textMuted": "#C9A0A0"
+      },
+      "ivoryNoir": {
+        "name": "Ivory Noir \u2014 Black + Beige + Dusty Pink",
+        "bg": "#EFE7DA",
+        "text": "#0D0D0D",
+        "accent": "#B57E8A",
+        "secondary": "#1A1A1A",
+        "bgAlt": "#E2D8C7",
+        "border": "#D9C9A8",
+        "textMuted": "#B57E8A"
+      },
+      "royalCream": {
+        "name": "Royal Cream \u2014 Cream + Royal Blue",
+        "bg": "#FAF3E7",
+        "text": "#1C1C1C",
+        "accent": "#1E40AF",
+        "secondary": "#0F172A",
+        "bgAlt": "#E7D8BD",
+        "border": "#E7D8BD",
+        "textMuted": "#D8A7B1"
+      },
+      "blushNavy": {
+        "name": "Blush Navy \u2014 Dark Pink + Navy",
+        "bg": "#F3E8DD",
+        "text": "#141414",
+        "accent": "#B0466A",
+        "secondary": "#0A1A33",
+        "bgAlt": "#E9DCC9",
+        "border": "#E9DCC9",
+        "textMuted": "#B0466A"
+      },
+      "deepHarbor": {
+        "name": "Deep Harbor \u2014 Navy + Royal Blue + Beige",
+        "bg": "#E4D5B7",
+        "text": "#08172E",
+        "accent": "#2E5FE8",
+        "secondary": "#0F2547",
+        "bgAlt": "#D9C9A8",
+        "border": "#D9C9A8",
+        "textMuted": "#A8788A"
+      },
+      "beigeBoutique": {
+        "name": "Beige Boutique \u2014 Warm Beige + Black + Pink",
+        "bg": "#E9DCC9",
+        "text": "#0E0E0E",
+        "accent": "#2244CC",
+        "secondary": "#132B4E",
+        "bgAlt": "#FBF7F0",
+        "border": "#D9C9A8",
+        "textMuted": "#C9929B"
+      },
+      "cobaltNoir": {
+        "name": "Cobalt Noir \u2014 Black + Royal Blue + Beige",
+        "bg": "#D9C9A8",
+        "text": "#0A0A0A",
+        "accent": "#1D4ED8",
+        "secondary": "#0B1E3D",
+        "bgAlt": "#E9DCC9",
+        "border": "#D9C9A8",
+        "textMuted": "#C48A9A"
+      },
+      "roseInk": {
+        "name": "Rose Ink \u2014 Dusty Pink + Ink Black + Navy",
+        "bg": "#F0E1DA",
+        "text": "#101010",
+        "accent": "#B4738A",
+        "secondary": "#0F1E3D",
+        "bgAlt": "#E9DCC9",
+        "border": "#E9DCC9",
+        "textMuted": "#B4738A"
+      },
+      "empireBeige": {
+        "name": "Empire Beige \u2014 Antique Beige + Navy + Black",
+        "bg": "#E7D8BD",
+        "text": "#111111",
+        "accent": "#2C4FD4",
+        "secondary": "#0A1C3C",
+        "bgAlt": "#F9F4E8",
+        "border": "#D9C9A8",
+        "textMuted": "#B98C97"
+      },
+      "velvetDusk": {
+        "name": "Velvet Dusk \u2014 Navy + Pink + Royal Blue",
+        "bg": "#E6D2B0",
+        "text": "#0C1B33",
+        "accent": "#3A6EE8",
+        "secondary": "#142B4F",
+        "bgAlt": "#D9C9A8",
+        "border": "#D9C9A8",
+        "textMuted": "#C98A96"
+      },
+      "midnightRoyalDark": {
+        "name": "Midnight Royal Dark \u2014 Navy Base",
+        "bg": "#0B1F3A",
+        "text": "#F5EFE6",
+        "accent": "#2A5BDB",
+        "secondary": "#C9A0A0",
+        "bgAlt": "#132B4E",
+        "border": "rgba(42,91,219,0.2)",
+        "textMuted": "#C9A0A0"
+      },
+      "ivoryNoirDark": {
+        "name": "Ivory Noir Dark \u2014 Black Base",
+        "bg": "#0D0D0D",
+        "text": "#FAFAFA",
+        "accent": "#B57E8A",
+        "secondary": "#EFE7DA",
+        "bgAlt": "#1A1A1A",
+        "border": "rgba(181,126,138,0.18)",
+        "textMuted": "#C9A0A0"
+      },
+      "royalCreamDark": {
+        "name": "Royal Cream Dark \u2014 Deep Navy Base",
+        "bg": "#0F172A",
+        "text": "#FAF3E7",
+        "accent": "#3B6FE0",
+        "secondary": "#D8A7B1",
+        "bgAlt": "#1E293B",
+        "border": "rgba(59,111,224,0.18)",
+        "textMuted": "#D8A7B1"
+      },
+      "blushNavyDark": {
+        "name": "Blush Navy Dark \u2014 Navy Base",
+        "bg": "#0A1A33",
+        "text": "#F3E8DD",
+        "accent": "#B0466A",
+        "secondary": "#3B6FE0",
+        "bgAlt": "#132B4E",
+        "border": "rgba(176,70,106,0.2)",
+        "textMuted": "#C9929B"
+      },
+      "deepHarborDark": {
+        "name": "Deep Harbor Dark \u2014 Dark Navy Base",
+        "bg": "#08172E",
+        "text": "#F8F8F8",
+        "accent": "#2E5FE8",
+        "secondary": "#E4D5B7",
+        "bgAlt": "#0F2547",
+        "border": "rgba(46,95,232,0.2)",
+        "textMuted": "#A8788A"
+      },
+      "beigeBoutiqueDark": {
+        "name": "Beige Boutique Dark \u2014 Black Base",
+        "bg": "#0E0E0E",
+        "text": "#FBF7F0",
+        "accent": "#2244CC",
+        "secondary": "#E9DCC9",
+        "bgAlt": "#1B1B1B",
+        "border": "rgba(34,68,204,0.18)",
+        "textMuted": "#C9929B"
+      },
+      "cobaltNoirDark": {
+        "name": "Cobalt Noir Dark \u2014 Black Base",
+        "bg": "#0A0A0A",
+        "text": "#FFFFFF",
+        "accent": "#1D4ED8",
+        "secondary": "#0B1E3D",
+        "bgAlt": "#1B1B1B",
+        "border": "rgba(29,78,216,0.18)",
+        "textMuted": "#C48A9A"
+      },
+      "roseInkDark": {
+        "name": "Rose Ink Dark \u2014 Ink Black Base",
+        "bg": "#101010",
+        "text": "#F0E1DA",
+        "accent": "#B4738A",
+        "secondary": "#3157D6",
+        "bgAlt": "#1B1B1B",
+        "border": "rgba(180,115,138,0.18)",
+        "textMuted": "#C48A9A"
+      },
+      "empireBeigeDark": {
+        "name": "Empire Beige Dark \u2014 Deep Navy Base",
+        "bg": "#0A1C3C",
+        "text": "#F9F4E8",
+        "accent": "#2C4FD4",
+        "secondary": "#E7D8BD",
+        "bgAlt": "#132B4E",
+        "border": "rgba(44,79,212,0.18)",
+        "textMuted": "#B98C97"
+      },
+      "velvetDuskDark": {
+        "name": "Velvet Dusk Dark \u2014 Dark Navy Base",
+        "bg": "#0C1B33",
+        "text": "#F5F5F5",
+        "accent": "#3A6EE8",
+        "secondary": "#C98A96",
+        "bgAlt": "#142B4F",
+        "border": "rgba(58,110,232,0.18)",
+        "textMuted": "#C98A96"
       }
     },
     "fontHeadingAlt": "Cormorant Garamond",
@@ -315,10 +515,10 @@
     "mongoUri": "",
     "connected": false,
     "lastBackup": "2026-10-03T07:45:41.933Z",
-    "note": "Postgres via DATABASE_URL env var from Vercel — no admin integration, MongoDB removed"
+    "note": "Postgres via DATABASE_URL env var from Vercel \u2014 no admin integration, MongoDB removed"
   },
   "seo": {
-    "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",
+    "title": "LUXE NOIR \u2014 Scent of Eternity | Luxury Perfumes Pakistan",
     "description": "Luxury perfumes handcrafted in Pakistan. Parfum concentration, COD available nationwide.",
     "keywords": "perfume pakistan, oud, luxury perfume, attar, LUXE NOIR"
   },

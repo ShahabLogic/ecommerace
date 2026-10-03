@@ -62,12 +62,30 @@
   }
 
   let container = document.getElementById('luxeToastContainer');
-  if(!container){
-    container = document.createElement('div');
-    container.id = 'luxeToastContainer';
-    container.setAttribute('aria-live','polite');
-    container.setAttribute('aria-atomic','false');
-    document.body.appendChild(container);
+  function ensureContainer(){
+    let c = document.getElementById('luxeToastContainer');
+    if(c) return c;
+    c = document.createElement('div');
+    c.id = 'luxeToastContainer';
+    c.setAttribute('aria-live','polite');
+    c.setAttribute('aria-atomic','false');
+    if(document.body) document.body.appendChild(c);
+    else {
+      // body not ready yet (script in <head>), wait for DOMContentLoaded
+      document.addEventListener('DOMContentLoaded', ()=>{
+        if(!document.getElementById('luxeToastContainer')){
+          document.body.appendChild(c);
+        }
+      });
+    }
+    return c;
+  }
+  container = ensureContainer();
+  // Re-ensure on DOMContentLoaded (in case body was null at first)
+  if(!document.body || !document.getElementById('luxeToastContainer')){
+    document.addEventListener('DOMContentLoaded', ()=>{
+      container = ensureContainer();
+    });
   }
 
   const ICONS = {

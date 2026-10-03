@@ -6,12 +6,12 @@
 <title>LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/theme.css?v=6-peach-teal">
-<link rel="stylesheet" href="/components.css?v=6-peach-teal">
-<script src="/theme.js?v=6-peach-teal"></script>
-<script src="/navbar.js?v=6-peach-teal"></script>
-<script src="/branding.js?v=1-universal"></script>
-<script src="/toaster.js?v=1-premium"></script>
+<link rel="stylesheet" href="/theme.css?v=32-fixed-21pct">
+<link rel="stylesheet" href="/components.css?v=32-fixed-21pct">
+<script src="/theme.js?v=32-fixed-21pct"></script>
+<script src="/navbar.js?v=32-fixed-21pct"></script>
+<script src="/branding.js?v=32-fixed-21pct"></script>
+<script src="/toaster.js?v=32-fixed-21pct"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <style>
@@ -632,12 +632,19 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
 
 
 <script>
-// Spray Canvas Setup
+// Spray Canvas Setup - ROBUST
 const canvas=document.getElementById('sprayCanvas');
-const ctx=canvas.getContext('2d');
-canvas.width=window.innerWidth;
-canvas.height=window.innerHeight;
-window.addEventListener('resize',()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight});
+let ctx=null;
+try{
+  ctx=canvas ? canvas.getContext('2d') : null;
+  if(canvas){
+    canvas.width=window.innerWidth;
+    canvas.height=window.innerHeight;
+  }
+}catch(e){ console.warn('Canvas ctx failed', e.message); }
+window.addEventListener('resize',()=>{
+  try{ if(canvas){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; } }catch(e){}
+});
 class Particle{
   constructor(x,y){
     this.x=x; this.y=y;
@@ -649,101 +656,167 @@ class Particle{
   }
   update(){this.x+=this.vx; this.y+=this.vy; this.vx*=0.97; this.vy+=0.06; this.life-=this.decay}
   draw(){
-    ctx.globalAlpha=this.life*0.85;
-    ctx.fillStyle=`rgba(${this.color},${this.life})`;
-    ctx.shadowColor=`rgba(${this.color},0.6)`;
-    ctx.shadowBlur=12;
-    ctx.beginPath(); ctx.arc(this.x,this.y,this.size*this.life,0,Math.PI*2); ctx.fill();
-    ctx.shadowBlur=0;
+    try{
+      if(!ctx) return;
+      ctx.globalAlpha=this.life*0.85;
+      ctx.fillStyle=`rgba(${this.color},${this.life})`;
+      ctx.shadowColor=`rgba(${this.color},0.6)`;
+      ctx.shadowBlur=12;
+      ctx.beginPath(); ctx.arc(this.x,this.y,this.size*this.life,0,Math.PI*2); ctx.fill();
+      ctx.shadowBlur=0;
+    }catch(e){}
   }
 }
 let particles=[];
 function spray(x,y,count=45){
-  console.log(`💨 Spray triggered at ${Math.round(x)},${Math.round(y)} count=${count}`);
-  for(let i=0;i<count;i++) particles.push(new Particle(x,y));
-  // Visual feedback
-  const flash=document.createElement('div');
-  flash.style.cssText=`position:fixed; left:${x}px; top:${y}px; width:60px; height:60px; background:radial-gradient(circle, rgba(201,169,97,0.3), transparent 70%); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); animation:sprayFlash 0.6s ease-out forwards`;
-  document.body.appendChild(flash);
-  setTimeout(()=>flash.remove(), 600);
+  try{
+    console.log(`💨 Spray triggered at ${Math.round(x)},${Math.round(y)} count=${count}`);
+    for(let i=0;i<count;i++) particles.push(new Particle(x,y));
+    // Visual feedback
+    const flash=document.createElement('div');
+    flash.style.cssText=`position:fixed; left:${x}px; top:${y}px; width:60px; height:60px; background:radial-gradient(circle, rgba(201,169,97,0.3), transparent 70%); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); animation:sprayFlash 0.6s ease-out forwards`;
+    if(document.body) document.body.appendChild(flash);
+    setTimeout(()=>{ try{flash.remove()}catch(e){} }, 600);
+  }catch(e){ console.warn('spray error', e.message); }
 }
 
 function animateParticles(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  particles=particles.filter(p=>p.life>0);
-  particles.forEach(p=>{p.update(); p.draw();});
+  try{
+    if(ctx && canvas){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles=particles.filter(p=>p.life>0);
+      particles.forEach(p=>{try{p.update(); p.draw();}catch(e){}});
+    }
+  }catch(e){}
   requestAnimationFrame(animateParticles);
 }
-animateParticles();
+try{ animateParticles(); }catch(e){ console.warn('animateParticles failed', e.message); }
 
-// Loader Logic - Fast
+// Loader Logic - Fast + ULTRA ROBUST FIX for 21% stuck + crash
 let progress=0;
+let loaderTickCount=0;
 const loaderProgressEl=document.getElementById('loaderProgress');
 const bottleLiquid=document.getElementById('bottleLiquid');
 const liquidShine=document.getElementById('liquidShine');
-/* FIXED: Loader stuck at 0% - syntax error with extra },80) breaking JS, now clean interval + fallback */
-const loaderInterval=setInterval(()=>{
-  progress+=Math.random()*15+8;
-  if(progress>=100){
-    progress=100;
-    clearInterval(loaderInterval);
-    function hideLoader(){
-      const loaderEl=document.getElementById('loader');
-      if(loaderEl){
-        loaderEl.style.transition='opacity 0.6s ease';
-        loaderEl.style.opacity='0';
-        setTimeout(()=>{loaderEl.style.display='none'; loaderEl.style.visibility='hidden';},600);
-      }
-      try{
-        if(window.gsap){
-          gsap.to('.hero-content h1 span i',{y:'0%', duration:1, stagger:0.15, ease:'power4.out'});
-          gsap.from('.hero-badge',{y:20, opacity:0, duration:0.8, delay:0.5});
-          gsap.from('.hero-desc',{y:20, opacity:0, duration:0.8, delay:0.7});
-          gsap.from('.hero-cta',{y:20, opacity:0, duration:0.8, delay:0.9});
-          gsap.from('.luxury-bottle-container',{y:40, opacity:0, duration:1, delay:0.4, ease:'power3.out'});
-        } else {
-          document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
-        }
-      }catch(e){
-        console.log('GSAP fallback', e);
-        document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
-      }
-    }
-    try{
-      if(window.gsap){
-        gsap.to('#loader',{opacity:0, duration:0.6, delay:0.3, onComplete:hideLoader});
-      } else { hideLoader(); }
-    }catch(e){ hideLoader(); }
-  }
-  if(loaderProgressEl) loaderProgressEl.textContent=Math.floor(progress)+'%';
-  if(bottleLiquid){
-    const h = progress*1.32;
-    const bottom = 168;
-    bottleLiquid.setAttribute('height', h);
-    bottleLiquid.setAttribute('y', bottom - h);
-  }
-  if(liquidShine){
-    const h = progress*1.32;
-    const bottom = 168;
-    liquidShine.setAttribute('cy', bottom - h);
-    liquidShine.style.opacity=progress>10?0.7:0;
-  }
-  if(progress%20<2){
-    try{ spray(window.innerWidth/2, window.innerHeight/2, 10); }catch(e){}
-  }
-}, 80);
-// Fallback: hide loader after 3.5s even if GSAP fails or progress stuck
-setTimeout(()=>{
+
+function forceHideLoader(reason){
+  console.log('🔧 forceHideLoader:', reason);
   const loaderEl=document.getElementById('loader');
-  if(loaderEl && loaderEl.style.display!=='none' && getComputedStyle(loaderEl).display!=='none'){
-    console.log('Fallback hide loader - fixing 0% stuck');
+  if(!loaderEl) return;
+  try{ loaderEl.style.transition='opacity 0.6s ease'; loaderEl.style.opacity='0'; }catch(e){}
+  setTimeout(()=>{
+    try{ loaderEl.style.display='none'; loaderEl.style.visibility='hidden'; loaderEl.style.pointerEvents='none'; }catch(e){}
+  },600);
+  try{ document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)'); }catch(e){}
+  try{ if(window.loaderInterval) clearInterval(window.loaderInterval); }catch(e){}
+  try{ clearInterval(loaderInterval); }catch(e){}
+}
+
+function hideLoaderMain(){
+  const loaderEl=document.getElementById('loader');
+  if(loaderEl){
     loaderEl.style.transition='opacity 0.6s ease';
     loaderEl.style.opacity='0';
-    setTimeout(()=>{loaderEl.style.display='none'; loaderEl.style.visibility='hidden';},600);
-    document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
-    try{ clearInterval(loaderInterval); }catch(e){}
+    setTimeout(()=>{ try{loaderEl.style.display='none'; loaderEl.style.visibility='hidden'; loaderEl.style.pointerEvents='none';}catch(e){} },600);
   }
+  try{
+    if(window.gsap){
+      gsap.to('.hero-content h1 span i',{y:'0%', duration:1, stagger:0.15, ease:'power4.out'});
+      gsap.from('.hero-badge',{y:20, opacity:0, duration:0.8, delay:0.5});
+      gsap.from('.hero-desc',{y:20, opacity:0, duration:0.8, delay:0.7});
+      gsap.from('.hero-cta',{y:20, opacity:0, duration:0.8, delay:0.9});
+      gsap.from('.luxury-bottle-container',{y:40, opacity:0, duration:1, delay:0.4, ease:'power3.out'});
+    } else {
+      document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)');
+    }
+  }catch(e){
+    console.log('GSAP fallback', e);
+    try{ document.querySelectorAll('.hero-content h1 span i').forEach(el=>el.style.transform='translateY(0)'); }catch(e2){}
+  }
+}
+
+const loaderInterval=setInterval(()=>{
+  try{
+    loaderTickCount++;
+    progress+=Math.random()*15+8;
+    // Safety: if progress is NaN, reset
+    if(isNaN(progress) || !isFinite(progress)) progress = loaderTickCount * 18;
+    if(progress>=100){
+      progress=100;
+      clearInterval(loaderInterval);
+      try{
+        if(window.gsap){
+          gsap.to('#loader',{opacity:0, duration:0.6, delay:0.3, onComplete:hideLoaderMain});
+        } else { hideLoaderMain(); }
+      }catch(e){ hideLoaderMain(); }
+    }
+    if(loaderProgressEl) loaderProgressEl.textContent=Math.floor(progress)+'%';
+    if(bottleLiquid){
+      const h = Math.min(progress*1.32, 140);
+      const bottom = 168;
+      try{ bottleLiquid.setAttribute('height', h); bottleLiquid.setAttribute('y', bottom - h); }catch(e){}
+    }
+    if(liquidShine){
+      const h = Math.min(progress*1.32, 140);
+      const bottom = 168;
+      try{ liquidShine.setAttribute('cy', bottom - h); liquidShine.style.opacity=progress>10?0.7:0; }catch(e){}
+    }
+    if(progress%20<2){
+      try{ spray(window.innerWidth/2, window.innerHeight/2, 10); }catch(e){}
+    }
+    // Emergency: if stuck at same value for >10 ticks (e.g. 21% bug), force progress
+    if(loaderTickCount>10 && progress<30){
+      console.warn('⚠️ Loader stuck at low %', progress, 'tick', loaderTickCount, 'forcing +20');
+      progress+=20;
+    }
+  }catch(err){
+    console.error('Loader interval error:', err);
+    // Don't stop, force progress
+    progress+=15;
+    if(progress>=100) forceHideLoader('error recovery');
+  }
+}, 80);
+window.loaderInterval = loaderInterval;
+
+// Fallback 1: hide after 3.5s
+setTimeout(()=>{
+  try{
+    const loaderEl=document.getElementById('loader');
+    if(loaderEl){
+      const style = window.getComputedStyle ? getComputedStyle(loaderEl) : {display:'flex'};
+      const isVisible = loaderEl.style.display!=='none' && style.display!=='none' && loaderEl.style.visibility!=='hidden';
+      if(isVisible){
+        console.log('Fallback 1 hide loader at 3.5s - progress was', progress);
+        forceHideLoader('fallback 3.5s');
+      }
+    }
+  }catch(e){ forceHideLoader('fallback 3.5s error '+e.message); }
 }, 3500);
+
+// Fallback 2: absolute emergency hide after 5s no matter what
+setTimeout(()=>{
+  try{
+    const loaderEl=document.getElementById('loader');
+    if(loaderEl && loaderEl.style.display!=='none'){
+      console.log('🚨 Emergency fallback 5s - forcing hide, progress', progress);
+      forceHideLoader('emergency 5s');
+    }
+  }catch(e){}
+}, 5000);
+
+// Fallback 3: if page load event fires and loader still visible, hide
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    const loaderEl=document.getElementById('loader');
+    if(loaderEl && loaderEl.style.display!=='none'){
+      const comp = window.getComputedStyle ? getComputedStyle(loaderEl) : null;
+      if(!comp || comp.display!=='none'){
+        console.log('Fallback on window.load, progress', progress);
+        forceHideLoader('window.load');
+      }
+    }
+  }, 800);
+});
 
 // Mobile Sidebar
 function toggleMobileSidebar(){
@@ -1139,12 +1212,18 @@ document.addEventListener('click', (e)=>{
   if(waMenu && !waMenu.contains(e.target) && !waFloat.contains(e.target) && !e.target.closest('#whatsappFloat')) waMenu.style.display='none';
 });
 
-// GSAP Scroll
-gsap.registerPlugin(ScrollTrigger);
-gsap.utils.toArray('.product-card').forEach((card,i)=>{
-  gsap.fromTo(card,{y:30, opacity:0},{y:0, opacity:1, duration:0.6, delay:i*0.05, ease:'power3.out', scrollTrigger:{trigger:card, start:'top 90%'}});
-});
+// GSAP Scroll - ROBUST
+try{
+  if(window.gsap && window.ScrollTrigger){
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.utils.toArray('.product-card').forEach((card,i)=>{
+      try{
+        gsap.fromTo(card,{y:30, opacity:0},{y:0, opacity:1, duration:0.6, delay:i*0.05, ease:'power3.out', scrollTrigger:{trigger:card, start:'top 90%'}});
+      }catch(e){}
+    });
+  }
+}catch(e){ console.warn('GSAP ScrollTrigger failed', e.message); }
 </script>
-<script src="/footer.js?v=6-peach-teal"></script>
+<script src="/footer.js?v=32-fixed-21pct"></script>
 </body>
 </html>

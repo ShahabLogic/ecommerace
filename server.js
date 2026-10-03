@@ -32,7 +32,38 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+
+// FIX: Prevent 304 caching for HTML - force fresh JS for loader fix (21% bug)
+app.use((req, res, next)=>{
+  if(req.path.endsWith('.html') || req.path === '/' || !req.path.includes('.')){
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+  }
+  next();
+});
+
+// Global error handlers - prevent crash on Vercel (Neon DB, etc)
+process.on('uncaughtException', (err)=>{
+  console.error('❌ Uncaught Exception (preventing crash):', err.message, err.stack?.slice(0,500));
+});
+process.on('unhandledRejection', (reason)=>{
+  console.error('❌ Unhandled Rejection (preventing crash):', reason);
+});
+
+app.use(express.static(path.join(__dirname, 'public'), {
+  etag: false,
+  lastModified: false,
+  setHeaders: (res, filePath)=>{
+    if(filePath.endsWith('.html')){
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    } else if(filePath.endsWith('.js') || filePath.endsWith('.css')){
+      // JS/CSS cache bust via ?v= param, but set short cache for Vercel fix
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    }
+  }
+}));
 app.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
 // Multer for image uploads - memory for Cloudinary, disk for local — VERCEL SAFE: uses /tmp on Vercel (read-only fix)
