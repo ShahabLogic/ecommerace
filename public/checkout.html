@@ -598,12 +598,15 @@ function orderViaWhatsApp(){
   const city=document.getElementById('cCity').value||'Lahore';
   const subtotal=cart.reduce((a,b)=>a+b.price*b.qty,0);
   const total=Math.max(0, subtotal - discountAmount);
-  const itemsText=cart.map(i=>`${i.name} (${i.size||i.selectedSize||''}) x${i.qty} = Rs. ${i.price*i.qty}`).join('%0A');
-  const voucherText=appliedVoucher?`Voucher: ${appliedVoucher.code} (-Rs. ${discountAmount})%0A`:'';
+  const itemsText=cart.map(i=>`${i.name} (${i.size||i.selectedSize||''}) x${i.qty} = Rs. ${i.price*i.qty}`).join('\n');
+  const voucherText=appliedVoucher?`Voucher: ${appliedVoucher.code} (-Rs. ${discountAmount})\n`:'';
   const brandFullCheckout = window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || 'LUXE NOIR';
-  const message=`Hello ${brandFullCheckout}! I want to order via WhatsApp:%0A%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}, ${city}%0A%0AItems:%0A${itemsText}%0A%0ASubtotal: Rs. ${subtotal}%0A${voucherText}Total: Rs. ${total}%0APayment: ${selectedMethod}%0A%0APlease confirm my order.`;
-  const waNumber='923001234567';
-  window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+  const message=`Hello ${brandFullCheckout}! I want to order via WhatsApp:\n\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city}\n\nItems:\n${itemsText}\n\nSubtotal: Rs. ${subtotal}\n${voucherText}Total: Rs. ${total}\nPayment: ${selectedMethod}\n\nPlease confirm my order.`;
+  if(window.openStoreWhatsApp) window.openStoreWhatsApp(message);
+  else{
+    const contact=window.getStoreContact?window.getStoreContact():{};
+    window.open(`https://wa.me/${String(contact.whatsapp||contact.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent(message)}`,'_blank');
+  }
 }
 
 // Pre-fill from cart

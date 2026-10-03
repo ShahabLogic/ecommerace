@@ -84,6 +84,8 @@
 
   function buildSidebarHTML(branding){
     const fullName = branding?.fullName || 'LUXE NOIR';
+    const contact = window.getStoreContact ? window.getStoreContact() : {};
+    const storeLocation = [contact.city,contact.country].filter(Boolean).join(', ') || 'Lahore, Pakistan';
     const brandName = branding?.brandName || 'LUXE';
     const brandAccent = branding?.brandAccent || 'NOIR';
     return `
@@ -98,10 +100,10 @@
         <li><a href="/login">Login / Register <span>→</span></a></li>
       </ul>
       <div class="mobile-sidebar-footer">
-        <p>📍 Lahore, Pakistan — ${fullName} luxury perfumes handcrafted with French oils. 45-day maceration. COD all Pakistan.</p>
+        <p>📍 ${storeLocation} — ${fullName} luxury perfumes handcrafted with French oils. 45-day maceration. COD all Pakistan.</p>
         <div style="display:flex; gap:8px; margin-top:12px">
           <button onclick="location.href='/shop'" style="flex:1; padding:12px; background:var(--color-text,#2B2B2B); color:var(--color-bg-card,#FFF); border:none; border-radius:8px; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; font-weight:600; cursor:pointer">Shop Now</button>
-          <button onclick="window.open('https://wa.me/923001234567','_blank')" style="flex:1; padding:12px; background:#25D366; color:white; border:none; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer">WhatsApp</button>
+          <button onclick="window.openStoreWhatsApp?window.openStoreWhatsApp():window.open('https://wa.me/'+(window.__LUXE_CONTACT__?.whatsapp||window.__LUXE_CONTACT__?.phone||'').replace(/\\D/g,''),'_blank')" style="flex:1; padding:12px; background:#25D366; color:white; border:none; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer">WhatsApp</button>
         </div>
       </div>
     `;
@@ -609,6 +611,12 @@
     // Also custom event from same tab
     window.addEventListener('luxeBrandingUpdated', (e)=>{
       if(e.detail){ ensureSingleNavbar(e.detail); applyBrandingToAll(e.detail); }
+    });
+    window.addEventListener('luxeContactUpdated',event=>{
+      const contact=event.detail||window.getStoreContact?.()||{};
+      const location=[contact.city,contact.country].filter(Boolean).join(', ')||contact.address||'';
+      const footerText=document.querySelector('#mobileSidebar .mobile-sidebar-footer p');
+      if(footerText) footerText.textContent=`📍 ${location} — ${(window.__LUXE_BRANDING__?.fullName||'LUXE NOIR')} luxury perfumes handcrafted with French oils. 45-day maceration. COD all Pakistan.`;
     });
   }
 

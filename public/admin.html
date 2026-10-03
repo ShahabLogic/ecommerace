@@ -2184,20 +2184,37 @@ async function saveTheme(){
 async function saveContact(){
   const address=document.getElementById('contactAddress').value.trim();
   const phone=document.getElementById('contactPhone').value.trim();
+  const oldContact=currentSettings?.contact||{};
   if(!address){ showToast('Store Address is required', 'warning'); return; }
   if(!phone){ showToast('Phone is required', 'warning'); return; }
+  const whatsapp=document.getElementById('contactWhatsapp').value.trim()||phone;
+  const whatsappDigits=whatsapp.replace(/\D/g,'');
+  const enteredWhatsappLink=document.getElementById('contactWhatsappLink')?.value.trim()||'';
+  const linkedWhatsappDigits=enteredWhatsappLink.match(/wa\.me\/(\d+)/i)?.[1]||'';
+  const whatsappLink=enteredWhatsappLink&&(!linkedWhatsappDigits||linkedWhatsappDigits===whatsappDigits)?enteredWhatsappLink:`https://wa.me/${whatsappDigits}`;
+  const enteredMapUrl=document.getElementById('contactGoogleMapUrl')?.value.trim()||'';
+  const mapAddressParts=[address,document.getElementById('contactCity')?.value,document.getElementById('contactCountry')?.value].map(value=>String(value||'').trim()).filter(Boolean);
+  const mapAddress=mapAddressParts.filter((part,index)=>!mapAddressParts.slice(0,index).some(previous=>previous.toLowerCase()===part.toLowerCase()||previous.toLowerCase().includes(part.toLowerCase()))).join(', ');
+  const addressChanged=address.toLowerCase()!==String(oldContact.address||'').trim().toLowerCase();
+  const mapUnchanged=enteredMapUrl===String(oldContact.googleMapUrl||'').trim();
+  const mapQuery=(()=>{try{return new URL(enteredMapUrl).searchParams.get('q')||''}catch{return ''}})();
+  const normalizedLocation=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).filter((word,index,words)=>words.indexOf(word)===index).join(' ');
+  const expectedMapLocation=normalizedLocation(mapAddress);
+  const mapMatchesAddress=mapQuery&&normalizedLocation(mapQuery)===expectedMapLocation;
+  const mapHasCoordinates=/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/.test(mapQuery);
+  const googleMapUrl=enteredMapUrl&&!(mapUnchanged&&(addressChanged||(!mapMatchesAddress&&!mapHasCoordinates)))?enteredMapUrl:`https://maps.google.com/?q=${encodeURIComponent(mapAddress)}`;
   const payload={
     address, 
     city: document.getElementById('contactCity')?.value.trim() || 'Lahore',
     country: document.getElementById('contactCountry')?.value.trim() || 'Pakistan',
     phone, 
     mobile: document.getElementById('contactMobile')?.value.trim() || phone,
-    whatsapp: document.getElementById('contactWhatsapp').value.trim(),
-    whatsappLink: document.getElementById('contactWhatsappLink')?.value.trim() || `https://wa.me/${document.getElementById('contactWhatsapp').value.trim().replace(/[^0-9]/g,'')}`,
+    whatsapp,
+    whatsappLink,
     email: document.getElementById('contactEmail').value.trim(),
     supportEmail: document.getElementById('contactSupportEmail')?.value.trim() || document.getElementById('contactEmail').value.trim(),
     instagram: document.getElementById('contactInstagram').value.trim(),
-    googleMapUrl: document.getElementById('contactGoogleMapUrl')?.value.trim() || `https://maps.google.com/?q=${encodeURIComponent(address)}`,
+    googleMapUrl,
     googleMapEmbed: document.getElementById('contactGoogleMapEmbed')?.value.trim() || '',
     latitude: document.getElementById('contactLatitude')?.value.trim() || '',
     longitude: document.getElementById('contactLongitude')?.value.trim() || '',
@@ -2207,6 +2224,10 @@ async function saveContact(){
   try{
     const data=await safeFetch('/api/admin/settings/contact',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     if(data.success){
+      currentSettings=data.settings||{...currentSettings,contact:payload};
+      document.getElementById('contactWhatsappLink').value=payload.whatsappLink;
+      document.getElementById('contactGoogleMapUrl').value=payload.googleMapUrl;
+      window.dispatchEvent(new CustomEvent('luxeContactUpdated',{detail:payload}));
       showToast('✅ Company Details Saved Universally! Footer, contact page, checkout, map, WhatsApp now show updated info for ALL visitors without login', 'success');
       localStorage.setItem('luxe_contact_updated', Date.now());
       // Preview
@@ -2588,7 +2609,12 @@ async function viewClaimDetails(id){
   }catch(e){ showToast(e.message,'error'); }
 }
 function openWhatsAppAdmin(msg){
-  const waUrl=`https://wa.me/923001234567?text=${encodeURIComponent(msg)}`;
+  const contact=currentSettings?.contact||{};
+  const number=String(contact.whatsapp||contact.phone||'').replace(/\D/g,'');
+  let waUrl=contact.whatsappLink||`https://wa.me/${number}`;
+  const linkedDigits=waUrl.match(/wa\.me\/(\d+)/i)?.[1];
+  if(linkedDigits&&number&&linkedDigits!==number) waUrl=`https://wa.me/${number}`;
+  waUrl+=`${waUrl.includes('?')?'&':'?'}text=${encodeURIComponent(msg)}`;
   window.open(waUrl,'_blank');
 }
 

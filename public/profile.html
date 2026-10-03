@@ -487,11 +487,10 @@ async function submitClaim(){
 }
 
 function openWhatsApp(message){
-  const phone = currentUser?.phone || '923001234567';
-  const settingsPhone = '+923001234567'; // fallback, should be from settings
   const encoded = encodeURIComponent(message + (currentUser ? ` — User: ${currentUser.name} (${currentUser.email})` : ''));
-  const waUrl = `https://wa.me/${settingsPhone.replace(/[^0-9]/g,'')}?text=${encoded}`;
-  window.open(waUrl, '_blank');
+  const contact=window.getStoreContact?window.getStoreContact():{};
+  const waUrl=window.getStoreWhatsAppUrl?window.getStoreWhatsAppUrl(message + (currentUser ? ` — User: ${currentUser.name} (${currentUser.email})` : '')):`https://wa.me/${String(contact.whatsapp||contact.phone||'').replace(/\D/g,'')}?text=${encoded}`;
+  window.open(waUrl,'_blank','noopener');
   showToast('Opening WhatsApp — Send message for support', 'info');
 }
 

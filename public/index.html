@@ -578,7 +578,7 @@ h1,h2,h3{font-family:'Playfair Display',serif; font-weight:600; letter-spacing:-
     <span>COD Available 500+ Cities via Leopards & TCS</span>
     <span>45-Day French Oak Maceration</span>
     <span>Parfum Concentration 12-18H Longevity</span>
-    <span>WhatsApp Order: +92 300 1234567</span>
+    <span>WhatsApp Order: <span data-contact-number>+92 300 1234567</span></span>
     <span>7 Days Return Policy</span>
     <span>Free Shipping Above Rs. 5000</span>
     <span>COD Available 500+ Cities</span>
@@ -990,21 +990,22 @@ function toggleWAMenu(){
 function openWhatsAppGlobal(type){
   const cart=window.safeGetCart ? window.safeGetCart() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_cart')||'[]')}catch(e){return []} })();
   const user=window.safeJSONParse ? window.safeJSONParse(localStorage.getItem('luxe_user')||'{}', {}) : (function(){ try{return window.safeGetUser ? window.safeGetUser() : (function(){ try{return JSON.parse(localStorage.getItem('luxe_user')||'{}')}catch(e){return {}} })()}catch(e){return {}} })();
-  const waNumber='923001234567';
+  const contact=window.getStoreContact ? window.getStoreContact() : {};
   let message='';
   const brandFull = window.__LUXE_BRANDING_FULL__ || window.__LUXE_BRANDING__?.fullName || 'LUXE NOIR';
   if(type==='order'){
-    const itemsText=cart.length?cart.map(i=>`${i.name} x${i.qty} = Rs. ${i.price*i.qty}`).join('%0A'):'No items in cart — I want to order perfumes';
+    const itemsText=cart.length?cart.map(i=>`${i.name} x${i.qty} = Rs. ${i.price*i.qty}`).join('\n'):'No items in cart — I want to order perfumes';
     const total=cart.reduce((a,b)=>a+b.price*b.qty,0);
-    message=`Hello ${brandFull}! White Premium Luxury — I want to order via WhatsApp:%0A%0A${itemsText}%0A%0ATotal: Rs. ${total}%0AName: ${user.name||''}%0APhone: ${user.phone||''}%0A%0APlease confirm my order. Free shipping above Rs.5000?`;
+    message=`Hello ${brandFull}! White Premium Luxury — I want to order via WhatsApp:\n\n${itemsText}\n\nTotal: Rs. ${total}\nName: ${user.name||''}\nPhone: ${user.phone||''}\n\nPlease confirm my order. Free shipping above Rs.5000?`;
   } else if(type==='refund'){
-    message=`Hello ${brandFull}! I want to request Return/Refund:%0AOrder ID: %0AReason: %0ARefund Method: wallet/bank/easypaisa/jazzcash/original%0AUser: ${user.name||''} (${user.email||''})`;
+    message=`Hello ${brandFull}! I want to request Return/Refund:\nOrder ID: \nReason: \nRefund Method: wallet/bank/easypaisa/jazzcash/original\nUser: ${user.name||''} (${user.email||''})`;
   } else if(type==='track'){
-    message=`Hello ${brandFull}! Track my order:%0AOrder ID: %0AName: ${user.name||''}%0APhone: ${user.phone||''}`;
+    message=`Hello ${brandFull}! Track my order:\nOrder ID: \nName: ${user.name||''}\nPhone: ${user.phone||''}`;
   } else {
-    message=`Hello ${brandFull}! White Premium — I need support:%0A%0AUser: ${user.name||''} (${user.email||''})%0A%0AMy question: `;
+    message=`Hello ${brandFull}! White Premium — I need support:\n\nUser: ${user.name||''} (${user.email||''})\n\nMy question: `;
   }
-  window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+  if(window.openStoreWhatsApp) window.openStoreWhatsApp(message);
+  else window.open(`https://wa.me/${String(contact.whatsapp||contact.phone||'').replace(/\D/g,'')}?text=${encodeURIComponent(message)}`,'_blank');
   document.getElementById('waMenu').style.display='none';
 }
 document.getElementById('whatsappFloat')?.addEventListener('mouseenter', ()=>{ document.getElementById('waTooltip').style.display='block'; });

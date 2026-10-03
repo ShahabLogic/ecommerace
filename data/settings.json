@@ -74,16 +74,16 @@
     ]
   },
   "contact": {
-    "address": "DHA Phase 6, Lahore, Pakistan",
-    "city": "Lahore",
+    "address": "Lahore",
+    "city": "LAHORE",
     "country": "Pakistan",
-    "phone": "+92 300 1234567",
-    "mobile": "+92 300 1234567",
-    "email": "hello@luxenoir.pk",
-    "supportEmail": "support@luxenoir.pk",
+    "phone": "+92 3225749507",
+    "mobile": "+92 3225749507",
+    "email": "shahabahhmed@gmail.com",
+    "supportEmail": "shahabahhmed@gmail.com",
     "instagram": "https://instagram.com/luxenoir.pk",
-    "whatsapp": "+92 300 1234567",
-    "whatsappLink": "https://wa.me/923001234567",
+    "whatsapp": "+92 322 5749507",
+    "whatsappLink": "https://wa.me/923225749507",
     "googleMapUrl": "https://maps.google.com/?q=DHA+Phase+6+Lahore+Pakistan",
     "googleMapEmbed": "<iframe src='https://maps.google.com/maps?q=DHA%20Phase%206%20Lahore&t=&z=13&ie=UTF8&iwloc=&output=embed' width='100%' height='300' frameborder='0'></iframe>",
     "latitude": "31.4697",
@@ -118,25 +118,15 @@
       "textMuted": "#6E6659"
     },
     "luxurySystem": {
-      "ivory": {
-        "bg": "#FAF6F0",
-        "name": "Ivory & Gold",
-        "text": "#2B2B2B",
-        "bgAlt": "#F2ECE2",
+      "noir": {
+        "bg": "#0A0A0A",
+        "name": "Noir Obsidian — Black",
+        "text": "#F9F6F0",
+        "bgAlt": "#1A1A1A",
         "accent": "#C9A961",
-        "border": "#E5DCCB",
+        "border": "rgba(201,169,97,0.15)",
         "secondary": "#B8A48E",
-        "textMuted": "#6E6659"
-      },
-      "blush": {
-        "bg": "#F7EDE7",
-        "name": "Rosewood Blush",
-        "text": "#3A2331",
-        "bgAlt": "#F0E0D8",
-        "accent": "#C89A8E",
-        "border": "#E8D0C6",
-        "secondary": "#A9808A",
-        "textMuted": "#8B6F7A"
+        "textMuted": "#9A9A9A"
       },
       "sage": {
         "bg": "#F6F3EB",
@@ -148,6 +138,26 @@
         "secondary": "#D4B978",
         "textMuted": "#6E7A6B"
       },
+      "blush": {
+        "bg": "#F7EDE7",
+        "name": "Rosewood Blush",
+        "text": "#3A2331",
+        "bgAlt": "#F0E0D8",
+        "accent": "#C89A8E",
+        "border": "#E8D0C6",
+        "secondary": "#A9808A",
+        "textMuted": "#8B6F7A"
+      },
+      "ivory": {
+        "bg": "#FAF6F0",
+        "name": "Ivory & Gold",
+        "text": "#2B2B2B",
+        "bgAlt": "#F2ECE2",
+        "accent": "#C9A961",
+        "border": "#E5DCCB",
+        "secondary": "#B8A48E",
+        "textMuted": "#6E6659"
+      },
       "pearl": {
         "bg": "#F9F7F4",
         "name": "Pearl & Bronze",
@@ -158,25 +168,15 @@
         "secondary": "#D9D4CC",
         "textMuted": "#6E6E6E"
       },
-      "noir": {
+      "crimson": {
         "bg": "#0A0A0A",
-        "name": "Noir Obsidian — Black",
+        "name": "Crimson Noir — Red Rose + Black",
         "text": "#F9F6F0",
-        "bgAlt": "#1A1A1A",
-        "accent": "#C9A961",
-        "border": "rgba(201,169,97,0.15)",
-        "secondary": "#B8A48E",
-        "textMuted": "#9A9A9A"
-      },
-      "obsidian": {
-        "bg": "#1A1A1A",
-        "name": "Obsidian Charcoal",
-        "text": "#F9F6F0",
-        "bgAlt": "#2A2A2A",
-        "accent": "#C9A961",
-        "border": "rgba(201,169,97,0.12)",
-        "secondary": "#B8A48E",
-        "textMuted": "#8A8A8A"
+        "bgAlt": "#1A0A0A",
+        "accent": "#8B1A1A",
+        "border": "rgba(139,26,26,0.18)",
+        "secondary": "#C9A961",
+        "textMuted": "#9A8A8A"
       },
       "midnight": {
         "bg": "#0F1419",
@@ -188,15 +188,25 @@
         "secondary": "#8A9BA8",
         "textMuted": "#8A9BA8"
       },
-      "crimson": {
-        "bg": "#0A0A0A",
-        "name": "Crimson Noir — Red Rose + Black",
+      "obsidian": {
+        "bg": "#1A1A1A",
+        "name": "Obsidian Charcoal",
         "text": "#F9F6F0",
-        "bgAlt": "#1A0A0A",
-        "accent": "#8B1A1A",
-        "border": "rgba(139,26,26,0.18)",
-        "secondary": "#C9A961",
-        "textMuted": "#9A8A8A"
+        "bgAlt": "#2A2A2A",
+        "accent": "#C9A961",
+        "border": "rgba(201,169,97,0.12)",
+        "secondary": "#B8A48E",
+        "textMuted": "#8A8A8A"
+      },
+      "pinkTeal": {
+        "bg": "#FDF2F8",
+        "name": "Pink Teal — Pink + Teal Blue",
+        "text": "#2B1A2B",
+        "bgAlt": "#FCE7F3",
+        "accent": "#0D7377",
+        "border": "#F9A8D4",
+        "secondary": "#EC4899",
+        "textMuted": "#9A6B8A"
       },
       "roseNoir": {
         "bg": "#0F0505",
@@ -218,16 +228,6 @@
         "secondary": "#FF8C69",
         "textMuted": "#8A7A6E"
       },
-      "pinkTeal": {
-        "bg": "#FDF2F8",
-        "name": "Pink Teal — Pink + Teal Blue",
-        "text": "#2B1A2B",
-        "bgAlt": "#FCE7F3",
-        "accent": "#0D7377",
-        "border": "#F9A8D4",
-        "secondary": "#EC4899",
-        "textMuted": "#9A6B8A"
-      },
       "peachBloom": {
         "bg": "#FFEDD5",
         "name": "Peach Bloom — Peach + Teal + Pink",
@@ -237,206 +237,6 @@
         "border": "#FDBA74",
         "secondary": "#FB7185",
         "textMuted": "#9A7A5A"
-      },
-      "midnightRoyal": {
-        "name": "Midnight Royal — Navy + Royal Blue + Beige",
-        "bg": "#F5EFE6",
-        "text": "#111111",
-        "accent": "#2A5BDB",
-        "secondary": "#0B1F3A",
-        "bgAlt": "#E2D8C7",
-        "border": "#E2D8C7",
-        "textMuted": "#C9A0A0"
-      },
-      "ivoryNoir": {
-        "name": "Ivory Noir — Black + Beige + Dusty Pink",
-        "bg": "#EFE7DA",
-        "text": "#0D0D0D",
-        "accent": "#B57E8A",
-        "secondary": "#1A1A1A",
-        "bgAlt": "#E2D8C7",
-        "border": "#D9C9A8",
-        "textMuted": "#B57E8A"
-      },
-      "royalCream": {
-        "name": "Royal Cream — Cream + Royal Blue",
-        "bg": "#FAF3E7",
-        "text": "#1C1C1C",
-        "accent": "#1E40AF",
-        "secondary": "#0F172A",
-        "bgAlt": "#E7D8BD",
-        "border": "#E7D8BD",
-        "textMuted": "#D8A7B1"
-      },
-      "blushNavy": {
-        "name": "Blush Navy — Dark Pink + Navy",
-        "bg": "#F3E8DD",
-        "text": "#141414",
-        "accent": "#B0466A",
-        "secondary": "#0A1A33",
-        "bgAlt": "#E9DCC9",
-        "border": "#E9DCC9",
-        "textMuted": "#B0466A"
-      },
-      "deepHarbor": {
-        "name": "Deep Harbor — Navy + Royal Blue + Beige",
-        "bg": "#E4D5B7",
-        "text": "#08172E",
-        "accent": "#2E5FE8",
-        "secondary": "#0F2547",
-        "bgAlt": "#D9C9A8",
-        "border": "#D9C9A8",
-        "textMuted": "#A8788A"
-      },
-      "beigeBoutique": {
-        "name": "Beige Boutique — Warm Beige + Black + Pink",
-        "bg": "#E9DCC9",
-        "text": "#0E0E0E",
-        "accent": "#2244CC",
-        "secondary": "#132B4E",
-        "bgAlt": "#FBF7F0",
-        "border": "#D9C9A8",
-        "textMuted": "#C9929B"
-      },
-      "cobaltNoir": {
-        "name": "Cobalt Noir — Black + Royal Blue + Beige",
-        "bg": "#D9C9A8",
-        "text": "#0A0A0A",
-        "accent": "#1D4ED8",
-        "secondary": "#0B1E3D",
-        "bgAlt": "#E9DCC9",
-        "border": "#D9C9A8",
-        "textMuted": "#C48A9A"
-      },
-      "roseInk": {
-        "name": "Rose Ink — Dusty Pink + Ink Black + Navy",
-        "bg": "#F0E1DA",
-        "text": "#101010",
-        "accent": "#B4738A",
-        "secondary": "#0F1E3D",
-        "bgAlt": "#E9DCC9",
-        "border": "#E9DCC9",
-        "textMuted": "#B4738A"
-      },
-      "empireBeige": {
-        "name": "Empire Beige — Antique Beige + Navy + Black",
-        "bg": "#E7D8BD",
-        "text": "#111111",
-        "accent": "#2C4FD4",
-        "secondary": "#0A1C3C",
-        "bgAlt": "#F9F4E8",
-        "border": "#D9C9A8",
-        "textMuted": "#B98C97"
-      },
-      "velvetDusk": {
-        "name": "Velvet Dusk — Navy + Pink + Royal Blue",
-        "bg": "#E6D2B0",
-        "text": "#0C1B33",
-        "accent": "#3A6EE8",
-        "secondary": "#142B4F",
-        "bgAlt": "#D9C9A8",
-        "border": "#D9C9A8",
-        "textMuted": "#C98A96"
-      },
-      "midnightRoyalDark": {
-        "name": "Midnight Royal Dark — Navy Base",
-        "bg": "#0B1F3A",
-        "text": "#F5EFE6",
-        "accent": "#2A5BDB",
-        "secondary": "#C9A0A0",
-        "bgAlt": "#132B4E",
-        "border": "rgba(42,91,219,0.2)",
-        "textMuted": "#C9A0A0"
-      },
-      "ivoryNoirDark": {
-        "name": "Ivory Noir Dark — Black Base",
-        "bg": "#0D0D0D",
-        "text": "#FAFAFA",
-        "accent": "#B57E8A",
-        "secondary": "#EFE7DA",
-        "bgAlt": "#1A1A1A",
-        "border": "rgba(181,126,138,0.18)",
-        "textMuted": "#C9A0A0"
-      },
-      "royalCreamDark": {
-        "name": "Royal Cream Dark — Deep Navy Base",
-        "bg": "#0F172A",
-        "text": "#FAF3E7",
-        "accent": "#3B6FE0",
-        "secondary": "#D8A7B1",
-        "bgAlt": "#1E293B",
-        "border": "rgba(59,111,224,0.18)",
-        "textMuted": "#D8A7B1"
-      },
-      "blushNavyDark": {
-        "name": "Blush Navy Dark — Navy Base",
-        "bg": "#0A1A33",
-        "text": "#F3E8DD",
-        "accent": "#B0466A",
-        "secondary": "#3B6FE0",
-        "bgAlt": "#132B4E",
-        "border": "rgba(176,70,106,0.2)",
-        "textMuted": "#C9929B"
-      },
-      "deepHarborDark": {
-        "name": "Deep Harbor Dark — Dark Navy Base",
-        "bg": "#08172E",
-        "text": "#F8F8F8",
-        "accent": "#2E5FE8",
-        "secondary": "#E4D5B7",
-        "bgAlt": "#0F2547",
-        "border": "rgba(46,95,232,0.2)",
-        "textMuted": "#A8788A"
-      },
-      "beigeBoutiqueDark": {
-        "name": "Beige Boutique Dark — Black Base",
-        "bg": "#0E0E0E",
-        "text": "#FBF7F0",
-        "accent": "#2244CC",
-        "secondary": "#E9DCC9",
-        "bgAlt": "#1B1B1B",
-        "border": "rgba(34,68,204,0.18)",
-        "textMuted": "#C9929B"
-      },
-      "cobaltNoirDark": {
-        "name": "Cobalt Noir Dark — Black Base",
-        "bg": "#0A0A0A",
-        "text": "#FFFFFF",
-        "accent": "#1D4ED8",
-        "secondary": "#0B1E3D",
-        "bgAlt": "#1B1B1B",
-        "border": "rgba(29,78,216,0.18)",
-        "textMuted": "#C48A9A"
-      },
-      "roseInkDark": {
-        "name": "Rose Ink Dark — Ink Black Base",
-        "bg": "#101010",
-        "text": "#F0E1DA",
-        "accent": "#B4738A",
-        "secondary": "#3157D6",
-        "bgAlt": "#1B1B1B",
-        "border": "rgba(180,115,138,0.18)",
-        "textMuted": "#C48A9A"
-      },
-      "empireBeigeDark": {
-        "name": "Empire Beige Dark — Deep Navy Base",
-        "bg": "#0A1C3C",
-        "text": "#F9F4E8",
-        "accent": "#2C4FD4",
-        "secondary": "#E7D8BD",
-        "bgAlt": "#132B4E",
-        "border": "rgba(44,79,212,0.18)",
-        "textMuted": "#B98C97"
-      },
-      "velvetDuskDark": {
-        "name": "Velvet Dusk Dark — Dark Navy Base",
-        "bg": "#0C1B33",
-        "text": "#F5F5F5",
-        "accent": "#3A6EE8",
-        "secondary": "#C98A96",
-        "bgAlt": "#142B4F",
-        "border": "rgba(58,110,232,0.18)",
-        "textMuted": "#C98A96"
       }
     },
     "bg": "#F6F3EB",
@@ -503,19 +303,19 @@
     }
   },
   "shipping": {
-    "freeAbove": 5000,
-    "defaultFee": 199,
     "courier": "Leopards",
-    "leopardsApiKey": "",
-    "tcsApiKey": ""
+    "freeAbove": 5000,
+    "tcsApiKey": "",
+    "defaultFee": 199,
+    "leopardsApiKey": ""
   },
   "database": {
+    "note": "Postgres via DATABASE_URL env var from Vercel — no admin integration, MongoDB removed",
     "type": "postgres",
-    "postgresUrl": "***configured***",
     "mongoUri": "",
     "connected": true,
-    "lastBackup": "2026-10-03T11:33:06.171Z",
-    "note": "Postgres via DATABASE_URL env var from Vercel — no admin integration, MongoDB removed"
+    "lastBackup": "2026-10-03T15:35:44.168Z",
+    "postgresUrl": "***configured***"
   },
   "seo": {
     "title": "LUXE NOIR — Scent of Eternity | Luxury Perfumes Pakistan",

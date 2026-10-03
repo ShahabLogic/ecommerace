@@ -2068,9 +2068,26 @@ app.put('/api/admin/settings/payments', (req, res) => {
   res.json({ success: true, settings });
 });
 
-app.put('/api/admin/settings/contact', (req, res) => {
+app.put('/api/admin/settings/contact', async (req, res) => {
   settings.contact = { ...settings.contact, ...req.body };
   saveSettings(settings);
+  if(isPostgresConnected){
+    const flatSettings=await loadFromPostgres('app_data','settings_flat')||{};
+    const saved=await Promise.all([
+      saveToPostgres('app_data','settings',settings),
+      saveToPostgres('app_data','settings_contact',settings.contact),
+      saveToPostgres('app_data','settings_flat',{
+        ...flatSettings,
+        contactAddress:settings.contact.address,
+        contactEmail:settings.contact.email,
+        supportEmail:settings.contact.supportEmail,
+        contactPhone:settings.contact.phone,
+        contactWhatsapp:settings.contact.whatsapp,
+        updatedAt:new Date().toISOString()
+      })
+    ]);
+    if(saved.some(result=>!result)) return res.status(503).json({success:false,message:'Contact details were not saved to the live database'});
+  }
   res.json({ success: true, settings });
 });
 
@@ -2579,6 +2596,8 @@ app.post('/api/contact', async (req, res) => {
         console.log('📧 Contact saved to Postgres');
       }
     }catch(e){ console.log('Contact Postgres save failed', e.message); }
+    const supportRecipient=settings.contact?.supportEmail||settings.contact?.email||process.env.EMAIL_TO||defaultSettings.contact.supportEmail;
+    const notificationRecipients=[...new Set([supportRecipient,settings.contact?.email].filter(Boolean))];
     // Try to send email via Resend if RESEND_API_KEY env set, or SMTP
     try{
       const resendKey = process.env.RESEND_API_KEY;
@@ -2588,7 +2607,7 @@ app.post('/api/contact', async (req, res) => {
           headers:{'Authorization':`Bearer ${resendKey}`, 'Content-Type':'application/json'},
           body: JSON.stringify({
             from: process.env.EMAIL_FROM || 'LUXE NOIR <hello@luxenoir.pk>',
-            to: [process.env.EMAIL_TO || 'support@luxenoir.pk', 'hello@luxenoir.pk'],
+            to: notificationRecipients,
             subject: `[Contact] ${subject} - ${name} ${orderId?`Order ${orderId}`:''}`,
             html: `<h2>New Contact Message</h2><p><strong>Name:</strong> ${name}</p><p><strong>Email:</strong> ${email}</p><p><strong>Phone:</strong> ${phone||'N/A'}</p><p><strong>Subject:</strong> ${subject}</p><p><strong>Order ID:</strong> ${orderId||'N/A'}</p><p><strong>Message:</strong><br>${message.replace(/\n/g,'<br>')}</p><p><small>Received: ${contactEntry.createdAt}</small></p>`
           })
@@ -2598,7 +2617,7 @@ app.post('/api/contact', async (req, res) => {
       }
     }catch(e){ console.log('Resend email failed', e.message); }
     console.log(`📧 Contact message from ${name} <${email}> Subject: ${subject}`);
-    res.json({ success: true, message: `Email sent to support@luxenoir.pk! We reply within 2 hours 9AM-9PM PKT. Confirmation sent to ${email}`, contact: contactEntry });
+    res.json({ success: true, message: `Email sent to ${supportRecipient}! We reply within 2 hours. Confirmation sent to ${email}`, contact: contactEntry });
   }catch(e){
     console.error('Contact API error', e);
     res.status(500).json({ success: false, message: 'Failed to send email: '+e.message });

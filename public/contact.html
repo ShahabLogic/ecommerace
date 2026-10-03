@@ -29,15 +29,15 @@ label{font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var
 
 <div class="section">
   <h1 style="font-size:clamp(36px,6vw,72px); line-height:0.9">Contact<br><span style="color:var(--color-accent)" data-branding="fullName">LUXE NOIR</span></h1>
-  <p style="color:var(--color-text-muted); margin-top:16px; max-width:600px; line-height:1.7">Lahore, Pakistan — DHA Phase 6. WhatsApp +92 300 1234567. Email hello@luxenoir.pk. COD all Pakistan. Email support below — we reply within 2 hours, 9AM-9PM PKT.</p>
+  <p style="color:var(--color-text-muted); margin-top:16px; max-width:600px; line-height:1.7"><span data-contact-text="address">DHA Phase 6, Lahore, Pakistan</span>. WhatsApp <span data-contact-text="whatsapp">+92 300 1234567</span>. Email <span data-contact-text="email">hello@luxenoir.pk</span>. COD all Pakistan. Email support at <span data-contact-text="supportEmail">support@luxenoir.pk</span>. Hours: <span data-contact-text="workingHours">Mon-Sat 10AM-8PM</span>.</p>
   
   <div style="margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:24px">
     <div style="background:var(--color-bg-card); border:1.5px solid var(--color-border); padding:28px; border-radius:20px; box-shadow:0 8px 32px var(--color-shadow)">
       <h4 style="color:var(--color-accent); font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:16px">Visit / Call / Email</h4>
-      <p style="font-size:13px; color:var(--color-text); line-height:1.8">DHA Phase 6, Lahore, Pakistan<br>Phone: +92 300 1234567<br>Email: hello@luxenoir.pk<br>Support: support@luxenoir.pk<br>Instagram: @luxenoir.pk<br><br><strong style="color:var(--color-accent)">Hours:</strong> 9AM-9PM PKT, Mon-Sat<br><strong style="color:var(--color-accent)">Reply time:</strong> Within 2 hours</p>
+      <p style="font-size:13px; color:var(--color-text); line-height:1.8"><a data-contact-link="map" href="https://maps.google.com" target="_blank" rel="noopener" style="color:inherit"><span data-contact-text="address">DHA Phase 6, Lahore, Pakistan</span></a><br>Phone: <a data-contact-link="phone" href="tel:+923001234567" style="color:inherit"><span data-contact-text="phone">+92 300 1234567</span></a><br>Email: <a data-contact-link="email" href="mailto:hello@luxenoir.pk" style="color:inherit"><span data-contact-text="email">hello@luxenoir.pk</span></a><br>Support: <a data-contact-link="supportEmail" href="mailto:support@luxenoir.pk" style="color:inherit"><span data-contact-text="supportEmail">support@luxenoir.pk</span></a><br>Instagram: <a data-contact-link="instagram" href="https://instagram.com/luxenoir.pk" style="color:inherit"><span data-contact-text="instagram">@luxenoir.pk</span></a><br><br><strong style="color:var(--color-accent)">Hours:</strong> <span data-contact-text="workingHours">Mon-Sat 10AM-8PM</span><br><strong style="color:var(--color-accent)">Reply time:</strong> Within 2 hours</p>
       <div style="display:flex; gap:10px; margin-top:20px; flex-wrap:wrap">
-        <button onclick="window.open('https://wa.me/923001234567','_blank')" style="padding:12px 20px; background:#25D366; color:white; border:none; border-radius:20px; cursor:pointer; font-weight:600; font-size:12px">WhatsApp Us →</button>
-        <button onclick="location.href='mailto:hello@luxenoir.pk'" style="padding:12px 20px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:20px; cursor:pointer; font-weight:600; font-size:12px">Email Us →</button>
+        <button onclick="window.openStoreWhatsApp()" style="padding:12px 20px; background:#25D366; color:white; border:none; border-radius:20px; cursor:pointer; font-weight:600; font-size:12px">WhatsApp Us →</button>
+        <a data-contact-link="email" href="mailto:hello@luxenoir.pk" style="padding:12px 20px; display:inline-block; background:var(--color-text); color:var(--color-bg-card); border-radius:20px; text-decoration:none; cursor:pointer; font-weight:600; font-size:12px">Email Us →</a>
       </div>
     </div>
     
@@ -57,7 +57,7 @@ label{font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var
     <div style="display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:16px; margin-bottom:24px">
       <div>
         <h3 style="font-size:24px; font-family:'Playfair Display'; margin-bottom:8px">Email Support — We Reply Within 2 Hours</h3>
-        <p style="font-size:13px; color:var(--color-text-muted); line-height:1.6">For orders, returns, wholesale, collaborations, or just saying hello. Your email goes to support@luxenoir.pk + hello@luxenoir.pk. We use Resend/SMTP via Vercel env.</p>
+        <p style="font-size:13px; color:var(--color-text-muted); line-height:1.6">For orders, returns, wholesale, collaborations, or just saying hello. Your email goes to <span data-contact-text="supportEmail">support@luxenoir.pk</span>. We use Resend/SMTP via Vercel env.</p>
       </div>
       <div style="background:var(--color-bg-alt); border:1px solid var(--color-border); padding:10px 14px; border-radius:20px; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--color-accent); font-weight:700">✉️ Email Support • 9AM-9PM PKT</div>
     </div>
@@ -84,10 +84,10 @@ label{font-size:10px; letter-spacing:0.12em; text-transform:uppercase; color:var
       <div><label>Order ID (if applicable)</label><input id="cOrderId" type="text" placeholder="e.g. ORD-1234 or leave blank"></div>
       <div><label>Message *</label><textarea id="cMessage" rows="5" placeholder="Hello LUXE NOIR team, I need help with... — be as detailed as possible, we reply within 2 hours 9AM-9PM PKT" required style="resize:vertical; min-height:120px"></textarea></div>
       <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
-        <button type="submit" id="cSubmitBtn" style="padding:14px 28px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; font-size:12px; transition:0.3s">Send Email → support@luxenoir.pk</button>
+        <button type="submit" id="cSubmitBtn" style="padding:14px 28px; background:var(--color-text); color:var(--color-bg-card); border:none; border-radius:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer; font-size:12px; transition:0.3s">Send Email → <span data-contact-text="supportEmail">support@luxenoir.pk</span></button>
         <span id="cResult" style="font-size:12px"></span>
       </div>
-      <div style="font-size:10px; color:var(--color-text-muted); line-height:1.6; background:var(--color-bg-alt); border:1px solid var(--color-border); padding:12px; border-radius:8px">🔒 Your email is sent via secure SMTP (Resend). We never share your email. For urgent: WhatsApp +92 300 1234567 (faster than email). For returns: use /profile#claims for instant wallet refund. For order tracking: /profile#orders live timeline.</div>
+      <div style="font-size:10px; color:var(--color-text-muted); line-height:1.6; background:var(--color-bg-alt); border:1px solid var(--color-border); padding:12px; border-radius:8px">🔒 Your email is sent via secure SMTP (Resend). We never share your email. For urgent: WhatsApp <span data-contact-text="whatsapp">+92 300 1234567</span> (faster than email). For returns: use /profile#claims for instant wallet refund. For order tracking: /profile#orders live timeline.</div>
     </form>
   </div>
 
@@ -119,16 +119,18 @@ async function sendEmail(e){
   btn.disabled=true;
   btn.textContent='⏳ Sending email...';
   btn.style.opacity='0.7';
-  resultEl.innerHTML='⏳ Sending to support@luxenoir.pk...';
+  const supportEmail=window.getStoreContact?window.getStoreContact().supportEmail:'support@luxenoir.pk';
+  const whatsapp=window.getStoreContact?window.getStoreContact().whatsapp:'WhatsApp';
+  resultEl.textContent=`⏳ Sending to ${supportEmail}...`;
   try{
     const res=await fetch('/api/contact',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,email,phone,subject,orderId,message}), cache:'no-store'});
     const data=await res.json().catch(()=>({success:false, message:`Contact API ${res.status}`}));
     if(!res.ok) throw new Error(data.message||`Failed ${res.status}`);
     if(data.success){
-      resultEl.innerHTML=`<span style="color:#2E7D32">✅ Email sent! We reply within 2 hours 9AM-9PM PKT. Check ${email} for confirmation. For urgent: WhatsApp +92 300 1234567</span>`;
+      resultEl.innerHTML=`<span style="color:#2E7D32">✅ Email sent! We reply within 2 hours. Check ${email} for confirmation. For urgent support: ${whatsapp}</span>`;
       document.getElementById('contactForm').reset();
       // Also try mailto as fallback
-      setTimeout(()=>{ try{ window.open(`mailto:support@luxenoir.pk?subject=${encodeURIComponent(subject+' - '+name)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nOrder: ${orderId}\n\n${message}`)}`); }catch(e){} }, 500);
+      setTimeout(()=>{ try{ window.open(`mailto:${supportEmail}?subject=${encodeURIComponent(subject+' - '+name)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nOrder: ${orderId}\n\n${message}`)}`); }catch(e){} }, 500);
     } else {
       throw new Error(data.message||'Failed to send');
     }
@@ -137,10 +139,10 @@ async function sendEmail(e){
     resultEl.innerHTML=`<span style="color:#8B1A1A">⚠️ ${err.message} — Trying mailto fallback...</span>`;
     // Fallback mailto
     try{
-      window.location.href=`mailto:support@luxenoir.pk?subject=${encodeURIComponent(subject+' - '+name)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nOrder ID: ${orderId}\n\nMessage:\n${message}`)}`;
+      window.location.href=`mailto:${supportEmail}?subject=${encodeURIComponent(subject+' - '+name)}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nOrder ID: ${orderId}\n\nMessage:\n${message}`)}`;
       resultEl.innerHTML+=`<br><span style="color:#2E7D32">✅ Opened email client as fallback — please send</span>`;
     }catch(e){
-      resultEl.innerHTML+=`<br><span style="color:var(--color-text-muted)">Fallback failed — please email directly: support@luxenoir.pk or WhatsApp +92 300 1234567</span>`;
+      resultEl.innerHTML+=`<br><span style="color:var(--color-text-muted)">Fallback failed — please email directly: ${supportEmail} or WhatsApp ${whatsapp}</span>`;
     }
   }finally{
     isContactSending=false;

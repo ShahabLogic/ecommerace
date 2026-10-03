@@ -7,6 +7,96 @@
     return;
   }
 
+  const DEFAULT_CONTACT={
+    address:'DHA Phase 6, Lahore, Pakistan',city:'Lahore',country:'Pakistan',
+    phone:'+92 300 1234567',mobile:'+92 300 1234567',whatsapp:'+92 300 1234567',
+    whatsappLink:'https://wa.me/923001234567',email:'hello@luxenoir.pk',
+    supportEmail:'support@luxenoir.pk',workingHours:'Mon-Sat 10AM-8PM'
+  };
+  window.__LUXE_CONTACT__={...DEFAULT_CONTACT,...window.__LUXE_CONTACT__};
+
+  function contactNumber(contact=window.__LUXE_CONTACT__){
+    return String(contact.whatsapp||contact.phone||contact.mobile||'').replace(/\D/g,'');
+  }
+
+  window.getStoreContact=()=>({...DEFAULT_CONTACT,...window.__LUXE_CONTACT__});
+  window.getStoreWhatsAppUrl=function(message=''){
+    const contact=window.getStoreContact();
+    const digits=contactNumber(contact);
+    let base=String(contact.whatsappLink||'').trim();
+    const linkDigits=base.match(/wa\.me\/(\d+)/i)?.[1];
+    if(!base||(/^https?:\/\/(?:www\.)?wa\.me\//i.test(base)&&digits&&linkDigits!==digits)) base=`https://wa.me/${digits}`;
+    try{
+      const url=new URL(base);
+      if(message) url.searchParams.set('text',message);
+      return url.href;
+    }catch{
+      return `https://wa.me/${digits}${message?`?text=${encodeURIComponent(message)}`:''}`;
+    }
+  };
+  window.openStoreWhatsApp=function(message=''){
+    window.open(window.getStoreWhatsAppUrl(message),'_blank','noopener');
+  };
+
+  function formatAddress(contact){
+    const address=String(contact.address||'').trim();
+    const parts=[address,contact.city,contact.country].map(value=>String(value||'').trim()).filter(Boolean);
+    return parts.filter((part,index)=>!parts.slice(0,index).some(previous=>previous.toLowerCase()===part.toLowerCase())&&!parts.slice(0,index).some(previous=>previous.toLowerCase().includes(part.toLowerCase()))).join(', ');
+  }
+
+  function resolveMapUrl(contact){
+    const savedUrl=String(contact.googleMapUrl||'').trim();
+    if(!savedUrl) return `https://maps.google.com/?q=${encodeURIComponent(formatAddress(contact))}`;
+    try{
+      const url=new URL(savedUrl);
+      const query=url.searchParams.get('q');
+      if(url.hostname.toLowerCase().endsWith('google.com')&&query&&!/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/.test(query)){
+        const normalize=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).filter((word,index,words)=>words.indexOf(word)===index).join(' ');
+        const expected=normalize(formatAddress(contact));
+        if(expected&&normalize(query)!==expected) return `https://maps.google.com/?q=${encodeURIComponent(formatAddress(contact))}`;
+      }
+      return savedUrl;
+    }catch{
+      return `https://maps.google.com/?q=${encodeURIComponent(formatAddress(contact))}`;
+    }
+  }
+
+  function applyContact(settings){
+    const contact={...DEFAULT_CONTACT,...(settings?.contact||settings?.settings?.contact||{})};
+    window.__LUXE_CONTACT__=contact;
+    const values={
+      address:formatAddress(contact),
+      city:contact.city||'',
+      country:contact.country||'',
+      phone:contact.phone||contact.mobile||'',
+      whatsapp:contact.whatsapp||contact.phone||contact.mobile||'',
+      email:contact.email||contact.supportEmail||'',
+      supportEmail:contact.supportEmail||contact.email||'',
+      instagram:(()=>{try{return '@'+new URL(contact.instagram).pathname.split('/').filter(Boolean)[0].replace(/^@/,'')}catch{return contact.instagram||''}})(),
+      workingHours:contact.workingHours||''
+    };
+    document.querySelectorAll('[data-contact-text]').forEach(element=>{
+      const value=values[element.dataset.contactText];
+      if(value!==undefined) element.textContent=value;
+    });
+    document.querySelectorAll('[data-contact-number]').forEach(element=>{
+      element.textContent=values.whatsapp;
+    });
+    document.querySelectorAll('[data-contact-link]').forEach(element=>{
+      const kind=element.dataset.contactLink;
+      const href={
+        phone:values.phone?`tel:${values.phone}`:'',
+        email:values.email?`mailto:${values.email}`:'',
+        supportEmail:values.supportEmail?`mailto:${values.supportEmail}`:'',
+        whatsapp:window.getStoreWhatsAppUrl(),
+          map:resolveMapUrl(contact),
+          instagram:contact.instagram||''
+      }[kind];
+      if(href) element.setAttribute('href',href);
+    });
+    window.dispatchEvent(new CustomEvent('luxeContactUpdated',{detail:contact}));
+  }
+
   function ensureCSS(){
     if(!document.querySelector('link[href*="components.css"]')){
       const l=document.createElement('link'); l.rel='stylesheet'; l.href='/components.css?v=5-single';
@@ -16,7 +106,7 @@
 
   function buildFooterHTML(settings){
     const branding = settings?.branding || window.__LUXE_BRANDING__ || {brandName:'LUXE', brandAccent:'NOIR', fullName:'LUXE NOIR', tagline:'Scent of Eternity'};
-    const contact = settings?.contact || {address:'DHA Phase 6, Lahore, Pakistan', phone:'+92 300 1234567', email:'hello@luxenoir.pk', instagram:'https://instagram.com/luxenoir.pk', city:'Lahore', country:'Pakistan', workingHours:'Mon-Sat 10AM-8PM'};
+    const contact = {...DEFAULT_CONTACT,...(settings?.contact||window.__LUXE_CONTACT__||{})};
     const social = settings?.socialMedia || settings?.social || {instagram:'https://instagram.com/luxenoir.pk', facebook:'https://facebook.com/luxenoir.pk', tiktok:'https://tiktok.com/@luxenoir.pk', youtube:'', whatsappChannel:'', linkedin:'', twitter:''};
 
     const fullName = branding.fullName || `${branding.brandName||'LUXE'} ${branding.brandAccent||'NOIR'}`;
@@ -25,16 +115,16 @@
     const tagline = branding.tagline||'Scent of Eternity';
     const about = branding.aboutCompany||'Luxury perfumes handcrafted in Pakistan. Parfum concentration 25%, 45-day French oak maceration, 12-18H longevity.';
     const addr = contact.address||'DHA Phase 6, Lahore, Pakistan';
-    const cityCountry = [contact.city, contact.country].filter(Boolean).join(', ') || '';
+    const cityCountry = [contact.city, contact.country].filter(value=>value&&!addr.toLowerCase().includes(String(value).toLowerCase())).join(', ') || '';
     const phone = contact.phone||contact.mobile||'+92 300 1234567';
-    const email = contact.email||contact.supportEmail||'hello@luxenoir.pk';
+    const email = contact.supportEmail||contact.email||'support@luxenoir.pk';
     const insta = social.instagram||contact.instagram||'#';
     const fb = social.facebook||'#';
     const tiktok = social.tiktok||'#';
     const yt = social.youtube||'';
     const whatsapp = contact.whatsapp||phone;
     const cleanPhone = (whatsapp||'').replace(/[^0-9]/g,'');
-    const mapUrl = contact.googleMapUrl||`https://maps.google.com/?q=${encodeURIComponent(addr)}`;
+    const mapUrl = resolveMapUrl(contact);
 
     return `
       <div class="footer-grid">
@@ -151,6 +241,7 @@
     ensureSingleFooter(fallback);
 
     fetchSettings().then(s=>{
+      applyContact(s);
       ensureSingleFooter(s);
     });
 
@@ -164,8 +255,11 @@
 
     window.addEventListener('storage', (e)=>{
       if(e.key && e.key.startsWith('luxe_')){
-        fetchSettings().then(s=>ensureSingleFooter(s));
+        fetchSettings().then(s=>{applyContact(s);ensureSingleFooter(s);});
       }
+    });
+    window.addEventListener('luxeContactUpdated',event=>{
+      if(event.detail) ensureSingleFooter({...window.__LUXE_FOOTER_SETTINGS__,contact:event.detail});
     });
   }
 
@@ -173,6 +267,7 @@
   window.addEventListener('DOMContentLoaded', ()=>{
     fetchSettings().then(s=>{
       window.__LUXE_FOOTER_SETTINGS__ = s;
+      applyContact(s);
     });
   });
 
